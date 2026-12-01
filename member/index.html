@@ -501,6 +501,7 @@
     <div class="avatar reg-avatar"></div>
     <h2 id="reg-title">會員身分驗證</h2>
     <p>輸入本名、身分證字號與生日<br>與團員名冊相符會<b>立即開通</b>，不符則送管理員審核</p>
+    <p style="font-size:12.5px;margin-top:-4px">不是醫護團團員？<a href="#" id="reg-oa" style="color:#c2410c;font-weight:800">前往官方帳號 ›</a></p>
     <div class="reason hidden" id="reg-reason"></div>
     <div class="field"><label>真實姓名</label><input id="reg-name" placeholder="請輸入本名" autocomplete="name"></div>
     <div class="field"><label>身分證字號</label><input id="reg-id" placeholder="請輸入身分證字號" maxlength="10" style="text-transform:uppercase" autocomplete="off"></div>
@@ -4606,6 +4607,7 @@
   let ENTRY = (() => { try { const q = new URLSearchParams(location.search); if (q.get('entry') === '1') return true;
     const st = q.get('liff.state'); return !!st && new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('entry') === '1'; } catch (e) { return false; } })();
   const OA_URL = 'https://line.me/R/ti/p/@393geitc';
+  document.addEventListener('click', ev => { if (ev.target && ev.target.id === 'reg-oa') { ev.preventDefault(); goOA(); } });
   function goOA() { document.body.innerHTML = `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:sans-serif;color:#4b5563;padding:24px;text-align:center"><div style="font-size:40px">💬</div><div>正在前往白沙屯拱天宮醫護團官方帳號…</div><a href="${OA_URL}" style="padding:12px 22px;border-radius:14px;background:#06c755;color:#fff;font-weight:800;text-decoration:none">沒有自動跳轉？點這裡</a></div>`; location.replace(OA_URL); }
   async function openViewer(eid) {
     pendingView = '';
@@ -5789,7 +5791,7 @@
       else if (wasAdmin) { stopAdminWatch(); adminOn = false; }
       if (user && user.status === 'approved') isResubmit = false;
       if (ENTRY) { ENTRY = false; try { history.replaceState(null, '', location.pathname); } catch (e) {}
-        if (!user || user.status !== 'approved') return goOA();
+        // 還沒註冊／審核中：照常顯示註冊或審核畫面（新團員可以直接加入）
         if (isAdmin() && !adminOn) { setTimeout(() => $('btn-admin').click(), 0); } }
       render();
     }, () => fail('無法連線到資料庫，請重新整理。'));
