@@ -1768,7 +1768,9 @@ export class LocHub extends DurableObject {
     this.MT = {}; this.mtAt = Date.now(); this.MC = new Map();   // 自己的用量（列讀寫）
     this.q('CREATE TABLE IF NOT EXISTS trk (id TEXT, tst INTEGER, lat REAL, lon REAL, acc INTEGER)');
     this.q('CREATE INDEX IF NOT EXISTS trk_i ON trk(id, tst)');
-    this.q('DROP INDEX IF EXISTS trk_t');   // 多一個索引＝每筆軌跡多寫一列，改用 (id, tst) 逐台清
+    this.q('DROP INDEX IF EXISTS trk_t');
+    this.q('CREATE TABLE IF NOT EXISTS bat (id TEXT, t INTEGER, b INTEGER, c INTEGER)');   // 電量紀錄：每台每 10 分鐘最多一筆，保留 7 天
+    this.q('CREATE INDEX IF NOT EXISTS bat_i ON bat(id, t)');   // 多一個索引＝每筆軌跡多寫一列，改用 (id, tst) 逐台清
     this.pruned = 0;
     ctx.blockConcurrencyWhile(async () => {   // 只讀需要的前綴（用量紀錄 m: 不在這裡讀）
       const M = { 't:': this.T, 'l:': this.L, 'v:': this.V, 'w:': this.W };
@@ -1809,6 +1811,11 @@ export class LocHub extends DurableObject {
     const now = Date.now(), duty = t.duty !== false; this.mt('loc', '手機上傳', 1);
     if (now - this.mtAt > 300e3) this.meterAdd({}).catch(() => {});
     this.P.set(user, now);   // 最後連線（退勤時也會偶爾連線，只放記憶體）
+    if (m && m._type === 'location' && numOr(m.batt) !== null) {   // 電量：值勤／退勤都記（看得出耗電）
+      const bs = numOr(m.bs), c = bs === 2 || bs === 3 ? 1 : 0, lb = (this.LB || (this.LB = new Map())).get(user);
+      if (!lb || now - lb.t > 600e3 || lb.c !== c) { this.LB.set(user, { t: now, c }); this.q('INSERT INTO bat (id, t, b, c) VALUES (?, ?, ?, ?)', user, now, Math.round(m.batt), c);
+        if (!this.bpr || now - this.bpr > 6 * 3600e3) { this.bpr = now; this.q('DELETE FROM bat WHERE t < ?', now - 7 * 86400e3); } }
+    }
     if (m && m._type === 'location' && numOr(m.m) !== null && t.mode !== m.m) { t.mode = m.m; t.seen = now; await this.kput('t:' + user, t); }
     if (duty && m && m._type === 'location' && numOr(m.lat) !== null && numOr(m.lon) !== null && Math.abs(m.lat) <= 90 && Math.abs(m.lon) <= 180) {
       const tst = numOr(m.tst) ? m.tst * 1000 : now;
@@ -1853,6 +1860,10 @@ export class LocHub extends DurableObject {
     if (!this.T.has(id)) return null;
     const rows = this.q('SELECT tst, lat, lon FROM trk WHERE id = ? AND tst >= ? AND tst < ? ORDER BY tst LIMIT 6000', id, since, until);
     return rows.map(r => [r.lat, r.lon, r.tst]);
+  }
+  batAll(since) {   // 電量紀錄（每台：[時間, 電量, 充電中]）
+    const out = {}; for (const r of this.q('SELECT id, t, b, c FROM bat WHERE t >= ? ORDER BY id, t LIMIT 20000', since)) { if (!this.T.has(r.id)) continue; (out[r.id] = out[r.id] || []).push([r.t, r.b, r.c]); }
+    return out;
   }
   trackAll(since, until) {   // 管理員：某段時間所有裝置的軌跡
     const out = {};
@@ -2006,9 +2017,13 @@ async function locSession(idToken, sess, env) {
 async function locTrackRoute(req, env, json) {
   try {
     if (!env.LOC) return json({ error: '定位功能尚未部署' }, 501);
-    const { idToken, sess, id, since, all, day } = await req.json();
+    const { idToken, sess, id, since, all, day, batt } = await req.json();
     const A = await locSession(idToken, sess, env); if (A.err) return json({ error: A.err }, 401);
     const hub = locHub(env);
+    if (batt) {   // 電量紀錄（最近 hours 小時，最多 48）
+      if (!A.s.m && !A.s.sc && !LOC_OPEN && !(await hub.canView(A.s.uid))) return json({ error: '沒有權限' }, 403);
+      return json({ ok: true, bat: await hub.batAll(Date.now() - Math.min(48, Math.max(1, +batt || 12)) * 3600e3), sess: A.fresh });
+    }
     if (all) {   // 管理員後台：某一天所有人的軌跡（30 天內）
       if (!A.s.m) return json({ error: '只有管理員可以看所有人的軌跡' }, 403);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return json({ error: 'bad day' }, 400);

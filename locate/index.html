@@ -136,6 +136,7 @@
   .figs { display:flex; gap:8px; } .figs label { flex:1; text-align:center; border:2px solid var(--line); border-radius:12px; padding:6px 2px; cursor:pointer; background:#fff; }
   .figs input { display:none; } .figs img { height:58px; display:block; margin:0 auto; } .figs span { font-size:12.5px; font-weight:800; }
   .figs label:has(input:checked) { border-color:var(--primary); background:#fff1f2; }
+  .it.bat .m small b { color:#b91c1c; } .batl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .quick { background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:16px; padding:14px; margin-top:10px; text-align:center; }
   .btn.big { font-size:18px; padding:16px; }
   .trk { overflow:hidden; touch-action:pan-y; transition:height .25s; }
@@ -337,7 +338,7 @@
     bits.push(`最後回報：${esc(ago(l.at, now))}`);
     if (stay(l)) bits.push(`📍 停在這裡約 ${esc(stay(l))}（沒有移動）`);
     if (l.vel != null && l.vel >= 2) bits.push(`速度：約 ${Math.round(l.vel)} km/h`);
-    if (l.batt != null) bits.push(`手機電量：${l.batt}%${l.batt <= 20 ? ' ⚠️' : ''}`);
+    if (l.batt != null) bits.push(`<div class="batl" data-id="${esc(i.id)}">🔋 手機電量：${l.batt}%${l.batt <= 20 ? ' ⚠️' : ''}</div>`);
     if (l.acc != null) bits.push(`誤差：約 ${Math.round(l.acc)} 公尺`);
     bits.push(`<div class="dist" data-ll="${l.lat},${l.lon}">${distTxt(l.lat, l.lon)}</div>`);
     bits.push(`<a href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 Google 走路導航</a>`);
@@ -603,6 +604,32 @@
       return cv.toDataURL('image/jpeg', 0.82).split(',')[1];
     } catch (e) { return ''; }   // 圖磚不能用（或被擋）就改傳沒有圖的卡片
   }
+  // ---------- 電量：每小時耗電、還能撐多久 ----------
+  let BAT = null, batAt = 0;
+  async function loadBat(force) {
+    if (!force && BAT && Date.now() - batAt < 120e3) return BAT;
+    try { const j = await api('/loc-track', { sess, idToken: await user.getIdToken(), batt: 12 }); if (j.sess) sess = j.sess; if (j.bat) { BAT = j.bat; batAt = Date.now(); } } catch (e) {}
+    return BAT || {};
+  }
+  function batStat(pts) {   // pts: [時間, 電量, 充電中]
+    if (!pts || !pts.length) return null;
+    let drop = 0, dt = 0; const last = pts.at(-1);
+    for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], h = (b[0] - a[0]) / 3600e3;
+      if (a[2] || b[2] || h <= 0 || h > 2 || b[1] > a[1]) continue;   // 充電中、斷太久、電量變多的段落不算
+      drop += a[1] - b[1]; dt += h; }
+    const rate = dt >= 0.5 ? drop / dt : null;
+    return { now: last[1], chg: !!last[2], rate, eta: rate > 0.3 && !last[2] ? last[1] / rate : null, pts };
+  }
+  function spark(pts, w = 96, h = 28) {
+    if (!pts || pts.length < 2) return '';
+    const t0 = Date.now() - 12 * 3600e3, X = t => Math.max(0, (t - t0) / (12 * 3600e3)) * w, Y = b => h - 2 - b / 100 * (h - 4);
+    const d = pts.map((p, k) => (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' '), lb = pts.at(-1)[1];
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex:none"><rect x="0" y="${Y(20)}" width="${w}" height="${h - Y(20)}" fill="#fee2e2"/><path d="${d}" fill="none" stroke="${lb <= 20 ? '#dc2626' : lb <= 40 ? '#d97706' : '#16a34a'}" stroke-width="2"/></svg>`;
+  }
+  const hrs = x => x == null ? '' : x >= 10 ? Math.round(x) + ' 小時' : x >= 1 ? x.toFixed(1) + ' 小時' : Math.round(x * 60) + ' 分鐘';
+  const batTxt = st => !st ? '' : st.chg ? `🔌 充電中 ${st.now}%` : `🔋 ${st.now}%${st.rate != null ? `・每小時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '・資料不足'}${st.eta != null ? `・約可撐 <b>${hrs(st.eta)}</b>` : ''}`;
+  async function fillBat() { const B = await loadBat(); document.querySelectorAll('.leaflet-popup .batl').forEach(e => { const st = batStat(B[e.dataset.id]); if (st) e.innerHTML = batTxt(st) + ' ' + spark(st.pts, 80, 22); }); }
+  map.on('popupopen', fillBat);
   // ---------- 集結 ----------
   let rally = null, canRally = false, nearMe = false, rLayer = null, pickLL = null, boardOpen = null;
   const dTxt = m => m < 1000 ? Math.round(m / 10) * 10 + ' 公尺' : (m / 1000).toFixed(1) + ' 公里';
@@ -715,6 +742,9 @@
         <div><label>綁定團員（選填：他能拿這台的 QR Code、也能看地圖）</label><select id="a-uid">${memberOpts()}</select></div>
         <button class="btn" id="a-add">新增並產生設定 QR Code</button>
       </div>
+      <h4>🔋 電量（近 12 小時）</h4>
+      <div class="hint" style="margin-bottom:6px">依「還能撐多久」排序，最快沒電的在上面。每小時耗電只算沒在充電的時段。</div>
+      <div id="batbox"><div class="hint">讀取中…</div></div>
       <h4>🛤 所有人的軌跡</h4>
       <div class="fm" style="grid-template-columns:1fr auto;align-items:end"><div><label>日期（保留 30 天）</label><select id="t-day">${[...Array(30)].map((_, k) => { const d = new Date(Date.now() + 8 * 3600e3 - k * 86400e3).toISOString().slice(0, 10); return `<option value="${d}">${d.slice(5).replace('-', '/')}${k === 0 ? '（今天）' : k === 1 ? '（昨天）' : ''}</option>`; }).join('')}</select></div>
         <button class="sb" id="t-show" style="padding:11px 14px;background:var(--ink);color:#fff">在地圖上顯示</button></div>
@@ -733,6 +763,9 @@
         <small>${live ? '正在看' : '最後 ' + esc(ago(w.last, Date.now()))}${w.day === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? `・今天從 ${new Date(w.first).toTimeString().slice(0, 5)} 開始・更新 ${w.n} 次` : ''}</small></div></div>`; }).join('') || '<div class="hint">還沒有人看過</div>'}`;
     o.querySelectorAll('[data-close]').forEach(b => b.onclick = () => o.remove());
     const again = () => { o.remove(); openAdmin(); load(); };
+    loadBat(true).then(B => { const box = o.querySelector('#batbox'); if (!box) return;
+      const rows = tk.map(t => ({ t, st: batStat(B[t.id]) })).filter(r => r.st).sort((a, b) => (a.st.chg - b.st.chg) || ((a.st.eta ?? 999) - (b.st.eta ?? 999)) || (a.st.now - b.st.now));
+      box.innerHTML = rows.length ? rows.map(({ t, st }) => `<div class="it bat"><div class="m"><b>${esc(t.name)}</b><small>${batTxt(st)}</small></div>${spark(st.pts)}</div>`).join('') : '<div class="hint">還沒有電量紀錄（更新後才開始記錄，每 10 分鐘一筆）</div>'; });
     o.querySelectorAll('[data-unview]').forEach(b => b.onclick = async () => { const r = await adm('viewer', { uid: b.dataset.unview, on: false }); if (r.error) { toast(r.error); return; } toast('已移除'); again(); });
     o.querySelector('#v-add').onclick = async () => { const uid = o.querySelector('#v-uid').value; if (!uid) { toast('請選一位團員'); return; }
       const r = await adm('viewer', { uid, on: true, name: (members.find(m => m.uid === uid) || {}).name || '' }); if (r.error) { toast(r.error); return; } toast('已加入'); again(); };
