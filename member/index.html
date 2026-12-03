@@ -5124,24 +5124,45 @@
 
   function openRespForm(e, r0) {
     if (!r0) return;
+    const UOe = !!e.uniformOnly, UNe = UOe || (e.askUniform && !!r0.uniform), U0 = r0.uniform || {};
+    const SZS = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '2L', '3L', '4L', '5L', '6L'];
+    const QC = { shirts: {}, pants: {} }; ['shirts', 'pants'].forEach(k => (U0[k] || []).forEach(z => { QC[k][z] = (QC[k][z] || 0) + 1; }));
+    const uMem = () => ($('rf-umem') || {}).value || 'old';
+    const uList = k => Object.entries(QC[k]).flatMap(([z, n]) => Array(n).fill(z));
+    const uTotal = () => { if (uMem() === 'none') return 0; const sh = uList('shirts').length, pa = uList('pants').length; return Math.max(0, sh - (uMem() === 'new' ? 2 : 0)) * 400 + pa * 400; };
+    const drawU = () => { const box = $('rf-uqty'); if (!box) return; const off = uMem() === 'none';
+      const sizes = k => [...new Set([...SZS.filter(z => k === 'shirts' ? !/^[2-6]L$/.test(z) : !/^[2-5]XL$/.test(z)), ...Object.keys(QC[k])])];
+      const grid = (k, t) => `<div style="font-weight:900;margin:10px 0 6px">${t}（共 ${uList(k).length} 件）</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px">${sizes(k).map(z => `<div style="display:flex;align-items:center;gap:4px;border:1.5px solid ${QC[k][z] ? '#fb923c' : '#e5e7eb'};background:${QC[k][z] ? '#fff7ed' : '#fff'};border-radius:12px;padding:4px 6px"><b style="flex:1;font-size:14px">${z}</b><button type="button" class="sbtn" data-uq="${k}|${z}|-1" style="padding:2px 9px">−</button><b style="min-width:16px;text-align:center">${QC[k][z] || 0}</b><button type="button" class="sbtn" data-uq="${k}|${z}|1" style="padding:2px 9px">＋</button></div>`).join('')}</div>`;
+      box.innerHTML = off ? '<div style="color:var(--sub);font-size:13px;margin:4px 2px 10px">不加購，不用填尺寸</div>' : grid('shirts', '👕 上衣') + grid('pants', '👖 褲子') + `<div style="margin:12px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#D65A68,#F08339);color:#fff;font-weight:900">應收 NT$ ${uTotal().toLocaleString()}</div>`;
+      box.querySelectorAll('[data-uq]').forEach(b => b.onclick = () => { const [k, z, d] = b.dataset.uq.split('|'); QC[k][z] = Math.max(0, (QC[k][z] || 0) + +d); if (!QC[k][z]) delete QC[k][z]; drawU(); }); };
     $('sheet-body').innerHTML = `
       <h3>✏️ 編輯回覆</h3>
       <div class="edit-form" style="margin-top:10px;">
         <div class="field"><label>姓名</label><input id="rf-name" value="${esc(r0.name || '')}" maxlength="20"></div>
         <div class="field"><label>LINE 名稱</label><input id="rf-line" value="${esc(r0.lineName || '')}" maxlength="40"></div>
-        <div class="field"><label>是否出席</label><select id="rf-att" class="pos-sel">${Object.entries(ATT_SHORT).map(([k, t]) => `<option value="${k}" ${r0.attend === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        ${UOe ? '' : `<div class="field"><label>是否出席</label><select id="rf-att" class="pos-sel">${Object.entries(ATT_SHORT).map(([k, t]) => `<option value="${k}" ${r0.attend === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="field"><label>午膳</label><select id="rf-lunch" class="pos-sel"><option value="">（無）</option>${LUNCH.map(l => `<option ${r0.lunch === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <div class="field"><label>無法出席原因</label><input id="rf-reason" value="${esc(r0.reason || '')}" maxlength="300"></div>
+        <div class="field"><label>無法出席原因</label><input id="rf-reason" value="${esc(r0.reason || '')}" maxlength="300"></div>`}
+        ${UNe ? `<div class="field"><label>👕 團服身分</label><select id="rf-umem" class="pos-sel">
+            <option value="new" ${U0.member === 'new' ? 'selected' : ''}>新團員（上衣前 2 件免費）</option>
+            <option value="old" ${U0.member !== 'new' && U0.buy !== false ? 'selected' : ''}>舊團員・加購</option>
+            <option value="none" ${U0.member !== 'new' && U0.buy === false ? 'selected' : ''}>舊團員・不加購</option></select></div>
+          <div id="rf-uqty"></div>` : ''}
         <div class="field"><label>意見</label><input id="rf-comment" value="${esc(r0.comment || '')}" maxlength="500"></div>
       </div>
       <button class="btn" id="rf-save" style="margin-top:12px;">儲存</button>`;
     $('sheet-bg').style.display = 'block'; $('sheet').style.display = 'block'; document.body.classList.add('sheet-open'); $('sheet').scrollTop = 0;
+    if ($('rf-umem')) { $('rf-umem').onchange = drawU; drawU(); }
     $('rf-save').onclick = async () => {
       const name = $('rf-name').value.trim(); if (!name) return toast('請填姓名');
-      const attend = $('rf-att').value;
+      const attend = UOe ? (r0.attend || 'yes') : $('rf-att').value;
+      const upd = { name, lineName: $('rf-line').value.trim(), comment: $('rf-comment').value.trim() };
+      if (!UOe) Object.assign(upd, { attend, lunch: attend === 'no' ? '' : $('rf-lunch').value, reason: $('rf-reason').value.trim() });
+      if (UNe) { const m = uMem(), off = m === 'none', sh = off ? [] : uList('shirts'), pa = off ? [] : uList('pants');
+        if (m === 'new' && pa.length < 2 && !confirm('新團員褲子至少要 2 件，現在只有 ' + pa.length + ' 件，確定這樣存？')) return;
+        upd.uniform = { member: m === 'new' ? 'new' : 'old', buy: m !== 'none', shirts: sh, pants: pa, total: uTotal() }; }
       try {
-        await updateDoc(doc(db, 'events', e.id, 'responses', r0.id), { name, lineName: $('rf-line').value.trim(), attend,
-          lunch: attend === 'no' ? '' : $('rf-lunch').value, reason: $('rf-reason').value.trim(), comment: $('rf-comment').value.trim() });
+        await updateDoc(doc(db, 'events', e.id, 'responses', r0.id), upd);
         closeSheet(); toast('✅ 已更新');
       } catch (err) { console.error(err); toast('❌ 儲存失敗'); }
     };
