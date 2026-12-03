@@ -457,11 +457,11 @@
   function meNow() { if (meLL) return meLL; if (myPos) return myPos; const m = items.find(i => i.mine && i.loc && now - i.loc.at < 15 * 60e3); return m ? [m.loc.lat, m.loc.lon] : null; }
   function posHelp() {
     const line = /Line\//i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    ask('📍 手機沒有給位置權限', (line ? `是 <b>LINE</b> 沒有使用位置的權限，網頁沒辦法自己跳出詢問。<br><br>` : '') +
-      (ios ? `<b>iPhone</b>：打開「設定」→ 往下找到 <b>${line ? 'LINE' : 'Safari'}</b> → <b>位置</b> → 選「<b>使用 App 期間</b>」。` : `<b>Android</b>：打開「設定」→ 應用程式 → <b>${line ? 'LINE' : '瀏覽器'}</b> → 權限 → <b>位置</b> → 允許。`) +
-      `<br><br>改好後回到這頁，往下拉重新整理，再按一次。` + (items.some(i => i.mine) ? '' : `<br><br><span style="color:#6b7280">小組長：手機有開 OwnTracks 值勤的話，會直接用那個位置算距離。</span>`), '知道了', false);
+    ask('📍 沒有拿到你的位置', `<b>1. 先重新打開這頁</b>：把這頁關掉，再從團員專區點進來，按「📏 算算離我多遠」。跳出「要使用你的位置嗎」時，按「<b>允許</b>」。<br><br>` +
+      `<b>2. 還是沒有跳出詢問</b>：` + (ios ? `打開 iPhone「設定」→ 往下找到 <b>${line ? 'LINE' : 'Safari'}</b> → <b>位置</b> → 選「<b>使用 App 期間</b>」。` : `打開「設定」→ 應用程式 → <b>${line ? 'LINE' : '瀏覽器'}</b> → 權限 → <b>位置</b> → 允許。`) +
+      (items.some(i => i.mine) ? '' : `<br><br><span style="color:#6b7280">小組長：手機有開 OwnTracks 值勤的話，會直接用那個位置算距離。</span>`), '知道了', false);
   }
-  map.on('popupopen', () => { if (!meLL) askPos(false); fillDist(); });
+  map.on('popupopen', () => fillDist());
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-mypos]')) { ev.preventDefault(); askPos(true); } }, true);
   const ring = i => { const l = i.loc; return i.duty === false || !l ? '#d1d5db' : now - l.at > STALE ? '#f59e0b' : '#16a34a'; };
   const batCol = b => b == null ? '#9ca3af' : b <= 20 ? '#dc2626' : b <= 40 ? '#d97706' : '#16a34a';
@@ -527,7 +527,7 @@
     const ic = { 轎前: '⬆️', 轎後: '⬇️' };
     $('filters').innerHTML = ['全部', '轎前', '轎後', ...KINDS].filter(k => k === '全部' || cnt(k)).map(k => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${k === '全部' ? '全部' : (ic[k] || EMOJI[k]) + ' ' + k} ${cnt(k)}</button>`).join('');
     $('filters').insertAdjacentHTML('afterbegin', `<span class="seg2"><button class="${listMode === 'radar' ? 'on' : ''}" data-lm="radar">🎯 雷達</button><button class="${listMode === 'list' ? 'on' : ''}" data-lm="list">☰ 清單</button></span>${listMode === 'list' ? `<button class="chip ${nearMe ? 'on' : ''}" id="f-near">📏 離我最近</button>` : ''}`);
-    $('filters').querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { listMode = b.dataset.lm; if (listMode === 'radar' && !meNow()) askPos(false); renderList(); });
+    $('filters').querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { listMode = b.dataset.lm; renderList(); });
     if ($('f-near')) $('f-near').onclick = () => { nearMe = !nearMe; if (nearMe && !meNow()) { askPos(true); toast('取得你的位置中…'); } renderList(); };
     $('filters').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); fitAll(); });
     const me0 = meNow(), dMe = i => me0 && i.loc ? hav(me0[0], me0[1], i.loc.lat, i.loc.lon) : 9e9;
@@ -550,7 +550,7 @@
   }
   // ---------- 點人：下方浮出一條 ----------
   let pcId = null;
-  function showCard(id) { pcId = id; if (!meNow()) askPos(false); renderCard(); loadBat().then(() => renderCard()); }
+  function showCard(id) { pcId = id; renderCard(); loadBat().then(() => renderCard()); }
   function closeCard() { pcId = null; selId = ''; $('pcard').classList.add('hidden'); marks.forEach(m => { const e = m.getElement(); if (e) e.classList.remove('picked'); }); peek(); navH(); }
   function renderCard() {
     const el = $('pcard'), i = pcId && items.find(x => x.id === pcId);
@@ -835,7 +835,7 @@
     rLayer = L.layerGroup([L.circle(ll, { radius: g.r, color: '#dc2626', weight: 2, dashArray: '6 6', fillColor: '#dc2626', fillOpacity: .08 }),
       L.marker(ll, { zIndexOffset: 900, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="rflag">🚩<b>集結點</b></div>' }) }).bindPopup(`<b>🚩 ${esc(g.msg)}</b><br>範圍 ${g.r} 公尺${g.follow ? '・跟著指揮車' : ''}<br><a href="${navUrl(g.lat, g.lon)}" target="_blank" rel="noopener">🚶 走路導航</a>`, { offset: [0, -30] })]).addTo(map);
     const tg = items.filter(i => g.tg.includes(i.id)), st = tg.map(rStatus), arr = st.filter(x => x.k === 0 || x.t === '✅ 已到').length;
-    const me0 = meNow(), dm = me0 ? hav(me0[0], me0[1], g.lat, g.lon) : null; if (!me0) askPos(false);
+    const me0 = meNow(), dm = me0 ? hav(me0[0], me0[1], g.lat, g.lon) : null;
     $('rbar').innerHTML = `<div class="rb1"><b>🚩 ${esc(g.msg)}</b><span>${dm != null ? (dm <= g.r ? '✅ 你已在集結點' : `離你 ${esc(dTxt(dm))}・走約 ${walkMin(dm)} 分`) : '<a role="button" data-mypos>算我離多遠</a>'}${g.due ? `・<b style="display:inline;color:#b91c1c;font-size:13px">${hhmm2(g.due)} 前到</b>` : ''}</span></div>
       <div class="rb2"><a class="sb" href="${navUrl(g.lat, g.lon)}" target="_blank" rel="noopener">🚶 導航</a><button class="sb" id="rb-go">📍 看位置</button><button class="sb" data-share="_rally" style="background:#06C755;color:#fff">📤 分享</button>${canRally || mgr ? `<button class="sb on" id="rb-list">✅ ${arr}/${tg.length} 到</button>` : ''}</div>`;
     $('rbar').classList.remove('hidden');
