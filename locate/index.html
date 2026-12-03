@@ -173,6 +173,15 @@
   .wg .live .p img, .wg .live .p span { box-shadow:0 0 0 3px var(--green); }
   .wg .p em { position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); font-style:normal; font-size:9.5px; font-weight:900; color:#fff; background:var(--green); padding:0 5px; border-radius:99px; border:1.5px solid #fff; white-space:nowrap; }
   .wg b { display:block; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wg small { display:block; font-size:10.5px; color:var(--sub); white-space:nowrap; } .wg .live small { color:var(--green); font-weight:800; }
+  .tlx { position:relative; } .tlx .ax { position:relative; height:14px; margin:0 52px 4px 86px; font-size:10px; color:var(--sub); }
+  .tlx .ax span { position:absolute; transform:translateX(-50%); } .tlx .ax span:first-child { transform:none; } .tlx .ax span:last-child { transform:translateX(-100%); }
+  .tlx .r { display:flex; align-items:center; gap:6px; margin:6px 0; } .tlx .f img, .tlx .f span { width:26px; height:26px; border-radius:50%; object-fit:cover; display:flex; align-items:center; justify-content:center; background:#f3f4f6; font-size:12px; font-weight:800; color:var(--sub); }
+  .tlx .live .f img, .tlx .live .f span { box-shadow:0 0 0 2px var(--green); }
+  .tlx .r b { width:48px; flex:none; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tlx .bar { flex:1; height:14px; border-radius:99px; background:#f3f4f6; position:relative; overflow:hidden; }
+  .tlx .bar i { position:absolute; top:0; bottom:0; background:#93c5fd; border-radius:3px; } .tlx .bar i.on { background:var(--green); }
+  .tlx .bar u { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:#f87171; }
+  .tlx .t { width:46px; flex:none; text-align:right; font-size:11.5px; font-weight:900; line-height:1.1; } .tlx .t em { display:block; font-style:normal; font-size:9.5px; color:var(--green); }
   .chips { display:flex; gap:6px; flex-wrap:wrap; } .chips > span { display:flex; align-items:center; gap:6px; background:#f3f4f6; border-radius:99px; padding:3px 4px 3px 3px; font-size:13px; font-weight:700; }
   .chips img, .chips i { width:26px; height:26px; border-radius:50%; object-fit:cover; font-style:normal; display:flex; align-items:center; justify-content:center; background:#fff; }
   .chips span button { border:0; background:none; color:#9ca3af; font:inherit; font-size:13px; padding:2px 6px; cursor:pointer; }
@@ -778,6 +787,21 @@
     svg.innerHTML = ids.map((id, n) => { const pts = T[id], col = PAL[n % PAL.length]; return `<path d="M${pts.map(P).join('L')}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M${pts.map(P).join('L')}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`; }).join('');
     sum.textContent = `${ids.length} 人・共 ${km.toFixed(1)} 公里`;
   }
+  // 誰在看地圖：今天的時間軸（每段＝那段時間開著地圖）
+  function watchTL(W) {
+    const now = Date.now(), today = new Date(now + 8 * 3600e3).toISOString().slice(0, 10), H = t => ((t + 8 * 3600e3) % 86400e3) / 3600e3;
+    const dur = w => (w.seg || []).reduce((a, g) => a + Math.max(20e3, g[1] - g[0]), 0) || (w.n || 0) * 20e3;
+    const mtxt = ms => { const m = Math.round(ms / 60e3); return m < 1 ? '<1 分' : m < 60 ? m + ' 分' : (m / 60).toFixed(1).replace('.0', '') + ' 時'; };
+    const T = W.filter(w => w.day === today).sort((a, b) => (now - b.last < 60e3) - (now - a.last < 60e3) || dur(b) - dur(a)), old = W.filter(w => w.day !== today);
+    const h0 = Math.min(6, ...T.flatMap(w => (w.seg && w.seg.length ? w.seg : [[w.first || w.last, w.last]]).map(g => Math.floor(H(g[0]))))), span = 24 - h0, X = h => ((h - h0) / span * 100).toFixed(2);
+    const ticks = [h0, ...[6, 12, 18].filter(h => h > h0 + 2), 24], nowX = X(H(now));
+    const face = w => { const pic = picOf(w); return pic ? `<img src="${esc(pic)}" referrerpolicy="no-referrer" alt="">` : `<span>${esc((w.name || '？').slice(0, 1))}</span>`; };
+    const rows = T.map(w => { const live = now - w.last < 60e3, sg = w.seg && w.seg.length ? w.seg : [[w.first || w.last, w.last]];
+      return `<div class="r ${live ? 'live' : ''}"><div class="f">${face(w)}</div><b>${esc(w.name || '（未知）')}</b><div class="bar"><u style="left:${nowX}%"></u>${sg.map((g, k) => { const a = H(g[0]), e = g[1] - g[0] > 0 ? H(g[1]) : a; return `<i class="${live && k === sg.length - 1 ? 'on' : ''}" style="left:${X(a)}%;width:max(4px,${(Math.max(0, e - a) / span * 100).toFixed(2)}%)" title="${hhmm(g[0])}–${hhmm(g[1])}"></i>`; }).join('')}</div><span class="t">${live ? '<em>看中</em>' : ''}${mtxt(dur(w))}</span></div>`; }).join('');
+    return (T.length ? `<div class="tlx"><div class="ax">${ticks.map(h => `<span style="left:${X(h)}%">${h}</span>`).join('')}</div>${rows}</div>
+      <div class="hint" style="margin-top:6px">每段藍色＝那段時間開著地圖，綠色＝正在看；紅線＝現在。右邊是今天大約看了多久。</div>` : '<div class="hint">今天還沒有人看地圖</div>')
+      + (old.length ? `<div class="hint" style="margin-top:10px;font-weight:800;color:var(--ink)">之前幾天看過</div><div class="chips" style="margin-top:6px">${old.map(w => `<span style="padding-right:10px">${(p => p ? `<img src="${esc(p)}" referrerpolicy="no-referrer" alt="">` : '<i>👤</i>')(picOf(w))}${esc(w.name || '（未知）')}<small style="font-weight:400;color:var(--sub)">${new Date(w.last + 8 * 3600e3).toISOString().slice(5, 10).replace('-', '/')} ${hhmm(w.last)}</small></span>`).join('')}</div>` : '');
+  }
   async function openAdmin() {
     const o = overlay(`<h3>⚙️ 定位管理<button class="sb x" data-close>關閉</button></h3><div class="hint">載入中…</div>`);
     const [st] = await Promise.all([adm('state'), loadMembers().catch(() => [])]);
@@ -806,8 +830,7 @@
         <div class="bigb"><button class="sb" id="t-show">🗺 地圖上看</button><button class="sb" id="t-gpx">⬇ GPX</button><button class="sb" id="t-csv">⬇ CSV</button></div>
         <div class="hint" style="margin-top:6px">保留 30 天。GPX 可丟進 Google Earth；CSV 用 Excel 開；回放時可用手機螢幕錄影。</div></div>
       <div class="card2"><h5>👀 誰在看地圖<small>${(st.watchers || []).some(w => Date.now() - w.last < 60e3) ? `<b style="color:var(--green)">● ${(st.watchers || []).filter(w => Date.now() - w.last < 60e3).length} 人正在看</b>` : '近 3 天'}</small></h5>
-        <div class="wg">${(st.watchers || []).map(w => { const live = Date.now() - w.last < 60e3, td = w.day === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), pic = picOf(w);
-          return `<div class="${live ? 'live' : ''}"><div class="p">${pic ? `<img src="${esc(pic)}" referrerpolicy="no-referrer" alt="">` : `<span>${esc((w.name || '？').slice(0, 1))}</span>`}${live ? '<em>看中</em>' : ''}</div><b>${esc(w.name || '（未知）')}</b><small>${live ? `${new Date(w.first || w.last).toTimeString().slice(0, 5)} 起` : td ? '最後 ' + new Date(w.last).toTimeString().slice(0, 5) : esc(ago(w.last, Date.now()))}</small></div>`; }).join('') || '<div class="hint" style="grid-column:1/-1">還沒有人看過</div>'}</div></div>
+        ${watchTL(st.watchers || [])}</div>
       <div class="card2"><h5>🔑 沒排班也能看地圖</h5>
         <div class="hint" style="margin-bottom:8px">管理員、<b>今天有排班</b>、綁定裝置的人本來就能看地圖；<b>今天排班是小組長</b>的人可以自己產生 QR Code。這裡加指揮組、司機等其他人。</div>
         <div class="chips">${st.viewers.map(v => { const pic = ((members || []).find(m => m.uid === v.uid) || {}).pic; return `<span>${pic ? `<img src="${esc(pic)}" referrerpolicy="no-referrer" alt="">` : '<i>👤</i>'}${esc(v.name || v.uid.slice(0, 8))}<button data-unview="${esc(v.uid)}" aria-label="移除">✕</button></span>`; }).join('')}<button class="addc" id="v-open">＋ 加人</button></div></div>`;

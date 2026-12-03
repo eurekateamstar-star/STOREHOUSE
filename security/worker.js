@@ -1965,7 +1965,9 @@ export class LocHub extends DurableObject {
     const now = Date.now();
     if (uid) {   // 記錄誰在看（記憶體每次更新，寫入儲存最多 5 分鐘一次）
       const w = this.W.get(uid) || { n: 0, first: now, day: '' }, day = new Date(now + 8 * 3600e3).toISOString().slice(0, 10);
-      if (w.day !== day) { w.day = day; w.first = now; w.n = 0; }
+      if (w.day !== day) { w.day = day; w.first = now; w.n = 0; w.seg = []; }
+      const sg = w.seg || (w.seg = []), ls = sg[sg.length - 1];   // 看地圖的時段：90 秒內再更新就接在同一段
+      if (ls && now - ls[1] <= 90e3) ls[1] = now; else { sg.push([now, now]); if (sg.length > 40) sg.splice(0, sg.length - 40); }
       w.n++; w.last = now; w.name = (who && who.n) || w.name || ''; this.W.set(uid, w);
       if (!w.saved || now - w.saved > 300e3) { w.saved = now; this.kput('w:' + uid, w); }
     }
@@ -1978,7 +1980,7 @@ export class LocHub extends DurableObject {
                                  rejects: [...(this.R || new Map()).entries()].filter(([, r]) => Date.now() - r.at < 86400e3).map(([id, r]) => ({ id, ...r })),
                                  viewers: [...this.V.entries()].map(([uid, v]) => ({ uid, name: v.name || '' })),
                                  watchers: [...this.W.entries()].filter(([, w]) => Date.now() - w.last < 3 * 86400e3).sort((a, b) => b[1].last - a[1].last)
-                                   .map(([uid, w]) => ({ uid, name: w.name || '', last: w.last, first: w.first, day: w.day, n: w.n })) };
+                                   .map(([uid, w]) => ({ uid, name: w.name || '', last: w.last, first: w.first, day: w.day, n: w.n, seg: w.seg || [] })) };
     if (op === 'add' || op === 'edit') {
       const name = cleanTxt(a.name, 20); if (!name) return { error: '請填名稱' };
       const kind = LOC_KINDS.includes(a.kind) ? a.kind : '其他';
