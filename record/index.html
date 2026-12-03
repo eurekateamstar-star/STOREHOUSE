@@ -1780,7 +1780,9 @@
         btn.innerHTML = "❌ 重試";
         const denied = err && err.code === 1;
         window.showNotice('error', '定位失敗', denied
-          ? '定位權限被拒絕，請到手機設定（或 LINE 的權限）允許定位後，再按一次「定位」。'
+          ? (/iPhone|iPad|iPod/i.test(navigator.userAgent)
+              ? 'iPhone 拒絕過定位後，要這樣開回來：\n① 手機「設定」→「LINE」→「位置」→ 選「使用 App 期間」\n② 把 LINE 完全關掉（從螢幕下方往上滑掉），再重新打開這頁\n③ 再按「定位」，跳出詢問時按「允許」\n\n趕時間的話，地點可以先直接打字。'
+              : '定位被拒絕了，請這樣開回來：\n① 手機「設定」→「應用程式」→「LINE」→「權限」→「位置」→ 選「僅在使用時允許」\n② 把這頁關掉重新打開\n③ 再按「定位」\n\n趕時間的話，地點可以先直接打字。')
           : '暫時抓不到定位訊號，請移到空曠處後再按一次「定位」。沒有網路時也能用 GPS，但可能需要較久。');
       };
       if (!navigator.geolocation) { fail(null); return; }
