@@ -14,13 +14,27 @@
   html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; max-width:100vw; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif; color:var(--ink); background:#f6f6f8; }
   .hidden { display:none !important; }
   #map { position:fixed; left:0; right:0; top:0; height:100vh; height:100dvh; z-index:1; }
-  .top { position:fixed; z-index:500; top:calc(env(safe-area-inset-top) + 10px); left:10px; right:10px; display:flex; gap:8px; align-items:center;
-         background:rgba(255,255,255,.95); border-radius:16px; padding:8px 10px; box-shadow:0 4px 18px rgba(0,0,0,.12); }
-  .top .t { flex:1 1 auto; min-width:0; overflow:hidden; }
-  .top .ib { flex:none; }
-  .top h1 { margin:0; font-size:16px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  @media (max-width:430px) { .top { gap:4px; padding:7px 8px; } .ib { padding:8px 7px; font-size:12.5px; } .top h1 { font-size:15px; } }
-  .top .s { font-size:11.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top { position:fixed; z-index:500; top:calc(env(safe-area-inset-top) + 10px); left:50%; transform:translateX(-50%); max-width:calc(100vw - 20px); box-sizing:border-box; display:flex; gap:8px; align-items:center;
+         background:rgba(255,255,255,.96); border-radius:99px; padding:8px 15px; box-shadow:0 4px 18px rgba(0,0,0,.14); white-space:nowrap; }
+  .top h1 { margin:0; font-size:14.5px; font-weight:900; flex:none; }
+  .top .s { font-size:12px; color:var(--sub); font-weight:800; overflow:hidden; text-overflow:ellipsis; display:flex; gap:7px; }
+  .top .s i { font-style:normal; } .top .s i b { font-weight:900; }
+  .fbtns { position:fixed; z-index:500; right:12px; top:calc(env(safe-area-inset-top) + 64px); display:flex; flex-direction:column; gap:8px; }
+  .fb { width:46px; height:46px; border-radius:50%; border:0; background:rgba(255,255,255,.96); box-shadow:0 4px 14px rgba(0,0,0,.16); font-size:19px; font-weight:900; color:var(--ink); cursor:pointer; }
+  .fb.on { background:var(--blue); color:#fff; }
+  .nav { position:fixed; z-index:600; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:flex-end; background:rgba(255,255,255,.98);
+         border-radius:20px 20px 0 0; box-shadow:0 -4px 18px rgba(0,0,0,.12); padding:6px 4px calc(env(safe-area-inset-bottom) + 8px); }
+  .nv { flex:1; border:0; background:none; font:inherit; cursor:pointer; color:#9ca3af; display:flex; flex-direction:column; align-items:center; gap:1px; padding:2px 0; }
+  .nv i { font-style:normal; font-size:21px; filter:grayscale(1); opacity:.55; } .nv span { font-size:11px; font-weight:900; white-space:nowrap; }
+  .nv.on { color:var(--ink); } .nv.on i { filter:none; opacity:1; }
+  .nv.mid { margin-top:-28px; color:#dc2626; } .nv.mid i { filter:none; opacity:1; width:58px; height:58px; border-radius:50%; background:#dc2626; border:4px solid #fff; box-sizing:border-box; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 6px 14px rgba(220,38,38,.4); }
+  .peek { position:fixed; z-index:550; left:12px; right:12px; bottom:calc(var(--navH, 70px) + 12px); background:rgba(255,255,255,.97); border-radius:18px; box-shadow:0 4px 18px rgba(0,0,0,.16); padding:10px 12px; display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .peek .pp { position:relative; flex:none; } .peek .pp img { width:44px; height:44px; border-radius:50%; object-fit:contain; background:#fff7ed; display:block; box-shadow:0 0 0 2.5px var(--rc,#16a34a); }
+  .peek .pp em { position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); font-style:normal; font-size:10px; font-weight:900; color:#fff; padding:0 5px; border-radius:99px; border:1.5px solid #fff; white-space:nowrap; }
+  .peek .pm { flex:1; min-width:0; } .peek .pm small { display:block; font-size:11px; color:var(--sub); font-weight:800; } .peek .pm b { font-size:15.5px; } .peek .pm div { font-size:12px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .peek .go { flex:none; border:0; background:#dbeafe; color:#1d4ed8; font:inherit; font-weight:900; border-radius:12px; padding:10px 12px; text-decoration:none; font-size:14px; }
+  .peek .nx { flex:none; border:0; background:#f3f4f6; border-radius:10px; font:inherit; font-size:12px; font-weight:800; padding:6px 8px; color:var(--sub); }
+  body.replaying .peek, body.replaying .fbtns { display:none; }
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:4px; vertical-align:middle; }
   .dot.err { background:var(--red); }
   .ib { border:0; background:#f3f4f6; border-radius:12px; padding:8px 10px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; color:var(--ink); white-space:nowrap; }
@@ -28,9 +42,9 @@
   .ib.p { background:var(--primary); color:#fff; }
 
   /* 底部清單 */
-  .sheet { position:fixed; z-index:500; left:0; right:0; bottom:0; background:#fff; border-radius:18px 18px 0 0; box-shadow:0 -6px 24px rgba(0,0,0,.14);
-           max-height:46vh; display:flex; flex-direction:column; padding-bottom:env(safe-area-inset-bottom); transition:max-height .2s; }
-  .sheet.min { max-height:64px; } .sheet.min .filters, .sheet.min .list { visibility:hidden; }
+  .sheet { position:fixed; z-index:560; left:0; right:0; bottom:var(--navH, 70px); background:#fff; border-radius:18px 18px 0 0; box-shadow:0 -6px 24px rgba(0,0,0,.14);
+           max-height:56vh; display:flex; flex-direction:column; }
+  .sheet.min { display:none; }
   .sh-h { flex:none; display:flex; align-items:center; gap:8px; padding:10px 14px 8px; cursor:pointer; }
   .sh-h .grab { position:absolute; left:50%; top:5px; width:38px; height:4px; margin-left:-19px; border-radius:4px; background:#d1d5db; }
   .sh-h b { font-size:15px; }
@@ -247,7 +261,7 @@
   .rsum { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 2px; } .rsum span { background:#f3f4f6; border-radius:99px; padding:4px 10px; font-weight:900; font-size:13px; } .rsum .ok { background:#dcfce7; color:#15803d; } .rsum .bad { background:#fef3c7; color:#92400e; }
   .rrow { cursor:pointer; } .rrow .e { width:34px; height:34px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; overflow:hidden; } .rrow.ok { background:#f0fdf4; border-color:#bbf7d0; } .rrow.bad { background:#fffbeb; }
   .rrow .rs { font-size:12.5px; font-weight:900; white-space:nowrap; }
-  .toast { position:fixed; z-index:2000; left:50%; bottom:90px; transform:translateX(-50%); background:rgba(17,24,39,.92); color:#fff; padding:9px 16px; border-radius:99px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast { position:fixed; z-index:2000; left:50%; bottom:calc(var(--navH, 70px) + 90px); transform:translateX(-50%); background:rgba(17,24,39,.92); color:#fff; padding:9px 16px; border-radius:99px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity:1; }
   .leaflet-top { top:calc(env(safe-area-inset-top) + 64px); }
 </style>
@@ -255,16 +269,19 @@
 <body>
 <div id="map"></div>
 
-<div class="top hidden" id="top">
-  <div class="t"><h1>團員定位</h1><div class="s" id="status">載入中…</div></div>
-  <button class="ib" id="b-fit" title="顯示全部">全部</button>
-  <button class="ib" id="b-me" title="我的位置">🧭</button>
-  <button class="ib hidden" id="b-qr" title="我的 OwnTracks 設定 QR Code">📱QR</button>
-  <button class="ib p hidden" id="b-admin">⚙️管理</button>
-</div>
+<div class="top hidden" id="top"><h1>團員定位</h1><span class="s" id="status">載入中…</span></div>
+<div class="fbtns hidden" id="fbtns"><button class="fb" id="b-fit" title="顯示全部" aria-label="顯示全部">⤢</button><button class="fb" id="b-me" title="我的位置" aria-label="我的位置">🧭</button></div>
+<div class="peek hidden" id="peek"></div>
+<nav class="nav hidden" id="nav">
+  <button class="nv on" id="n-map"><i>🗺</i><span>地圖</span></button>
+  <button class="nv" id="n-list"><i>👥</i><span>清單 <b id="n-cnt"></b></span></button>
+  <button class="nv mid hidden" id="b-rally"><i>🚩</i><span>集結</span></button>
+  <button class="nv hidden" id="b-qr" title="我的 OwnTracks 設定 QR Code"><i>📱</i><span>我的QR</span></button>
+  <button class="nv hidden" id="b-admin"><i>⚙️</i><span>管理</span></button>
+</nav>
 
 <div class="sheet min hidden" id="sheet">
-  <div class="sh-h" id="sh-h"><span class="grab"></span><b>位置清單</b><span class="cnt" id="cnt"></span><span id="sh-arrow">▴</span></div>
+  <div class="sh-h" id="sh-h"><span class="grab"></span><b>位置清單</b><span class="cnt" id="cnt"></span><span id="sh-arrow">▾</span></div>
   <div class="filters" id="filters"></div>
   <div class="list" id="list"></div>
 </div>
@@ -272,7 +289,6 @@
 <div class="msg" id="msg"><div class="c"><div class="ic">⏳</div><h2>載入中</h2><p>正在確認登入狀態…</p></div></div>
 <div class="toast" id="toast"></div>
 <div class="rbar hidden" id="rbar"></div>
-<button class="fab hidden" id="b-rally">🚩<span>集結</span></button>
 <div class="trkbar hidden" id="trkbar"></div>
 
 <script type="module">
@@ -314,7 +330,7 @@
   }
 
   // ---------- 地圖 ----------
-  const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([24.5640, 120.7055], 14);   // 預設：白沙屯拱天宮附近
+  const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([24.5640, 120.7055], 14);   // 預設：白沙屯拱天宮附近
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
   const marks = new Map(), circles = new Map();
   let items = [], mgr = false, sess = '', now = Date.now(), firstFit = true, filter = '全部', selId = '';
@@ -332,18 +348,36 @@
     if (j.error) { setStatus(false, j.error);
       if (!$('msg').classList.contains('hidden')) msg('⚠️', '連不上定位伺服器', esc(j.error) + '<br><small>（' + (j._status || '') + '）稍後會自動再試</small>', `<a class="btn w" href="../member/">回團員專區</a>`);
       return; }
-    $('msg').classList.add('hidden'); $('top').classList.remove('hidden'); $('sheet').classList.remove('hidden');
+    $('msg').classList.add('hidden'); ['top', 'sheet', 'nav', 'fbtns'].forEach(x => $(x).classList.remove('hidden')); navH();
     if (j.sess) sess = j.sess;
     items = j.items || []; mgr = !!j.mgr; now = j.now || Date.now();
     $('b-admin').classList.toggle('hidden', !mgr);
     $('b-qr').classList.toggle('hidden', !j.canSelf);
     rally = j.rally || null; canRally = !!j.canRally; $('b-rally').classList.toggle('hidden', !canRally || !!rally);
     if (j.selfNeed && !load.autoQR) { load.autoQR = true; setTimeout(() => myQR(true), 300); }   // 小組長第一次打開：直接給 QR Code
-    const on = items.filter(i => i.loc && i.duty !== false).length;
-    setStatus(true, `即時更新中 · ${on}/${items.length} 台有位置 · ${new Date().toTimeString().slice(0, 5)}`);
+    const nOn = items.filter(i => i.duty !== false && i.loc && now - i.loc.at <= STALE).length, nOff = items.filter(i => i.duty === false).length;
+    $('status').innerHTML = `<i style="color:var(--green)">● <b>${nOn}</b> 即時</i>${items.length - nOn - nOff ? `<i style="color:var(--amber)">● <b>${items.length - nOn - nOff}</b> 沒訊號</i>` : ''}${nOff ? `<i>● <b>${nOff}</b> 退勤</i>` : ''}`;
     draw(); drawRally();
   }
   function setStatus(ok, t) { $('status').innerHTML = `<span class="dot ${ok ? '' : 'err'}"></span>${esc(t)}`; }
+  const bottomH = () => ($('nav').offsetHeight || 0) + ($('sheet').offsetHeight || 0) + ($('peek').offsetHeight ? $('peek').offsetHeight + 12 : 0);
+  function navH() { requestAnimationFrame(() => { document.documentElement.style.setProperty('--navH', ($('nav').offsetHeight || 70) + 'px'); document.documentElement.style.setProperty('--sheetH', bottomH() + 'px'); }); }
+  function setSheet(open) { $('sheet').classList.toggle('min', !open); $('n-list').classList.toggle('on', open); $('n-map').classList.toggle('on', !open); peek(); navH(); }
+  let peekIdx = 0;
+  function peek() {   // 地圖模式：最近的車（沒有我的位置時顯示指揮車）
+    const el = $('peek'), me0 = meLL || myPos, V = items.filter(i => VAN(i.kind) && i.loc);
+    if (!V.length || !$('sheet').classList.contains('min') || document.body.classList.contains('replaying')) { el.classList.add('hidden'); return; }
+    const d = i => me0 ? hav(me0[0], me0[1], i.loc.lat, i.loc.lon) : 0;
+    V.sort((a, b) => (me0 ? d(a) - d(b) : 0) || (a.duty === false) - (b.duty === false) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
+    const i = V[peekIdx % V.length], l = i.loc, off = i.duty === false, st = off || now - l.at > STALE, b = l.batt;
+    const bc = b == null ? '#9ca3af' : b <= 20 ? '#dc2626' : b <= 40 ? '#d97706' : '#16a34a';
+    el.innerHTML = `<div class="pp" style="--rc:${off ? '#d1d5db' : st ? '#f59e0b' : '#16a34a'}"><img src="img/${i.kind === '物資車' ? 'supply' : 'medvan'}.webp" alt="">${b != null ? `<em style="background:${bc}">${b}%</em>` : ''}</div>
+      <div class="pm"><small>${me0 ? (peekIdx % V.length ? '其他車' : '離我最近的車') : '車的位置'}</small><b>${esc(i.name)}</b><div>${me0 ? `${esc(dTxt(d(i)))}・走路 ${walkMin(d(i))} 分` : esc(ago(l.at, now))}${off ? '・退勤' : st ? '・訊號中斷' : l.vel >= 2 ? `・行駛中 ${Math.round(l.vel)} km/h` : ''}${b != null && b <= 20 ? '・電量快沒了' : ''}</div></div>
+      ${V.length > 1 ? '<button class="nx" data-nx>下一台</button>' : ''}${me0 ? `<a class="go" href="${navUrl(l.lat, l.lon)}" target="_blank" rel="noopener">導航</a>` : '<button class="go" data-me>離我多遠</button>'}`;
+    el.classList.remove('hidden');
+    el.onclick = e => { if (e.target.closest('[data-nx]')) { peekIdx++; peek(); return; } if (e.target.closest('[data-me]')) { askPos(true); toast('取得你的位置中…'); return; } if (e.target.closest('a')) return; sel(i.id, true); };
+    navH();
+  }
   let timer = null;
   let lastAct = Date.now(), idle = false;
   const wake = () => { lastAct = Date.now(); if (idle) { idle = false; load(); } };
@@ -433,7 +467,7 @@
   function fitAll() {
     const pts = items.filter(i => i.loc && shown(i)).map(i => [i.loc.lat, i.loc.lon]);
     if (meLL) pts.push(meLL);
-    if (pts.length === 1) map.setView(pts[0], 16); else if (pts.length) map.fitBounds(pts, { paddingTopLeft: [40, 90], paddingBottomRight: [40, ($('sheet').offsetHeight || 0) + 30], maxZoom: 17 });
+    if (pts.length === 1) map.setView(pts[0], 16); else if (pts.length) map.fitBounds(pts, { paddingTopLeft: [40, 70], paddingBottomRight: [40, bottomH() + 30], maxZoom: 17 });
   }
   function renderList() {
     const cnt = k => items.filter(i => k === '全部' || i.kind === k || sideOf(i) === k).length;
@@ -454,19 +488,19 @@
         ${mgr ? `<button class="duty ${i.duty === false ? 'off' : 'on'}" data-duty="${esc(i.id)}">${i.duty === false ? '退勤' : '值勤'}</button>` : ''}</div>`;
     }).join('') : `<div class="hint" style="padding:14px;text-align:center;color:#6b7280">${mgr ? '還沒有任何裝置，按右上「⚙️ 管理」新增' : '目前沒有裝置'}</div>`;
     $('list').querySelectorAll('[data-id]').forEach(r => r.onclick = () => sel(r.dataset.id, true));
-    requestAnimationFrame(() => document.documentElement.style.setProperty('--sheetH', ($('sheet').offsetHeight || 0) + 'px'));
+    $('n-cnt').textContent = items.length; peek(); navH();
     $('list').querySelectorAll('[data-duty]').forEach(b => b.onclick = async e => { e.stopPropagation(); const i = items.find(x => x.id === b.dataset.duty);
       const on = i.duty === false; if (!on && !(await ask('🌙 退勤', `「${esc(i.name)}」退勤？<br>地圖會留下他的最後位置（灰色），之後不再記錄。`, '退勤', false))) return; setDuty({ id: i.id, on }); });
   }
   function sel(id, fly) {
     selId = id; const i = items.find(x => x.id === id); renderList();
     if (!i || !i.loc) { toast('這台目前沒有位置'); return; }
-    if (fly) { map.flyTo([i.loc.lat, i.loc.lon], Math.max(map.getZoom(), 16), { duration: .6 }); const m = marks.get(id); if (m) setTimeout(() => m.openPopup(), 650); }
+    if (fly) { if (!$('sheet').classList.contains('min')) setSheet(false); map.flyTo([i.loc.lat, i.loc.lon], Math.max(map.getZoom(), 16), { duration: .6 }); const m = marks.get(id); if (m) setTimeout(() => m.openPopup(), 650); }
   }
   // ---------- 軌跡（今天，只有值勤中的點）----------
   let trkLayer = null;
   let rp = null;   // 回放狀態
-  const trkOff = () => { if (rp) { cancelAnimationFrame(rp.raf); rp = null; } if (trkLayer) { trkLayer.remove(); trkLayer = null; } $('trkbar').classList.add('hidden'); $('trkbar').classList.remove('rpl'); if (document.body.classList.contains('replaying')) { document.body.classList.remove('replaying'); $('sheet').classList.remove('min'); } };
+  const trkOff = () => { if (rp) { cancelAnimationFrame(rp.raf); rp = null; } if (trkLayer) { trkLayer.remove(); trkLayer = null; } $('trkbar').classList.add('hidden'); $('trkbar').classList.remove('rpl'); if (document.body.classList.contains('replaying')) { document.body.classList.remove('replaying'); setSheet(false); } };
   async function showTrack(id) {
     const i = items.find(x => x.id === id); map.closePopup();
     let j; try { j = await api('/loc-track', { sess, idToken: await user.getIdToken(), id }); } catch (e) { toast('連線失敗'); return; }
@@ -476,7 +510,7 @@
     const ll = j.pts.map(p => [p[0], p[1]]), c = KC[(i || {}).kind] || '#2563eb';
     trkLayer = L.layerGroup([L.polyline(ll, { color: '#fff', weight: 8, opacity: .9 }), L.polyline(ll, { color: c, weight: 4.5, opacity: .9 }),
       L.circleMarker(ll[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#16a34a', fillOpacity: 1 }).bindTooltip('起點 ' + new Date(j.pts[0][2]).toTimeString().slice(0, 5))]).addTo(map);
-    map.fitBounds(L.latLngBounds(ll), { paddingTopLeft: [40, 90], paddingBottomRight: [40, ($('sheet').offsetHeight || 0) + 30], maxZoom: 17 });
+    map.fitBounds(L.latLngBounds(ll), { paddingTopLeft: [40, 70], paddingBottomRight: [40, bottomH() + 30], maxZoom: 17 });
     $('trkbar').innerHTML = `🛤 ${esc(i ? label(i) : '')}・今天 ${new Date(j.pts[0][2]).toTimeString().slice(0, 5)} 起・${j.pts.length} 點 <button class="sb">✕ 關閉</button>`;
     $('trkbar').querySelector('button').onclick = trkOff; $('trkbar').classList.remove('hidden');
   }
@@ -515,7 +549,7 @@
         L.circleMarker(ll.at(-1), { radius: 7, color: r.c, weight: 3, fillColor: '#fff', fillOpacity: 1 }).bindTooltip(r.nm + ' 最後 ' + hhmm(r.pts.at(-1)[2])));
       else { r.dot = L.marker(ll[0], { icon: rpIcon(r), opacity: 0, zIndexOffset: 500 }); g.push(r.dot); } });
     trkLayer = L.layerGroup(g).addTo(map);
-    map.fitBounds(L.latLngBounds(all), { paddingTopLeft: [40, 120], paddingBottomRight: [40, ($('sheet').offsetHeight || 0) + 30], maxZoom: 17 });
+    map.fitBounds(L.latLngBounds(all), { paddingTopLeft: [40, 120], paddingBottomRight: [40, bottomH() + 30], maxZoom: 17 });
     const leg = T.map(r => `<span style="color:${r.c}">━</span> ${esc(r.nm)} ${r.km.toFixed(1)}km`).join('　');
     const D = day.slice(5).replace('-', '/');
     if (!play) {
@@ -566,7 +600,10 @@
     toast('已下載 ' + name);
   }
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-trk]'); if (!a) return; ev.preventDefault(); ev.stopPropagation(); showTrack(a.dataset.trk); }, true);   // 地圖每 15 秒會重畫泡泡內容，所以用整頁監聽
-  $('sh-h').onclick = () => { $('sheet').classList.toggle('min'); setTimeout(() => document.documentElement.style.setProperty('--sheetH', ($('sheet').offsetHeight || 0) + 'px'), 260); $('sh-arrow').textContent = $('sheet').classList.contains('min') ? '▴' : '▾'; };
+  $('sh-h').onclick = () => setSheet(false);
+  $('n-map').onclick = () => setSheet(false);
+  $('n-list').onclick = () => setSheet($('sheet').classList.contains('min'));
+  window.addEventListener('resize', navH);
   $('b-fit').onclick = () => { filter = '全部'; draw(); fitAll(); };
 
   // 我的位置（只顯示在自己的畫面，不會上傳）
