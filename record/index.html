@@ -1772,7 +1772,7 @@
       }
     }
 
-    window.getGPS = function() {
+    window.getGPS = async function() {
       const btn = document.getElementById('gpsBtn');
       btn.classList.remove('success');
       btn.innerHTML = "定位中...";
@@ -1786,6 +1786,22 @@
           : '暫時抓不到定位訊號，請移到空曠處後再按一次「定位」。沒有網路時也能用 GPS，但可能需要較久。');
       };
       if (!navigator.geolocation) { fail(null); return; }
+      // 第一次用：先講清楚等一下要按「允許」，避免手滑按到拒絕
+      let asked = false; try { asked = localStorage.getItem('gps_asked') === '1'; } catch (e) {}
+      if (!asked && !window._gpsPre) {
+        window._gpsPre = true;
+        btn.innerHTML = "📍 定位";
+        window.showConfirm('📍 要用手機定位', '等一下手機會跳出「是否允許使用你的位置」，\n請按「允許」（或「使用 App 期間」）。\n\n⚠️ 按了「不允許」之後要到手機設定才能改回來。', '好，開始定位').then(ok => {
+          window._gpsPre = false; if (!ok) return;
+          try { localStorage.setItem('gps_asked', '1'); } catch (e) {}
+          window.getGPS();
+        });
+        return;
+      }
+      // 已經被拒絕過：不再跳系統詢問，直接教怎麼開回來
+      try { if (navigator.permissions && navigator.permissions.query) {
+        const st = await navigator.permissions.query({ name: 'geolocation' });
+        if (st.state === 'denied') { fail({ code: 1 }); return; } } } catch (e) {}
       const onOk = (pos) => {
         document.getElementById('gps_lat').value = pos.coords.latitude;
         document.getElementById('gps_lng').value = pos.coords.longitude;
