@@ -136,24 +136,26 @@
   .figs { display:flex; gap:8px; } .figs label { flex:1; text-align:center; border:2px solid var(--line); border-radius:12px; padding:6px 2px; cursor:pointer; background:#fff; }
   .figs input { display:none; } .figs img { height:58px; display:block; margin:0 auto; } .figs span { font-size:12.5px; font-weight:800; }
   .figs label:has(input:checked) { border-color:var(--primary); background:#fff1f2; }
-  /* 管理：裝置列＋電量條 */
-  .dv { border:1px solid var(--line); border-radius:14px; padding:10px 10px 9px; margin-bottom:7px; background:#fff; cursor:pointer; }
+  /* 管理：裝置卡（兩個一排）＋電量條 */
+  .dvg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-bottom:6px; }
+  .dv { border:1px solid var(--line); border-radius:14px; padding:9px 9px 8px; background:#fff; cursor:pointer; min-width:0; display:flex; flex-direction:column; gap:6px; }
   .dv.low { border-color:#fca5a5; background:#fff7f7; } .dv.off { background:#fafafa; }
-  .dv .h { display:flex; align-items:center; gap:9px; } .dv .m { flex:1; min-width:0; }
-  .dv .m b { font-size:15px; } .dv .m small { display:block; color:var(--sub); font-size:12px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .dv .av { width:38px; height:38px; border-radius:50%; object-fit:cover; flex:none; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .dv.open { grid-column:1 / -1; border-color:var(--ink); }
+  .dv .h { display:flex; align-items:center; gap:7px; min-width:0; } .dv .m { flex:1; min-width:0; }
+  .dv .m b { display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dv .tgs { display:flex; gap:3px; flex-wrap:wrap; margin-top:2px; }
+  .dv .av { width:34px; height:34px; border-radius:50%; object-fit:cover; flex:none; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-size:18px; }
   .dv img.av.van { object-fit:contain; background:#fff7ed; }
   .dv.off .av, .dv.st .av { filter:grayscale(1); opacity:.6; }
-  .dv .tg { display:inline-block; font-size:11px; font-weight:800; padding:1px 6px; border-radius:6px; background:#f3f4f6; color:#374151; margin-left:4px; vertical-align:2px; }
+  .dv .tg { font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:5px; background:#f3f4f6; color:#374151; white-space:nowrap; }
+  .dv .s2 { font-size:11.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dv .s1 { font-weight:800; } .dv .s1.ok { color:var(--green); } .dv .s1.st { color:var(--amber); } .dv .s1.off { color:var(--sub); }
-  .dv .duty { margin:0; padding:6px 11px; }
-  .dv .bt { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--sub); }
-  .dv .bb { flex:none; width:92px; height:9px; border-radius:99px; background:#eef0f3; overflow:hidden; }
-  .dv .bb i { display:block; height:100%; border-radius:99px; }
-  .dv .bt span { flex:1; min-width:0; } .dv .bt b { color:var(--ink); } .dv.low .bt b { color:#b91c1c; }
-  .dv .ac { display:none; gap:6px; margin-top:9px; padding-top:9px; border-top:1px dashed var(--line); align-items:center; flex-wrap:wrap; }
-  .dv.open .ac { display:flex; } .dv .ac .sb { flex:1; padding:9px 4px; } .dv .ac .sp { flex:1 1 100%; display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--sub); }
-  .dv .mr { color:#9ca3af; font-size:12px; flex:none; transition:transform .15s; } .dv.open .mr { transform:rotate(90deg); }
+  .dv .bb { height:8px; border-radius:99px; background:#eef0f3; overflow:hidden; } .dv .bb i { display:block; height:100%; border-radius:99px; }
+  .dv .bt { font-size:11.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .dv .bt b { color:var(--ink); } .dv.low .bt b { color:#b91c1c; }
+  .dv .ft { display:flex; align-items:center; gap:6px; } .dv .duty { margin:0; padding:5px 9px; font-size:11.5px; }
+  .dv .mr { margin-left:auto; color:#9ca3af; font-size:11px; } .dv.open .mr { transform:rotate(90deg); }
+  .dv .ac { display:none; gap:6px; padding-top:8px; border-top:1px dashed var(--line); flex-wrap:wrap; align-items:center; }
+  .dv.open .ac { display:flex; } .dv .ac .sb { flex:1; padding:9px 4px; } .dv .ac .sp { flex:1 1 100%; display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--sub); flex-wrap:wrap; }
   .sum3 { display:flex; gap:6px; margin:4px 0 8px; font-size:12.5px; color:var(--sub); } .sum3 span { background:#f3f4f6; border-radius:99px; padding:4px 10px; font-weight:700; } .sum3 .r { background:#fee2e2; color:#b91c1c; }
   .it.bat .m small b { color:#b91c1c; } .batl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .quick { background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:16px; padding:14px; margin-top:10px; text-align:center; }
@@ -750,16 +752,16 @@
       <div class="bar2"><button class="sb" id="all-on" style="background:#dcfce7;color:#15803d">✅ 全部值勤</button><button class="sb" id="all-off">🌙 全部退勤</button></div>
       <div class="hint" style="margin-bottom:8px">值勤＝手機每 30 秒回報（Move）；退勤＝地圖留最後位置（灰色），手機改省電（Significant），不再記錄。<br>切換要等手機下次連線才生效：值勤→退勤約 30 秒；退勤→值勤要等本人打開 OwnTracks。</div>
       <div class="sum3" id="sum3"></div>
-      ${tk.map(t => { const it = items.find(x => x.id === t.id) || {}, team = it.team || '', off = t.duty === false, last = t.last || 0, live = !off && last && Date.now() - last <= STALE;
+      <div class="dvg">${tk.map(t => { const it = items.find(x => x.id === t.id) || {}, team = it.team || '', off = t.duty === false, last = t.last || 0, live = !off && last && Date.now() - last <= STALE;
         const av = VAN(t.kind) ? `<img class="av van" src="img/${t.kind === '物資車' ? 'supply' : 'medvan'}.webp" alt="">` : t.pic ? `<img class="av" src="${esc(t.pic)}" referrerpolicy="no-referrer" alt="">` : `<span class="av">${EMOJI[t.kind] || '📍'}</span>`;
-        const s1 = off ? `<span class="s1 off">🌙 退勤</span>${last ? '・最後 ' + esc(ago(last, Date.now())) : ''}` : live ? `<span class="s1 ok"><span class="dot"></span>即時</span>・${esc(ago(last, Date.now()))}` : last ? `<span class="s1 st">⚠️ 沒訊號</span>・最後 ${esc(ago(last, Date.now()))}` : `<span class="s1 st">還沒收到位置</span>`;
+        const s1 = off ? `<span class="s1 off">🌙 退勤</span>${last ? '・' + esc(ago(last, Date.now())) : ''}` : live ? `<span class="s1 ok"><span class="dot"></span>即時</span>・${esc(ago(last, Date.now()))}` : last ? `<span class="s1 st">⚠️ 沒訊號</span>・${esc(ago(last, Date.now()))}` : `<span class="s1 st">還沒收到位置</span>`;
         return `<div class="dv ${off ? 'off' : live ? '' : 'st'}" data-row="${esc(t.id)}"><div class="h">${av}
-          <div class="m"><b>${esc(t.name)}</b>${team ? `<span class="tg">${esc(team)}</span>` : ''}${t.name.includes(t.kind) ? '' : `<span class="tg">${esc(t.kind)}</span>`}
-          <small>${s1}${t.uname ? '・綁定 ' + esc(t.uname) : ''}${t.self ? '・組長自己產生' : ''}</small></div>
-          <button class="duty ${off ? 'off' : 'on'}" data-d="${esc(t.id)}">${off ? '🌙 退勤' : '✅ 值勤'}</button><span class="mr">▶</span></div>
-          <div class="bt" data-bt="${esc(t.id)}"><div class="bb"><i style="width:0"></i></div><span>🔋 讀取中…</span></div>
-          <div class="ac"><button class="sb" data-edit="${esc(t.id)}">✏️ 編輯</button><button class="sb" data-qr="${esc(t.id)}">📱 QR</button><button class="sb d" data-del="${esc(t.id)}">🗑 刪除</button>
-            <div class="sp" data-sp="${esc(t.id)}">${modeTxt(t) ? esc(modeTxt(t)) : ''}</div></div></div>`; }).join('') || '<div class="hint">還沒有裝置</div>'}
+          <div class="m"><b>${esc(t.name)}</b><div class="tgs">${team ? `<span class="tg">${esc(team)}</span>` : ''}${t.name.includes(t.kind) ? '' : `<span class="tg">${esc(t.kind)}</span>`}</div></div></div>
+          <div class="s2">${s1}</div>
+          <div class="bb" data-bb="${esc(t.id)}"><i style="width:0"></i></div><div class="bt" data-bt="${esc(t.id)}">🔋 讀取中…</div>
+          <div class="ft"><button class="duty ${off ? 'off' : 'on'}" data-d="${esc(t.id)}">${off ? '🌙 退勤' : '✅ 值勤'}</button><span class="mr">▶</span></div>
+          <div class="ac"><div class="sp" data-sp="${esc(t.id)}">${t.uname ? '綁定 ' + esc(t.uname) + '・' : ''}${t.self ? '組長自己產生・' : ''}${modeTxt(t) ? esc(modeTxt(t)) : ''}</div>
+            <button class="sb" data-edit="${esc(t.id)}">✏️ 編輯</button><button class="sb" data-qr="${esc(t.id)}">📱 QR</button><button class="sb d" data-del="${esc(t.id)}">🗑 刪除</button></div></div>`; }).join('') || '<div class="hint">還沒有裝置</div>'}</div>
       ${(st.rejects || []).length ? `<div class="warn" style="margin-top:10px">⚠️ <b>被拒絕的手機（24 小時內）</b><br>${st.rejects.map(r => `${esc(r.name || r.id)}（${esc(r.id)}）：${esc(r.why)}・${esc(ago(r.at, Date.now()))}`).join('<br>')}<br><span class="hint">請那支手機的人到定位頁按「📱QR」→ 綠色按鈕重新匯入。</span></div>` : ''}
       <h4>➕ 新增裝置</h4>
       <div class="fm">
@@ -786,18 +788,18 @@
         <small>${live ? '正在看' : '最後 ' + esc(ago(w.last, Date.now()))}${w.day === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? `・今天從 ${new Date(w.first).toTimeString().slice(0, 5)} 開始・更新 ${w.n} 次` : ''}</small></div></div>`; }).join('') || '<div class="hint">還沒有人看過</div>'}`;
     o.querySelectorAll('[data-close]').forEach(b => b.onclick = () => o.remove());
     const again = () => { o.remove(); openAdmin(); load(); };
-    o.querySelectorAll('[data-row]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; r.classList.toggle('open'); });
+    o.querySelectorAll('[data-row]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; const was = r.classList.contains('open'); o.querySelectorAll('.dv.open').forEach(x => x.classList.remove('open')); if (!was) { r.classList.add('open'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
     const sumUp = (low) => { const n = k => tk.filter(k).length, on = t => t.duty !== false, lv = t => on(t) && t.last && Date.now() - t.last <= STALE;
       o.querySelector('#sum3').innerHTML = `<span>即時 ${n(lv)}</span><span>沒訊號 ${n(t => on(t) && !lv(t))}</span><span>退勤 ${n(t => !on(t))}</span>${low ? `<span class="r">🪫 快沒電 ${low}</span>` : ''}`; };
     sumUp(0);
     loadBat(true).then(B => { let low = 0;
-      tk.forEach(t => { const el = o.querySelector(`[data-bt="${CSS.escape(t.id)}"]`); if (!el) return; const st = batStat(B[t.id]);
-        if (!st) { el.querySelector('span').textContent = '🔋 還沒有電量紀錄'; return; }
+      tk.forEach(t => { const el = o.querySelector(`[data-bt="${CSS.escape(t.id)}"]`), bb = o.querySelector(`[data-bb="${CSS.escape(t.id)}"] i`); if (!el) return; const st = batStat(B[t.id]);
+        if (!st) { el.textContent = '🔋 還沒有電量紀錄'; return; }
         const c = st.now <= 20 ? '#dc2626' : st.now <= 40 ? '#d97706' : '#16a34a', isLow = !st.chg && (st.now <= 20 || (st.eta != null && st.eta < 2));
         if (isLow && t.duty !== false) { low++; el.closest('.dv').classList.add('low'); }
-        el.querySelector('i').style.cssText = `width:${Math.max(3, st.now)}%;background:${st.chg ? '#2563eb' : c}`;
-        el.querySelector('span').innerHTML = st.chg ? `🔌 <b>${st.now}%</b>・充電中` : `<b>${st.now}%</b>${st.rate != null ? `・每小時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : ''}${st.eta != null ? `・約撐 <b>${hrs(st.eta)}</b>` : st.rate == null ? '・資料不足' : ''}`;
-        const sp = o.querySelector(`[data-sp="${CSS.escape(t.id)}"]`); if (sp) sp.innerHTML = `近 12 小時 ${spark(st.pts, 110, 24)} <span>${sp.textContent}</span>`; });
+        bb.style.cssText = `width:${Math.max(3, st.now)}%;background:${st.chg ? '#2563eb' : c}`;
+        el.innerHTML = st.chg ? `🔌 <b>${st.now}%</b> 充電中` : `<b>${st.now}%</b>${st.eta != null ? `・約撐 <b>${hrs(st.eta)}</b>` : st.rate == null ? '・資料不足' : ''}`;
+        const sp = o.querySelector(`[data-sp="${CSS.escape(t.id)}"]`); if (sp) sp.innerHTML = `<span>${sp.innerHTML}</span><span>近 12 小時 ${spark(st.pts, 110, 24)}${st.rate != null && !st.chg ? ` 每小時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : ''}</span>`; });
       sumUp(low); });
     o.querySelectorAll('[data-unview]').forEach(b => b.onclick = async () => { const r = await adm('viewer', { uid: b.dataset.unview, on: false }); if (r.error) { toast(r.error); return; } toast('已移除'); again(); });
     o.querySelector('#v-add').onclick = async () => { const uid = o.querySelector('#v-uid').value; if (!uid) { toast('請選一位團員'); return; }
