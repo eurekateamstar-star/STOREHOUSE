@@ -196,6 +196,27 @@
   .tlx .bar i { position:absolute; top:0; bottom:0; background:#93c5fd; border-radius:3px; } .tlx .bar i.on { background:var(--green); }
   .tlx .bar u { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:#f87171; }
   .tlx .t { width:46px; flex:none; text-align:right; font-size:11.5px; font-weight:900; line-height:1.1; } .tlx .t em { display:block; font-style:normal; font-size:9.5px; color:var(--green); }
+  .bf { position:relative; flex:none; width:var(--sz); height:var(--sz); }
+  .bf img, .bf i { width:100%; height:100%; border-radius:50%; object-fit:cover; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:calc(var(--sz) * .45); background:#f3f4f6; box-shadow:0 0 0 3px var(--rc); }
+  .bf img.van { object-fit:contain; background:#fff7ed; } .bf.gr img { filter:grayscale(.85); }
+  .bf em { position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); font-style:normal; font-size:10.5px; font-weight:900; color:#fff; padding:0 5px; border-radius:99px; border:1.5px solid #fff; white-space:nowrap; }
+  .tg { display:inline-block; font-size:10.5px; font-weight:800; background:#f3f4f6; color:#374151; border-radius:5px; padding:1px 5px; margin-left:5px; vertical-align:2px; }
+  .row2 { display:flex; align-items:center; gap:11px; padding:10px 8px; border-bottom:1px solid #f3f4f6; cursor:pointer; }
+  .row2.off { opacity:.55; } .row2.sel { background:#eff6ff; border-radius:12px; }
+  .row2 .m { flex:1; min-width:0; } .row2 .n { font-weight:900; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row2 .d { font-size:12px; color:var(--sub); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row2 .bl { display:flex; align-items:center; gap:6px; margin-top:4px; } .row2 .bl s { flex:none; width:70px; height:6px; border-radius:9px; background:#eef0f3; overflow:hidden; text-decoration:none; }
+  .row2 .bl u { display:block; height:100%; text-decoration:none; } .row2 .bl span { font-size:11px; font-weight:800; color:var(--sub); } .row2 .bl .lo { color:#b91c1c; }
+  .row2 .r { flex:none; text-align:right; } .row2 .r b { display:block; font-size:15px; } .row2 .r b.t { font-size:13px; color:var(--sub); } .row2 .r span { font-size:11.5px; color:var(--sub); }
+  .list { padding-bottom:34px; }
+  .pq-wrap .leaflet-popup-content-wrapper { border-radius:18px; } .pq-wrap .leaflet-popup-content { margin:14px; font-size:13px; line-height:1.4; }
+  .pq .ph { display:flex; gap:12px; align-items:center; } .pq .pt { flex:1; min-width:0; } .pq .pt > b { font-size:18px; } .pq .sl { font-size:12.5px; color:var(--sub); margin-top:3px; }
+  .pq .pb.batl { display:block; } .pq .pb { background:#f8f9fb; border-radius:12px; padding:9px 11px; margin:12px 0 4px; } .pq .pb1 { display:flex; justify-content:space-between; gap:6px; font-size:12.5px; } .pq .pb1 span { color:var(--sub); }
+  .pq .pbar { height:8px; border-radius:9px; background:#e5e7eb; overflow:hidden; margin-top:6px; } .pq .pbar i { display:block; height:100%; }
+  .pq .pd { display:flex; align-items:baseline; gap:6px; margin:10px 2px 8px; } .pq .pd b { font-size:22px; } .pq .pd span { color:var(--sub); } .pq .dmy { color:#2563eb; font-weight:800; cursor:pointer; text-decoration:underline; }
+  .pq .pc { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; } .pq .pc span { background:#f3f4f6; border-radius:99px; padding:2px 9px; font-size:11.5px; font-weight:700; color:#4b5563; }
+  .pq .pbt { display:flex; gap:6px; } .pq .pbt a { flex:1; text-align:center; border-radius:12px; padding:10px 0; font-weight:900; font-size:13.5px; text-decoration:none; cursor:pointer; }
+  .pq .nv1 { background:#dbeafe; color:#1d4ed8 !important; } .pq .sh1 { background:#dcfce7; color:#15803d !important; } .pq .tk1 { background:#f3f4f6; color:var(--ink) !important; }
   .chips { display:flex; gap:6px; flex-wrap:wrap; } .chips > span { display:flex; align-items:center; gap:6px; background:#f3f4f6; border-radius:99px; padding:3px 4px 3px 3px; font-size:13px; font-weight:700; }
   .chips img, .chips i { width:26px; height:26px; border-radius:50%; object-fit:cover; font-style:normal; display:flex; align-items:center; justify-content:center; background:#fff; }
   .chips span button { border:0; background:none; color:#9ca3af; font:inherit; font-size:13px; padding:2px 6px; cursor:pointer; }
@@ -408,28 +429,34 @@
     const dt = m < 1000 ? Math.round(m / 10) * 10 + ' 公尺' : (m / 1000).toFixed(m < 10e3 ? 1 : 0) + ' 公里';
     return `📏 離你約 <b>${dt}</b><br>🚶 走路約 <b>${walk < 60 ? walk + ' 分鐘' : Math.floor(walk / 60) + ' 小時 ' + walk % 60 + ' 分'}</b><br><span style="color:#9ca3af;font-size:11.5px">直線估算，實際依路線</span>`;
   }
-  function fillDist() { if (rally) drawRally(); if (nearMe) renderList(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); }
+  function fillDist() { if (rally) drawRally(); if (nearMe) renderList(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); document.querySelectorAll('.leaflet-popup .dist2').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distBig(a, b); }); }
   function askPos(force) {
     if (!navigator.geolocation || (!force && Date.now() - myAsk < 60e3)) return; myAsk = Date.now();
     navigator.geolocation.getCurrentPosition(p => { myPos = [p.coords.latitude, p.coords.longitude]; fillDist(); }, e => { if (force) toast(e.code === 1 ? '請允許瀏覽器使用位置，才能算距離' : '無法取得你的位置'); }, { enableHighAccuracy: true, maximumAge: 60e3, timeout: 15e3 });
   }
   map.on('popupopen', () => { if (!meLL) askPos(false); fillDist(); });
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-mypos]')) { ev.preventDefault(); askPos(true); } }, true);
+  const ring = i => { const l = i.loc; return i.duty === false || !l ? '#d1d5db' : now - l.at > STALE ? '#f59e0b' : '#16a34a'; };
+  const batCol = b => b == null ? '#9ca3af' : b <= 20 ? '#dc2626' : b <= 40 ? '#d97706' : '#16a34a';
+  const bigFace = (i, sz, badge) => { const l = i.loc, b = l && l.batt, car = VAN(i.kind), src = car ? `img/${i.kind === '物資車' ? 'supply' : 'medvan'}.webp` : i.pic;
+    return `<span class="bf ${ring(i) === '#16a34a' ? '' : 'gr'}" style="--rc:${ring(i)};--sz:${sz}px">${src ? `<img src="${esc(src)}" ${car ? 'class="van"' : 'referrerpolicy="no-referrer"'} alt="" onerror="this.outerHTML='<i>${EMOJI[i.kind] || '📍'}</i>'">` : `<i>${EMOJI[i.kind] || '📍'}</i>`}${badge && b != null ? `<em style="background:${batCol(b)}">${b}%</em>` : ''}</span>`; };
+  const tagOf = i => i.team || i.kind;
+  const stLine = i => { const l = i.loc; if (i.duty === false) return `<b style="color:#6b7280">● 退勤</b> ${l ? '最後 ' + esc(ago(l.tst, now)) : ''}`;
+    if (!l) return '<b style="color:#d97706">● 尚未連線</b> 12 小時內沒有位置';
+    const st = now - l.at > STALE; return `<b style="color:${st ? '#d97706' : '#16a34a'}">● ${st ? '沒訊號' : '即時'}</b> ${esc(ago(l.at, now))}・${st ? '訊號中斷' : stay(l) ? '停留 ' + esc(stay(l)) : l.vel >= 2 ? `移動中 ${Math.round(l.vel)} km/h` : '移動中'}`; };
+  function distBig(lat, lon) {
+    const me = meLL || myPos; if (!me) return '<a role="button" data-mypos class="dmy">📏 算算離我多遠</a>';
+    const m = hav(me[0], me[1], lat, lon), walk = walkMin(m);
+    return `<b>${esc(dTxt(m))}</b><span>走路約 ${walk < 60 ? walk + ' 分鐘' : Math.floor(walk / 60) + ' 小時 ' + walk % 60 + ' 分'}</span>`;
+  }
   function popup(i) {
-    const l = i.loc, bits = [];
-    bits.push(`<b style="font-size:15px">${i.pic ? '' : (EMOJI[i.kind] || '') + ' '}${esc(label(i))}</b>`);
-    bits.push(esc(sub(i)));
-    if (i.duty === false) bits.push(`🌙 <b>退勤中</b>，這是退勤前最後位置（${esc(ago(l.tst, now))}）`); else
-    bits.push(`最後回報：${esc(ago(l.at, now))}`);
-    if (stay(l)) bits.push(`📍 停在這裡約 ${esc(stay(l))}（沒有移動）`);
-    if (l.vel != null && l.vel >= 2) bits.push(`速度：約 ${Math.round(l.vel)} km/h`);
-    if (l.batt != null) bits.push(`<div class="batl" data-id="${esc(i.id)}">🔋 手機電量：${l.batt}%${l.batt <= 20 ? ' ⚠️' : ''}</div>`);
-    if (l.acc != null) bits.push(`誤差：約 ${Math.round(l.acc)} 公尺`);
-    bits.push(`<div class="dist" data-ll="${l.lat},${l.lon}">${distTxt(l.lat, l.lon)}</div>`);
-    bits.push(`<a href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 Google 走路導航</a>`);
-    bits.push(`<a role="button" data-share="${esc(i.id)}" style="cursor:pointer;color:#06a046;font-weight:800">📤 分享這個位置到 LINE</a>`);
-    bits.push(`<a role="button" data-trk="${esc(i.id)}" style="cursor:pointer;color:#2563eb;text-decoration:underline">🛤 看今天的軌跡</a>`);
-    return bits.join('<br>');
+    const l = i.loc, b = l.batt;
+    const chips = [i.duty === false ? `🌙 退勤前最後位置` : '', l.acc != null ? `誤差 ${Math.round(l.acc)}m` : '', i.uname && i.uname !== i.name ? '綁定 ' + esc(i.uname) : ''].filter(Boolean);
+    return `<div class="pq"><div class="ph">${bigFace(i, 56, true)}<div class="pt"><b>${esc(i.name)}</b><span class="tg">${esc(tagOf(i))}</span>${i.team ? `<span class="tg">${esc(i.kind)}</span>` : ''}<div class="sl">${stLine(i)}</div></div></div>
+      ${b != null ? `<div class="pb batl" data-id="${esc(i.id)}"><div class="pb1"><b>🔋 ${b}%${b <= 20 ? ' ⚠️' : ''}</b><span></span></div><div class="pbar"><i style="width:${Math.max(3, b)}%;background:${batCol(b)}"></i></div></div>` : ''}
+      <div class="pd dist2" data-ll="${l.lat},${l.lon}">${distBig(l.lat, l.lon)}</div>
+      ${chips.length ? `<div class="pc">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}
+      <div class="pbt"><a class="nv1" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}&travelmode=walking" target="_blank" rel="noopener">🧭 導航</a><a role="button" class="sh1" data-share="${esc(i.id)}">📤 分享</a><a role="button" class="tk1" data-trk="${esc(i.id)}">🛤 軌跡</a></div></div>`;
   }
   const stay = l => { const m = Math.floor((l.at - l.tst) / 60e3); return m >= 3 ? (m < 60 ? m + ' 分鐘' : Math.floor(m / 60) + ' 小時' + (m % 60 ? ' ' + m % 60 + ' 分' : '')) : ''; };   // 手機有回報但位置沒變＝停在原地多久
   const shown = i => filter === '全部' || i.kind === filter || sideOf(i) === filter;
@@ -453,7 +480,7 @@
       if (!i.loc || !shown(i)) continue; seen.add(i.id);
       const ll = [i.loc.lat, i.loc.lon];
       let m = marks.get(i.id);
-      if (!m) { m = L.marker(ll, { icon: iconFor(i) }).addTo(map).bindPopup('', { offset: [0, -48] }); m.on('click', () => sel(i.id, false)); marks.set(i.id, m); }
+      if (!m) { m = L.marker(ll, { icon: iconFor(i) }).addTo(map).bindPopup('', { offset: [0, -48], minWidth: 270, maxWidth: 300, className: 'pq-wrap' }); m.on('click', () => sel(i.id, false)); marks.set(i.id, m); }
       else { m.setLatLng(ll); m.setIcon(iconFor(i)); }
       m.setPopupContent(popup(i));
       let c = circles.get(i.id);
@@ -479,15 +506,16 @@
     const me0 = meLL || myPos, dMe = i => me0 && i.loc ? hav(me0[0], me0[1], i.loc.lat, i.loc.lon) : 9e9;
     const L2 = items.filter(shown).sort((a, b) => (nearMe && me0 ? dMe(a) - dMe(b) : 0) || ((a.duty === false) - (b.duty === false)) || (!!b.loc - !!a.loc) || (LO(a.team) - LO(b.team)) || (KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)) || a.name.localeCompare(b.name, 'zh-Hant'));
     $('cnt').textContent = `${items.filter(i => i.duty !== false && i.loc && now - i.loc.at <= STALE).length} 台即時・${items.filter(i => i.duty !== false).length} 台值勤・共 ${items.length} 台`;
+    const BS = BAT || {};
     $('list').innerHTML = L2.length ? L2.map(i => {
-      const l = i.loc, st = l && (i.duty === false || now - l.at > STALE);
-      return `<div class="row ${!l ? 'off' : st ? 'stale' : ''} ${i.id === selId ? 'sel' : ''}" data-id="${esc(i.id)}">
-        <div class="e k-${esc(i.kind)} ${i.pic || VAN(i.kind) ? 'p' : ''}" style="--kc:${KC[i.kind]}">${face(i)}</div>
-        <div class="m"><div class="n">${esc(label(i))}</div><div class="d">${nearMe && me0 && l ? `<b style="color:#2563eb">📏 ${esc(dTxt(dMe(i)))}・🚶${walkMin(dMe(i))} 分</b>・` : ''}${esc(sub(i))}${l && l.batt != null ? `・🔋${l.batt}%` : ''}${l && l.vel >= 2 ? `・${Math.round(l.vel)} km/h` : ''}</div></div>
-        <div class="r">${i.duty === false ? `<div class="ago" style="color:#6b7280">🌙 退勤</div>${l ? '最後 ' + esc(ago(l.tst, now)) : '沒有位置'}` : l ? `<div class="ago">${esc(ago(l.at, now))}</div>${st ? '訊號中斷' : stay(l) ? '停留 ' + esc(stay(l)) : '移動中'}` : '<div class="ago">尚未連線</div>12 小時內沒有位置'}</div>
-        ${mgr ? `<button class="duty ${i.duty === false ? 'off' : 'on'}" data-duty="${esc(i.id)}">${i.duty === false ? '退勤' : '值勤'}</button>` : ''}</div>`;
+      const l = i.loc, bt = l && l.batt, bs = BS[i.id] && batStat(BS[i.id]), dm = me0 && l ? dMe(i) : null;
+      return `<div class="row2 ${i.duty === false || !l ? 'off' : ''} ${i.id === selId ? 'sel' : ''}" data-id="${esc(i.id)}">${bigFace(i, 46, false)}
+        <div class="m"><div class="n">${esc(i.name)}<span class="tg">${esc(tagOf(i))}</span></div><div class="d">${stLine(i)}</div>
+        ${bt != null ? `<div class="bl"><s><u style="width:${Math.max(3, bt)}%;background:${batCol(bt)}"></u></s><span class="${bt <= 20 ? 'lo' : ''}">${bt}%${bs && bs.chg ? '・充電中' : bs && bs.rate != null ? `・每時 -${bs.rate.toFixed(bs.rate < 10 ? 1 : 0)}%` : ''}</span></div>` : ''}</div>
+        <div class="r">${dm != null ? `<b>${esc(dTxt(dm))}</b><span>走 ${walkMin(dm)} 分</span>` : l ? `<b class="t">${esc(ago(i.duty === false ? l.tst : l.at, now))}</b>` : '<span>－</span>'}</div></div>`;
     }).join('') : `<div class="hint" style="padding:14px;text-align:center;color:#6b7280">${mgr ? '還沒有任何裝置，按右上「⚙️ 管理」新增' : '目前沒有裝置'}</div>`;
     $('list').querySelectorAll('[data-id]').forEach(r => r.onclick = () => sel(r.dataset.id, true));
+    if (!BAT && !renderList.bt) { renderList.bt = 1; loadBat().then(B => { if (Object.keys(B).length) renderList(); }); }
     $('n-cnt').textContent = items.length; peek(); navH();
     $('list').querySelectorAll('[data-duty]').forEach(b => b.onclick = async e => { e.stopPropagation(); const i = items.find(x => x.id === b.dataset.duty);
       const on = i.duty === false; if (!on && !(await ask('🌙 退勤', `「${esc(i.name)}」退勤？<br>地圖會留下他的最後位置（灰色），之後不再記錄。`, '退勤', false))) return; setDuty({ id: i.id, on }); });
@@ -716,7 +744,7 @@
   }
   const hrs = x => x == null ? '' : x >= 10 ? Math.round(x) + ' 小時' : x >= 1 ? x.toFixed(1) + ' 小時' : Math.round(x * 60) + ' 分鐘';
   const batTxt = st => !st ? '' : st.chg ? `🔌 充電中 ${st.now}%` : `🔋 ${st.now}%${st.rate != null ? `・每小時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '・資料不足'}${st.eta != null ? `・約可撐 <b>${hrs(st.eta)}</b>` : ''}`;
-  async function fillBat() { const B = await loadBat(); document.querySelectorAll('.leaflet-popup .batl').forEach(e => { const st = batStat(B[e.dataset.id]); if (st) e.innerHTML = batTxt(st) + ' ' + spark(st.pts, 80, 22); }); }
+  async function fillBat() { const B = await loadBat(); document.querySelectorAll('.leaflet-popup .batl').forEach(e => { const st = batStat(B[e.dataset.id]), sp = e.querySelector('.pb1 span'); if (st && sp) sp.textContent = st.chg ? '充電中' : (st.rate != null ? `每時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '') + (st.eta != null ? `・約撐 ${hrs(st.eta)}` : ''); }); }
   map.on('popupopen', fillBat);
   // ---------- 集結 ----------
   let rally = null, canRally = false, nearMe = false, rLayer = null, pickLL = null, boardOpen = null;
