@@ -90,6 +90,9 @@
   function done() {
     msg('✅ 分享完成！', true); $('done').classList.remove('hidden');
     if (card && card.id === 'guardian') $('done').querySelector('.pri').classList.add('hidden');
+    if (card && card.id === 'social') {   // 社群卡：不推醫護證，文字改成社群
+      $('done').querySelector('.pri').classList.add('hidden');
+      $('done-sub').innerHTML = '醫護團的社群已經傳出去了 ❤️<br>多一個人追蹤，就多一份守護。'; }
     if (card && card.kind === 'loc') {   // 定位分享：不放醫護證、不撒愛心，按鈕改成回到定位地圖
       const pri = $('done').querySelector('.pri'); pri.textContent = '📍 回到定位地圖'; pri.href = 'https://liff.line.me/2011820105-x1KU6xLW?go=locate';
       $('done').querySelector('h2').textContent = '已分享'; }
