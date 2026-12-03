@@ -397,8 +397,8 @@ async function menuSetupRoute(req, env, json) {
 
 // ===== LINE 訊息自動回覆（Webhook）=====
 // 官方帳號收到訊息 → LINE 呼叫這裡 → 認得的關鍵字就回卡片；其他訊息不回（交給官方帳號後台的自動回應／真人回覆）
-const FB_URL = 'https://www.facebook.com/tszshinems/';
-const IG_URL = 'https://www.instagram.com/tszshinems/';
+const FB_URL = 'https://www.facebook.com/EMStszshin';
+const IG_URL = 'https://www.instagram.com/tsz_shin_ems';
 // 前面有圖示的按鈕（Flex 內建按鈕不能放圖示，改用 box 做）
 const iconBtn = (icon, label, color, uri) => ({
   type: 'box', layout: 'horizontal', ...(typeof color === 'string' ? { backgroundColor: color } : { background: color }), cornerRadius: '12px', height: '50px',
@@ -505,7 +505,7 @@ const REPLIES = {
         footer: { type: 'box', layout: 'vertical', paddingAll: '14px', paddingTop: '0px', spacing: 'sm', contents: [
           ...(photos.length ? [{ type: 'button', style: 'primary', color: '#C4622E', height: 'md', action: { type: 'uri', label: '看全部照片', uri: GALLERY } }] : []),
           { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
-            iconBtn('ic-fb.png', 'Facebook', '#1877F2', FB_URL + 'photos'),
+            iconBtn('ic-fb.png', 'Facebook', '#1877F2', FB_URL + '/photos'),
             iconBtn('ic-ig.png', 'Instagram', { type: 'linearGradient', angle: '90deg', startColor: '#F58529', centerColor: '#DD2A7B', endColor: '#8134AF' }, IG_URL) ] },
         ] },
       },
