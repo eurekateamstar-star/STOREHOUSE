@@ -226,6 +226,14 @@
   .pcard .cx { position:absolute; top:-10px; right:-6px; width:26px; height:26px; border-radius:50%; border:0; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.2); font-size:12px; color:#6b7280; cursor:pointer; }
   .leaflet-marker-icon.picked { z-index:9999 !important; filter:drop-shadow(0 0 7px #2563eb); }
   .seg2 { flex:none; display:inline-flex; background:#f3f4f6; border-radius:99px; padding:2px; } .seg2 button { border:0; background:none; font:inherit; font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:99px; color:var(--sub); cursor:pointer; white-space:nowrap; } .seg2 .on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .pc-wrap .leaflet-popup-content-wrapper { padding:0; border-radius:16px; overflow:hidden; } .pc-wrap .leaflet-popup-content { margin:0; width:236px !important; font-size:12.5px; line-height:1.35; }
+  .pc-wrap a.leaflet-popup-close-button { top:3px; right:4px; color:inherit; opacity:.6; }
+  .pcx .pbd { display:flex; justify-content:space-between; gap:6px; padding:6px 30px 6px 12px; font-size:11.5px; font-weight:900; white-space:nowrap; } .pcx .pbd span:last-child { overflow:hidden; text-overflow:ellipsis; }
+  .pcx .pbo { padding:9px 11px 11px; } .pcx .ph2 { display:flex; gap:9px; align-items:center; } .pcx .ph2 b { font-size:15.5px; display:block; } .pcx .ph2 small { font-size:11px; color:var(--sub); }
+  .pcx .pt2 { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:9px 0 8px; text-align:center; } .pcx .pt2 > div { background:#f8f9fb; border-radius:10px; padding:5px 4px; }
+  .pcx .pt2 .batl { display:block; } .pcx .pt2 b { display:block; font-size:15px; } .pcx .pt2 small { display:block; font-size:10.5px; color:var(--sub); } .pcx .pt2 a { display:block; color:#2563eb; font-weight:900; font-size:13px; text-decoration:underline; cursor:pointer; padding-top:2px; }
+  .pcx .pb2 { display:flex; gap:5px; } .pcx .pb2 a { flex:1; text-align:center; border-radius:11px; padding:8px 0; font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
+  .pcx .nv1 { background:#dbeafe; color:#1d4ed8 !important; } .pcx .sh1 { background:#dcfce7; color:#15803d !important; }
   .gh { display:flex; align-items:baseline; gap:6px; margin:6px 2px 8px; } .gh b { font-size:15px; } .gh span { font-size:12px; color:var(--sub); }
   .gh button { margin-left:auto; border:0; background:none; font:inherit; font-size:12.5px; color:#2563eb; font-weight:800; cursor:pointer; padding:0; }
   .gr { display:flex; gap:8px; overflow-x:auto; padding:3px 2px 10px; margin-bottom:4px; scrollbar-width:none; scroll-snap-type:x proximity; } .gr::-webkit-scrollbar { display:none; }
@@ -456,7 +464,7 @@
     const dt = m < 1000 ? Math.round(m / 10) * 10 + ' 公尺' : (m / 1000).toFixed(m < 10e3 ? 1 : 0) + ' 公里';
     return `📏 離你約 <b>${dt}</b><br>🚶 走路約 <b>${walk < 60 ? walk + ' 分鐘' : Math.floor(walk / 60) + ' 小時 ' + walk % 60 + ' 分'}</b><br><span style="color:#9ca3af;font-size:11.5px">直線估算，實際依路線</span>`;
   }
-  function fillDist() { if (rally) drawRally(); if (nearMe || listMode === 'radar') renderList(); renderCard(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); document.querySelectorAll('.leaflet-popup .dist2').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distBig(a, b); }); }
+  function fillDist() { if (rally) drawRally(); if (nearMe || listMode !== 'list') renderList(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); document.querySelectorAll('.leaflet-popup .dist2').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distBig(a, b); }); document.querySelectorAll('.leaflet-popup .dist3').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distC(a, b); }); }
   function askPos(force) {
     if (!navigator.geolocation || (!force && Date.now() - myAsk < 60e3)) return; myAsk = Date.now();
     navigator.geolocation.getCurrentPosition(p => { myPos = [p.coords.latitude, p.coords.longitude]; fillDist(); renderList(); }, e => { if (force) { if (e.code === 1) posDenied(); else toast('無法取得你的位置，請到空曠處再試'); } }, { enableHighAccuracy: true, maximumAge: 60e3, timeout: 15e3 });
@@ -534,7 +542,7 @@
       if (!i.loc || !shown(i)) continue; seen.add(i.id);
       const ll = [i.loc.lat, i.loc.lon];
       let m = marks.get(i.id);
-      if (!m) { m = L.marker(ll, { icon: iconFor(i) }).addTo(map); m.on('click', () => sel(i.id, false)); marks.set(i.id, m); }
+      if (!m) { m = L.marker(ll, { icon: iconFor(i) }).addTo(map).bindPopup('', { offset: [0, -48], className: 'pc-wrap', minWidth: 236, maxWidth: 236, autoPanPaddingTopLeft: L.point(12, 70), autoPanPaddingBottomRight: L.point(12, 150) }); m.on('click', () => sel(i.id, false)); marks.set(i.id, m); }
       else { m.setLatLng(ll); m.setIcon(iconFor(i)); }
       let c = circles.get(i.id);
       if (i.loc.acc && i.loc.acc < 300) { if (!c) { c = L.circle(ll, { radius: i.loc.acc, weight: 1, opacity: .4, fillOpacity: .08 }).addTo(map); circles.set(i.id, c); } else c.setLatLng(ll).setRadius(i.loc.acc); }
@@ -542,7 +550,8 @@
     }
     for (const [id, m] of marks) if (!seen.has(id)) { m.remove(); marks.delete(id); const c = circles.get(id); if (c) { c.remove(); circles.delete(id); } }
     if (firstFit && seen.size) { firstFit = false; fitAll(); }
-    renderList(); renderCard();
+    for (const [id, m] of marks) { const i = items.find(x => x.id === id); if (i && i.loc) m.setPopupContent(popC(i)); }
+    renderList();
   }
   function fitAll() {
     const pts = items.filter(i => i.loc && shown(i)).map(i => [i.loc.lat, i.loc.lon]);
@@ -578,21 +587,20 @@
   }
   // ---------- 點人：下方浮出一條 ----------
   let pcId = null;
-  function showCard(id) { pcId = id; renderCard(); loadBat().then(() => renderCard()); }
-  function closeCard() { pcId = null; selId = ''; $('pcard').classList.add('hidden'); marks.forEach(m => { const e = m.getElement(); if (e) e.classList.remove('picked'); }); peek(); navH(); }
-  function renderCard() {
-    const el = $('pcard'), i = pcId && items.find(x => x.id === pcId);
-    if (!i || !i.loc || !$('sheet').classList.contains('min') || document.body.classList.contains('replaying')) { el.classList.add('hidden'); return; }
-    const l = i.loc, me = meNow(), m = me ? hav(me[0], me[1], l.lat, l.lon) : null, bs = BAT && BAT[i.id] && batStat(BAT[i.id]);
-    el.innerHTML = `${bigFace(i, 46, true)}<div class="cm"><div class="cn"><b>${esc(i.name)}</b><span class="tg">${esc(tagOf(i))}</span></div><div class="cs">${stLine(i)}${bs && !bs.chg && bs.rate != null ? `・每時 -${bs.rate.toFixed(bs.rate < 10 ? 1 : 0)}%` : bs && bs.chg ? '・充電中' : ''}</div>
-      <div class="cd">${m != null ? `${esc(dTxt(m))} <span>走 ${walkMin(m)} 分</span>` : '<a role="button" data-mypos>📏 算算離我多遠</a>'}</div></div>
-      <a class="cb nv1" href="${navUrl(l.lat, l.lon)}" target="_blank" rel="noopener" aria-label="導航">🧭</a><a role="button" class="cb sh1" data-share="${esc(i.id)}" aria-label="分享">📤</a><button class="cx" aria-label="關閉">✕</button>`;
-    el.querySelector('.cx').onclick = closeCard;
-    el.classList.remove('hidden'); $('peek').classList.add('hidden');
-    marks.forEach((mk, id) => { const e = mk.getElement(); if (e) e.classList.toggle('picked', id === pcId); });
-    navH();
+  function showCard(id) { pcId = id; const m = marks.get(id); if (m && !m.isPopupOpen()) m.openPopup(); }
+  function closeCard() { pcId = null; map.closePopup(); }
+  function renderCard() {}
+  map.on('popupopen', e => { const id = [...marks].find(([, m]) => m.getPopup() === e.popup); if (id) { pcId = id[0]; selId = id[0]; peek(); fillBat(); } });
+  map.on('popupclose', () => { pcId = null; selId = ''; peek(); });
+  function distC(lat, lon) { const me = meNow(); if (!me) return '<a role="button" data-mypos>📏 算距離</a><small>點一下</small>'; const m = hav(me[0], me[1], lat, lon); return `<b>${esc(dTxt(m)).replace(' 公尺', 'm').replace(' 公里', 'km')}</b><small>走 ${walkMin(m)} 分</small>`; }
+  function popC(i) {   // 點人：上面一條狀態色＋兩格（距離、電量）＋導航、分享
+    const l = i.loc, off = i.duty === false, st = !off && now - l.at > STALE, b = l.batt;
+    const band = off ? ['#f3f4f6', '#6b7280', '🌙 退勤・最後 ' + ago(l.tst, now), '最後位置'] : st ? ['#fef3c7', '#b45309', '● 沒訊號・' + ago(l.at, now), '訊號中斷'] : ['#dcfce7', '#15803d', '● 即時・' + ago(l.at, now), stay(l) ? '停留 ' + stay(l) : l.vel >= 2 ? Math.round(l.vel) + ' km/h' : '移動中'];
+    return `<div class="pcx"><div class="pbd" style="background:${band[0]};color:${band[1]}"><span>${esc(band[2])}</span><span>${esc(band[3])}</span></div>
+      <div class="pbo"><div class="ph2">${bigFace(i, 38, false)}<div><b>${esc(i.name)}</b><small>${esc([i.team, i.kind].filter(Boolean).join('・'))}${i.uname && i.uname !== i.name ? '・' + esc(i.uname) : ''}</small></div></div>
+      <div class="pt2"><div class="dist3" data-ll="${l.lat},${l.lon}">${distC(l.lat, l.lon)}</div><div class="batl" data-id="${esc(i.id)}">${b != null ? `<b style="color:${batCol(b)}">${b}%</b><small>電量</small>` : '<b>－</b><small>沒有電量</small>'}</div></div>
+      <div class="pb2"><a class="nv1" href="${navUrl(l.lat, l.lon)}" target="_blank" rel="noopener">🧭 導航</a><a role="button" class="sh1" data-share="${esc(i.id)}">📤 分享</a></div></div></div>`;
   }
-  map.on('click', () => { if (pcId) closeCard(); });
   // ---------- 雷達：我在中間，上方是北 ----------
   let listMode = 'group';
   const NICE = [200, 500, 1000, 2000, 3000, 5000, 10000, 20000];
@@ -631,8 +639,8 @@
   function sel(id, fly) {
     selId = id; const i = items.find(x => x.id === id); renderList();
     if (!i || !i.loc) { toast('這台目前沒有位置'); return; }
-    if (fly) { if (!$('sheet').classList.contains('min')) setSheet(false); map.flyTo([i.loc.lat, i.loc.lon], Math.max(map.getZoom(), 16), { duration: .6 }); }
-    showCard(id);
+    if (fly) { if (!$('sheet').classList.contains('min')) setSheet(false); map.flyTo([i.loc.lat, i.loc.lon], Math.max(map.getZoom(), 16), { duration: .6 }); setTimeout(() => showCard(id), 700); }
+    else showCard(id);
   }
   // ---------- 軌跡（今天，只有值勤中的點）----------
   let trkLayer = null;
@@ -853,8 +861,7 @@
   }
   const hrs = x => x == null ? '' : x >= 10 ? Math.round(x) + ' 小時' : x >= 1 ? x.toFixed(1) + ' 小時' : Math.round(x * 60) + ' 分鐘';
   const batTxt = st => !st ? '' : st.chg ? `🔌 充電中 ${st.now}%` : `🔋 ${st.now}%${st.rate != null ? `・每小時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '・資料不足'}${st.eta != null ? `・約可撐 <b>${hrs(st.eta)}</b>` : ''}`;
-  async function fillBat() { const B = await loadBat(); document.querySelectorAll('.leaflet-popup .batl').forEach(e => { const st = batStat(B[e.dataset.id]), sp = e.querySelector('.pb1 span'); if (st && sp) sp.textContent = st.chg ? '充電中' : (st.rate != null ? `每時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '') + (st.eta != null ? `・約撐 ${hrs(st.eta)}` : ''); }); }
-  map.on('popupopen', fillBat);
+  async function fillBat() { const B = await loadBat(); document.querySelectorAll('.leaflet-popup .batl').forEach(e => { const st = batStat(B[e.dataset.id]), sp = e.querySelector('.pb1 span'); const sm = e.querySelector('small'); if (st && sm && !sp) sm.textContent = st.chg ? '充電中' : st.rate != null ? `每時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '電量'; if (st && sp) sp.textContent = st.chg ? '充電中' : (st.rate != null ? `每時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '') + (st.eta != null ? `・約撐 ${hrs(st.eta)}` : ''); }); }
   // ---------- 集結 ----------
   let rally = null, canRally = false, nearMe = false, rLayer = null, pickLL = null, boardOpen = null;
   const dTxt = m => m < 1000 ? Math.round(m / 10) * 10 + ' 公尺' : (m / 1000).toFixed(1) + ' 公里';
