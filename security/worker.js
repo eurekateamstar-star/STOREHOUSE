@@ -936,17 +936,12 @@ EDU_CARDS.social = { id: 'social', builtin: true, w: 1040, h: 1040, alt: '追蹤
   title: '📱 追蹤我們的社群', text: 'Facebook、Instagram、Threads 三個連結，收到的人點按鈕就能追蹤。' };
 const socialFlex = c => { const ic = ['fb', 'ig', 'th'], nm = ['Facebook', 'Instagram', 'Threads'];
   return { type: 'flex', altText: c.alt, contents: { type: 'bubble', size: 'mega',
-  header: { type: 'box', layout: 'vertical', paddingAll: '16px', background: { type: 'linearGradient', angle: '135deg', startColor: '#D65A68', endColor: '#F08339' }, contents: [
-    { type: 'text', text: '白沙屯慈昕醫護文化協會', size: 'xs', color: '#FFFFFFE6', weight: 'bold' },
-    { type: 'text', text: '白沙屯拱天宮進香醫護團', size: 'lg', color: '#FFFFFF', weight: 'bold', margin: 'xs', wrap: true },
-    { type: 'text', text: '追蹤我們，掌握進香醫護最新消息 🙏', size: 'sm', color: '#FFFFFFF2', margin: 'sm', wrap: true }] },
   body: { type: 'box', layout: 'vertical', paddingAll: '0px', contents: [
-    { type: 'box', layout: 'horizontal', paddingTop: '18px', paddingBottom: '6px', paddingStart: '12px', paddingEnd: '12px', contents: SOCIAL.map(([, uri], i) => ({
+    { type: 'box', layout: 'horizontal', paddingTop: '16px', paddingBottom: '14px', paddingStart: '12px', paddingEnd: '12px', contents: SOCIAL.map(([, uri], i) => ({
       type: 'box', layout: 'vertical', flex: 1, alignItems: 'center', action: { type: 'uri', label: nm[i], uri }, contents: [
         { type: 'image', url: `${SITE}/share/ic-${ic[i]}.png?v=1`, size: '72px', aspectRatio: '1:1', aspectMode: 'cover' },
         { type: 'text', text: nm[i], size: 'sm', weight: 'bold', align: 'center', margin: 'sm', color: '#111111' }] })) },
-    { type: 'text', text: '👆 點圖示前往', size: 'xxs', color: '#9CA3AF', align: 'center', margin: 'sm' },
-    { type: 'image', url: c.imgUrl, size: 'full', aspectRatio: '1:1', aspectMode: 'cover', margin: 'lg', action: { type: 'uri', label: 'Facebook', uri: SOCIAL[0][1] } }] },
+    { type: 'image', url: c.imgUrl, size: 'full', aspectRatio: '1:1', aspectMode: 'cover', action: { type: 'uri', label: 'Facebook', uri: SOCIAL[0][1] } }] },
   footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
     { type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '➦ 分享給親友', uri: `${SHARE_LIFF}?share=social` } }] } } }; };
 // 倉庫入口：整張長圖滿版，點圖就開倉庫（不放分享鈕）
