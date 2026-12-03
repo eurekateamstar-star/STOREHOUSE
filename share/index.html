@@ -79,6 +79,23 @@
   const idOf = () => { try { const q = new URLSearchParams(location.search); let v = q.get('share');
     if (!v && q.get('liff.state')) v = new URLSearchParams(q.get('liff.state').replace(/^[^?]*\?/, '')).get('share');
     return /^[A-Za-z0-9_-]{6,40}$/.test(v || '') ? v : ''; } catch (e) { return ''; } };
+  // 內建卡片：協會社群（FB／IG／Threads），不用經過伺服器
+  const SITE = 'https://tsushin-buishatun.pages.dev', SHARE_URL = 'https://liff.line.me/' + LIFF_ID + '?share=social';
+  function socialCard() {
+    const btn = (label, uri, color) => ({ type: 'button', style: 'primary', height: 'sm', color, action: { type: 'uri', label, uri } });
+    return { id: 'social', kind: 'social', imgUrl: SITE + '/share/social.jpg?v=1', title: '追蹤我們的社群', text: '白沙屯慈昕醫護文化協會・白沙屯拱天宮進香醫護團',
+      flex: { type: 'flex', altText: '追蹤白沙屯拱天宮進香醫護團：Facebook／Instagram／Threads', contents: { type: 'bubble', size: 'mega',
+        hero: { type: 'image', url: SITE + '/share/social.jpg?v=1', size: 'full', aspectRatio: '1:1', aspectMode: 'cover', action: { type: 'uri', label: 'Facebook', uri: 'https://www.facebook.com/EMStszshin' } },
+        body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '16px', contents: [
+          { type: 'text', text: '白沙屯拱天宮進香醫護團', weight: 'bold', size: 'lg', color: '#D7262B', wrap: true },
+          { type: 'text', text: '追蹤我們，掌握進香醫護最新消息 🙏', size: 'sm', color: '#6B7280', wrap: true },
+          { type: 'box', layout: 'vertical', spacing: 'sm', margin: 'lg', contents: [
+            btn('📘 Facebook 粉絲專頁', 'https://www.facebook.com/EMStszshin', '#1877F2'),
+            btn('📷 Instagram', 'https://www.instagram.com/tsz_shin_ems', '#D62976'),
+            btn('🧵 Threads', 'https://www.threads.com/@tsz_shin_ems', '#111111')] }] },
+        footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
+          { type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '➦ 分享給親友', uri: SHARE_URL } }] } } } };
+  }
   let card = null;
   async function share() {
     if (!window.liff || !LIFF_ID || !liff.isApiAvailable('shareTargetPicker')) { msg('請在 LINE 裡打開這個連結才能分享'); return; }
@@ -113,9 +130,10 @@
     $('loading').classList.add('hidden');
     if (!id) { msg('連結不完整，找不到要分享的卡片'); return; }
     try {
-      const r = await fetch(AUTH_URL + '/share-get?id=' + encodeURIComponent(id)), j = await r.json();
-      if (!j.ok) throw new Error(j.error || '讀不到卡片');
-      card = j.card;
+      if (id === 'social') card = socialCard();
+      else { const r = await fetch(AUTH_URL + '/share-get?id=' + encodeURIComponent(id)), j = await r.json();
+        if (!j.ok) throw new Error(j.error || '讀不到卡片');
+        card = j.card; }
       const img = card.kind === 'loc' ? (card.imgUrl || '') : (card.imgUrl || (AUTH_URL + '/c/' + card.id + '.jpg'));
       if (card.kind === 'loc') { document.querySelector('.head .t').textContent = '📍 分享位置'; $('done-sub').innerHTML = '集結卡片已經傳出去了<br>對方按卡片上的「走路導航」就能過去。'; }
       $('card').innerHTML = (img ? `<img src="${esc(img)}" alt="">` : '') + (card.title || card.text ? `<div class="txt">${card.title ? `<b>${esc(card.title)}</b>` : ''}${card.text ? `<p>${esc(card.text)}</p>` : ''}</div>` : '');
