@@ -928,6 +928,20 @@ EDU_CARDS['member-entry'] = { id: 'member-entry', builtin: true, w: 1040, h: 160
   title: '👥 團員專區入口', text: '團員：我的資料、排班、出席調查；管理員直接進後台；非團員會看到官方帳號。', url: 'https://liff.line.me/2011820105-x1KU6xLW?entry=1' };
 EDU_CARDS['record-entry'] = { id: 'record-entry', builtin: true, w: 1040, h: 1600, alt: '白沙屯拱天宮醫護團｜救護紀錄表入口', imgUrl: `${SITE}/richmenu/record-entry.jpg?v=1`,
   title: '🚑 救護紀錄表入口', text: '團員：填寫救護紀錄；管理員、教官團直接開主控台；非團員會看到官方帳號。', url: 'https://liff.line.me/2011820105-6oXAxIEi?entry=1' };
+// 協會社群：FB／IG／Threads 三個按鈕（網址保留 QR 原本的來源標記）
+const SOCIAL = [['📘 Facebook 粉絲專頁', 'https://www.facebook.com/EMStszshin', '#1877F2'],
+  ['📷 Instagram', 'https://www.instagram.com/tsz_shin_ems?avpt=MTkyN2xxeWI0Nml3NQ%3D%3D&utm_source=qr', '#D62976'],
+  ['🧵 Threads', 'https://www.threads.com/@tsz_shin_ems?utm_source=qr', '#111111']];
+EDU_CARDS.social = { id: 'social', builtin: true, w: 1040, h: 1040, alt: '追蹤白沙屯拱天宮進香醫護團：Facebook／Instagram／Threads', imgUrl: `${SITE}/share/social.jpg?v=1`,
+  title: '📱 追蹤我們的社群', text: 'Facebook、Instagram、Threads 三個連結，收到的人點按鈕就能追蹤。' };
+const socialFlex = c => ({ type: 'flex', altText: c.alt, contents: { type: 'bubble', size: 'mega',
+  hero: { type: 'image', url: c.imgUrl, size: 'full', aspectRatio: '1:1', aspectMode: 'cover', action: { type: 'uri', label: 'Facebook', uri: SOCIAL[0][1] } },
+  body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '16px', contents: [
+    { type: 'text', text: '白沙屯拱天宮進香醫護團', weight: 'bold', size: 'lg', color: '#D7262B', wrap: true },
+    { type: 'text', text: '追蹤我們，掌握進香醫護最新消息 🙏', size: 'sm', color: '#6B7280', wrap: true },
+    { type: 'box', layout: 'vertical', spacing: 'sm', margin: 'lg', contents: SOCIAL.map(([label, uri, color]) => ({ type: 'button', style: 'primary', height: 'sm', color, action: { type: 'uri', label, uri } })) }] },
+  footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
+    { type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '➦ 分享給親友', uri: `${SHARE_LIFF}?share=social` } }] } } });
 // 倉庫入口：整張長圖滿版，點圖就開倉庫（不放分享鈕）
 const whEntryFlex = c => ({ type: 'flex', altText: c.alt, contents: { type: 'bubble', size: 'giga',
   hero: { type: 'image', url: c.imgUrl, size: 'full', aspectRatio: '1040:1600', aspectMode: 'cover', action: { type: 'uri', label: '開啟倉庫管理', uri: c.url } } } });
@@ -939,7 +953,7 @@ function tagSrc(o, src) {
       const h = x.uri.indexOf('#'), a = h < 0 ? x.uri : x.uri.slice(0, h), t = h < 0 ? '' : x.uri.slice(h); x.uri = a + (a.includes('?') ? '&' : '?') + 'src=' + src + t; }
     Object.values(x).forEach(walk); };
   walk(o); return o; }
-const cardFlex = (c, origin) => tagSrc(/^(wh|member|record)-entry$/.test(c.id) ? whEntryFlex(c) : c.id === 'guardian' ? guardianFlex() : c.id === 'edu-all' ? eduAllFlex(origin) : shareFlex(c, origin), 'share');
+const cardFlex = (c, origin) => tagSrc(/^(wh|member|record)-entry$/.test(c.id) ? whEntryFlex(c) : c.id === 'guardian' ? guardianFlex() : c.id === 'social' ? socialFlex(c) : c.id === 'edu-all' ? eduAllFlex(origin) : shareFlex(c, origin), 'share');
 // 全民醫護證邀請卡（跟證件同風格：米白底、紅框、紅按鈕）
 function guardianFlex() {
   const RED = '#D7262B', INK = '#1F1A18', SUB = '#6E625C';
