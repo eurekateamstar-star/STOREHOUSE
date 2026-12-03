@@ -150,7 +150,14 @@
   .dv .tg { font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:5px; background:#f3f4f6; color:#374151; white-space:nowrap; }
   .dv .s2 { font-size:11.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dv .s1 { font-weight:800; } .dv .s1.ok { color:var(--green); } .dv .s1.st { color:var(--amber); } .dv .s1.off { color:var(--sub); }
-  .dv .bb { height:8px; border-radius:99px; background:#eef0f3; overflow:hidden; } .dv .bb i { display:block; height:100%; border-radius:99px; }
+  .dv .bm { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:10px; background:#f6f7f9; }
+  .dv.low .bm { background:#fee2e2; }
+  .dv .bi { flex:none; position:relative; width:34px; height:17px; border:2px solid #9ca3af; border-radius:4px; padding:1.5px; box-sizing:border-box; }
+  .dv .bi::after { content:''; position:absolute; right:-5px; top:4px; width:3px; height:5px; border-radius:0 2px 2px 0; background:#9ca3af; }
+  .dv .bi i { display:block; height:100%; border-radius:2px; width:0; } .dv .bi em { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:10px; }
+  .dv .bh { flex:1; min-width:0; text-align:right; line-height:1.15; } .dv .bh b { display:block; font-size:17px; font-weight:900; color:var(--ink); white-space:nowrap; }
+  .dv .bh small { display:block; font-size:10.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dv.low .bh b { color:#b91c1c; } .dv.low .bi { border-color:#dc2626; } .dv.low .bi::after { background:#dc2626; }
   .dv .bt { font-size:11.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .dv .bt b { color:var(--ink); } .dv.low .bt b { color:#b91c1c; }
   .dv .ft { display:flex; align-items:center; gap:6px; } .dv .duty { margin:0; padding:5px 9px; font-size:11.5px; }
   .dv .mr { margin-left:auto; color:#9ca3af; font-size:11px; } .dv.open .mr { transform:rotate(90deg); }
@@ -758,7 +765,7 @@
         return `<div class="dv ${off ? 'off' : live ? '' : 'st'}" data-row="${esc(t.id)}"><div class="h">${av}
           <div class="m"><b>${esc(t.name)}</b><div class="tgs">${team ? `<span class="tg">${esc(team)}</span>` : ''}${t.name.includes(t.kind) ? '' : `<span class="tg">${esc(t.kind)}</span>`}</div></div></div>
           <div class="s2">${s1}</div>
-          <div class="bb" data-bb="${esc(t.id)}"><i style="width:0"></i></div><div class="bt" data-bt="${esc(t.id)}">🔋 讀取中…</div>
+          <div class="bm"><span class="bi" data-bb="${esc(t.id)}"><i></i><em></em></span><span class="bh" data-bt="${esc(t.id)}"><b style="font-size:13px;color:var(--sub)">讀取中…</b></span></div>
           <div class="ft"><button class="duty ${off ? 'off' : 'on'}" data-d="${esc(t.id)}">${off ? '🌙 退勤' : '✅ 值勤'}</button><span class="mr">▶</span></div>
           <div class="ac"><div class="sp" data-sp="${esc(t.id)}">${t.uname ? '綁定 ' + esc(t.uname) + '・' : ''}${t.self ? '組長自己產生・' : ''}${modeTxt(t) ? esc(modeTxt(t)) : ''}</div>
             <button class="sb" data-edit="${esc(t.id)}">✏️ 編輯</button><button class="sb" data-qr="${esc(t.id)}">📱 QR</button><button class="sb d" data-del="${esc(t.id)}">🗑 刪除</button></div></div>`; }).join('') || '<div class="hint">還沒有裝置</div>'}</div>
@@ -794,11 +801,12 @@
     sumUp(0);
     loadBat(true).then(B => { let low = 0;
       tk.forEach(t => { const el = o.querySelector(`[data-bt="${CSS.escape(t.id)}"]`), bb = o.querySelector(`[data-bb="${CSS.escape(t.id)}"] i`); if (!el) return; const st = batStat(B[t.id]);
-        if (!st) { el.textContent = '🔋 還沒有電量紀錄'; return; }
+        if (!st) { el.innerHTML = '<b style="font-size:12.5px;color:var(--sub)">還沒有電量紀錄</b>'; return; }
         const c = st.now <= 20 ? '#dc2626' : st.now <= 40 ? '#d97706' : '#16a34a', isLow = !st.chg && (st.now <= 20 || (st.eta != null && st.eta < 2));
         if (isLow && t.duty !== false) { low++; el.closest('.dv').classList.add('low'); }
-        bb.style.cssText = `width:${Math.max(3, st.now)}%;background:${st.chg ? '#2563eb' : c}`;
-        el.innerHTML = st.chg ? `🔌 <b>${st.now}%</b> 充電中` : `<b>${st.now}%</b>${st.eta != null ? `・約撐 <b>${hrs(st.eta)}</b>` : st.rate == null ? '・資料不足' : ''}`;
+        bb.style.cssText = `width:${Math.max(4, st.now)}%;background:${st.chg ? '#2563eb' : c}`; if (st.chg) bb.nextElementSibling.textContent = '⚡';
+        const rt = st.rate != null && !st.chg ? `・每時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : '';
+        el.innerHTML = st.chg ? `<b style="color:#1d4ed8">充電中</b><small>${st.now}%</small>` : st.eta != null ? `<b>${hrs(st.eta)}</b><small>${st.now}%${rt}</small>` : `<b>${st.now}%</b><small>${st.rate == null ? '資料不足' : '幾乎沒耗電' + rt}</small>`;
         const sp = o.querySelector(`[data-sp="${CSS.escape(t.id)}"]`); if (sp) sp.innerHTML = `<span>${sp.innerHTML}</span><span>近 12 小時 ${spark(st.pts, 110, 24)}${st.rate != null && !st.chg ? ` 每小時 -${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%` : ''}</span>`; });
       sumUp(low); });
     o.querySelectorAll('[data-unview]').forEach(b => b.onclick = async () => { const r = await adm('viewer', { uid: b.dataset.unview, on: false }); if (r.error) { toast(r.error); return; } toast('已移除'); again(); });
