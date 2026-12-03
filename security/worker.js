@@ -399,6 +399,7 @@ async function menuSetupRoute(req, env, json) {
 // 官方帳號收到訊息 → LINE 呼叫這裡 → 認得的關鍵字就回卡片；其他訊息不回（交給官方帳號後台的自動回應／真人回覆）
 const FB_URL = 'https://www.facebook.com/EMStszshin';
 const IG_URL = 'https://www.instagram.com/tsz_shin_ems';
+const TH_URL = 'https://www.threads.com/@tsz_shin_ems';
 // 前面有圖示的按鈕（Flex 內建按鈕不能放圖示，改用 box 做）
 const iconBtn = (icon, label, color, uri) => ({
   type: 'box', layout: 'horizontal', ...(typeof color === 'string' ? { backgroundColor: color } : { background: color }), cornerRadius: '12px', height: '50px',
@@ -506,7 +507,8 @@ const REPLIES = {
           ...(photos.length ? [{ type: 'button', style: 'primary', color: '#C4622E', height: 'md', action: { type: 'uri', label: '看全部照片', uri: GALLERY } }] : []),
           { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
             iconBtn('ic-fb.png', 'Facebook', '#1877F2', FB_URL + '/photos'),
-            iconBtn('ic-ig.png', 'Instagram', { type: 'linearGradient', angle: '90deg', startColor: '#F58529', centerColor: '#DD2A7B', endColor: '#8134AF' }, IG_URL) ] },
+            iconBtn('ic-ig.png', 'Instagram', { type: 'linearGradient', angle: '90deg', startColor: '#F58529', centerColor: '#DD2A7B', endColor: '#8134AF' }, IG_URL),
+            iconBtn('ic-th.png', 'Threads', '#111111', TH_URL) ] },
         ] },
       },
     };
@@ -526,11 +528,12 @@ const REPLIES = {
         { type: 'text', text: '聖容慈悲心　佑民護萬年', size: 'sm', color: '#B68D40', weight: 'bold' },
         { type: 'separator', margin: 'md' },
         { type: 'text', margin: 'md', wrap: true, size: 'sm', color: '#4b5563',
-          text: '我們是白沙屯媽祖進香的醫護志工團隊，一路隨香提供救護、衛教與 CPR／AED 推廣。想多認識我們，歡迎追蹤我們的 Facebook 和 Instagram！' },
+          text: '我們是白沙屯媽祖進香的醫護志工團隊，一路隨香提供救護、衛教與 CPR／AED 推廣。想多認識我們，歡迎追蹤我們的 Facebook、Instagram 和 Threads！' },
       ] },
       footer: { type: 'box', layout: 'vertical', paddingAll: '14px', spacing: 'sm', contents: [
         iconBtn('ic-fb.png', 'Facebook 粉絲專頁', '#1877F2', FB_URL),
         iconBtn('ic-ig.png', 'Instagram', { type: 'linearGradient', angle: '90deg', startColor: '#F58529', centerColor: '#DD2A7B', endColor: '#8134AF' }, IG_URL),
+        iconBtn('ic-th.png', 'Threads', '#111111', TH_URL),
       ] },
     },
   }),

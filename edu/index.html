@@ -40,7 +40,7 @@
   .soc a img,.soc a svg{width:34px;height:34px;flex:none;border-radius:9px}.soc a svg{background:#fff}
   .soc a small{display:block;font-size:12px;font-weight:700;opacity:.9}
   .soc a i{margin-left:auto;font-style:normal;font-size:20px}
-  .soc .ln{background:#06C755}.soc .fb{background:#1877F2}.soc .ig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)}
+  .soc .ln{background:#06C755}.soc .fb{background:#1877F2}.soc .ig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)}.soc .th{background:#111}
   .hint{text-align:center;font-size:15px;color:#7c2d12;font-weight:900;margin:12px 0 10px}
   .call{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;text-decoration:none;background:#fff;border:2.5px solid #fca5a5;color:#b91c1c;border-radius:18px;padding:12px;font-weight:900;font-size:17px;box-shadow:0 6px 16px rgba(185,28,28,.12)}.call b{font-size:24px}
   footer{margin:18px 16px 0;text-align:center;color:var(--sub);font-size:12px;line-height:1.7}
@@ -86,7 +86,7 @@
   .end .ex{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;border:none;background:rgba(255,255,255,.2);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px}
   .end .big{font-size:64px}.end h3{margin:0;font-size:26px;font-weight:900}.end p{margin:0 0 8px;font-size:15.5px;line-height:1.7;opacity:.95}
   .end a,.end .bk{display:block;width:100%;max-width:320px;text-decoration:none;color:#fff;font:inherit;font-weight:900;font-size:16px;border-radius:14px;padding:13px;border:none}
-  .end .ln{background:#06C755}.end .fb{background:#1877F2}.end .ig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)}.end .bk{background:rgba(255,255,255,.22);margin-top:4px;cursor:pointer}
+  .end .ln{background:#06C755}.end .fb{background:#1877F2}.end .ig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)}.end .th{background:#111}.end .bk{background:rgba(255,255,255,.22);margin-top:4px;cursor:pointer}
   .tip{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12.5px;opacity:.7;white-space:nowrap;pointer-events:none}
 </style>
 <script src="/usage.js" data-page="edu"></script>
@@ -99,6 +99,7 @@
     <a class="ln" href="https://line.me/R/ti/p/@393geitc"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#06C755"/><path fill="#fff" d="M20 8C12.3 8 6 13 6 19.2c0 5.5 4.9 10.1 11.6 11 .5.1 1.1.3 1.2.7.1.4.1.9 0 1.3l-.2 1.2c-.1.4-.3 1.4 1.2.8 1.5-.6 8.1-4.8 11-8.2 2-2.2 3-4.4 3-6.8C34 13 27.7 8 20 8z"/><path fill="#06C755" d="M13 16.5v6h3.6M18.4 16.5v6M21 22.5v-6l4 6v-6M31 16.5h-3.6v6H31M27.4 19.5H31" stroke="#06C755" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>LINE 官方帳號<small>加好友・看更多衛教、找醫護團</small></span><i>›</i></a>
     <a class="fb" href="https://www.facebook.com/EMStszshin"><img src="/richmenu/ic-fb.png" alt=""><span>Facebook 粉絲專頁<small>活動花絮與最新消息</small></span><i>›</i></a>
     <a class="ig" href="https://www.instagram.com/tsz_shin_ems"><img src="/richmenu/ic-ig.png" alt=""><span>Instagram<small>@tsz_shin_ems</small></span><i>›</i></a>
+    <a class="th" href="https://www.threads.com/@tsz_shin_ems"><img src="/richmenu/ic-th.png" alt=""><span>Threads<small>@tsz_shin_ems</small></span><i>›</i></a>
   </div>
   <footer>
     <div class="disc">📌 本衛教內容由白沙屯拱天宮醫護團（慈昕醫護協會）製作，歡迎分享轉傳，請勿修改內容或商業使用。內容僅供衛教參考，不能取代醫師診斷；身體不舒服請找穿橘衣的醫護團員，緊急狀況請撥 119。</div>
@@ -150,7 +151,7 @@ function endScreen() {
   cancelAnimationFrame(raf); hit('all');
   sv.style.setProperty('--c', '#c2414f');
   sv.innerHTML = `<div class="end"><button class="ex" id="x" aria-label="關閉">✕</button><div class="big">🎉</div><h3>6 則都看完了！</h3><p>一起平安走完進香路 🙏<br>加入官方帳號，隨時找得到醫護團</p>
-    <a class="ln" href="https://line.me/R/ti/p/@393geitc">💬 加入 LINE 官方帳號</a><a class="fb" href="https://www.facebook.com/EMStszshin">👍 Facebook 粉絲專頁</a><a class="ig" href="https://www.instagram.com/tsz_shin_ems">📷 Instagram</a>
+    <a class="ln" href="https://line.me/R/ti/p/@393geitc">💬 加入 LINE 官方帳號</a><a class="fb" href="https://www.facebook.com/EMStszshin">👍 Facebook 粉絲專頁</a><a class="ig" href="https://www.instagram.com/tsz_shin_ems">📷 Instagram</a><a class="th" href="https://www.threads.com/@tsz_shin_ems">🧵 Threads</a>
     <button class="bk" id="bk">回到首頁</button></div>`;
   sv.querySelector('#x').onclick = close; sv.querySelector('#bk').onclick = () => { close(); setTimeout(() => document.querySelector('.soc').scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); };
 }
