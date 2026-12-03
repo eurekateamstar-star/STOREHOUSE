@@ -153,6 +153,30 @@
   .dv .ac { display:none; gap:6px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); flex-wrap:wrap; align-items:center; text-align:left; }
   .dv.open .ac { display:flex; } .dv .ac .sb { flex:1; padding:9px 4px; } .dv .ac .duty { margin:0; padding:9px 10px; }
   .dv .ac .sp { flex:1 1 100%; display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--sub); flex-wrap:wrap; }
+  .dv.addt { border:2px dashed #d1d5db; background:#fafafa; font:inherit; color:var(--sub); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .dv.addt .pi { width:46px; height:46px; border-radius:50%; border:2px dashed #d1d5db; background:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; color:#9ca3af; }
+  .card2 { border:1px solid var(--line); border-radius:16px; padding:12px; margin:12px 0 0; background:#fff; }
+  .card2 h5 { margin:0 0 9px; font-size:15.5px; display:flex; align-items:center; gap:6px; } .card2 h5 small { margin-left:auto; font-weight:400; color:var(--sub); font-size:12px; }
+  .dch { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; } .dch::-webkit-scrollbar { display:none; }
+  .dch button, .dch .more { flex:none; border:1px solid var(--line); background:#fff; border-radius:12px; padding:6px 11px; font:inherit; font-size:13px; font-weight:800; text-align:center; line-height:1.2; color:var(--ink); cursor:pointer; }
+  .dch small { display:block; font-weight:400; font-size:11px; color:var(--sub); }
+  .dch .on { background:var(--ink); color:#fff; border-color:var(--ink); } .dch .on small { color:#d1d5db; }
+  .dch .more { position:relative; display:flex; align-items:center; } .dch .more select { position:absolute; inset:0; opacity:0; font-size:16px; }
+  .tprev { position:relative; display:block; width:100%; height:120px; margin-top:8px; border:0; padding:0; border-radius:12px; background:#e9efe6; cursor:pointer; overflow:hidden; }
+  .tprev svg { position:absolute; inset:0; width:100%; height:100%; }
+  .tprev span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(17,24,39,.85); color:#fff; font-weight:900; font-size:14px; padding:9px 16px; border-radius:99px; white-space:nowrap; }
+  .tprev.empty span { display:none; }
+  .bigb { display:flex; gap:6px; margin-top:8px; } .bigb .sb { flex:1; padding:10px 4px; font-size:13.5px; }
+  .wg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 4px; text-align:center; }
+  .wg > div { min-width:0; } .wg .p { position:relative; width:38px; height:38px; margin:0 auto 6px; }
+  .wg .p img, .wg .p span { width:38px; height:38px; border-radius:50%; object-fit:cover; display:flex; align-items:center; justify-content:center; background:#f3f4f6; font-weight:800; color:var(--sub); box-shadow:0 0 0 2px #e5e7eb; }
+  .wg .live .p img, .wg .live .p span { box-shadow:0 0 0 3px var(--green); }
+  .wg .p em { position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); font-style:normal; font-size:9.5px; font-weight:900; color:#fff; background:var(--green); padding:0 5px; border-radius:99px; border:1.5px solid #fff; white-space:nowrap; }
+  .wg b { display:block; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .wg small { display:block; font-size:10.5px; color:var(--sub); white-space:nowrap; } .wg .live small { color:var(--green); font-weight:800; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; } .chips > span { display:flex; align-items:center; gap:6px; background:#f3f4f6; border-radius:99px; padding:3px 4px 3px 3px; font-size:13px; font-weight:700; }
+  .chips img, .chips i { width:26px; height:26px; border-radius:50%; object-fit:cover; font-style:normal; display:flex; align-items:center; justify-content:center; background:#fff; }
+  .chips span button { border:0; background:none; color:#9ca3af; font:inherit; font-size:13px; padding:2px 6px; cursor:pointer; }
+  .chips .addc { border:2px dashed #d1d5db; background:#fff; border-radius:99px; padding:4px 12px; font:inherit; font-size:13px; font-weight:800; color:var(--sub); cursor:pointer; }
   .sum3 { display:flex; gap:6px; margin:4px 0 8px; font-size:12.5px; color:var(--sub); } .sum3 span { background:#f3f4f6; border-radius:99px; padding:4px 10px; font-weight:700; } .sum3 .r { background:#fee2e2; color:#b91c1c; }
   .it.bat .m small b { color:#b91c1c; } .batl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .quick { background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:16px; padding:14px; margin-top:10px; text-align:center; }
@@ -737,6 +761,23 @@
   const memberOpts = (sel = '') => `<option value="">（不綁定）</option>` + (members || []).map(m => `<option value="${esc(m.uid)}" ${m.uid === sel ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
 
   $('b-admin').onclick = openAdmin;
+  const picOf = w => { const m = (members || []).find(x => x.uid === w.uid) || (w.name && (members || []).find(x => x.name === w.name)); return m && m.pic || ''; };
+  const trkCache = {};
+  async function trkPrev(o, day) {   // 軌跡小地圖（只畫路線，不載地圖圖磚）
+    const svg = o.querySelector('#t-svg'), sum = o.querySelector('#t-sum'); if (!svg) return;
+    svg.innerHTML = '<text x="150" y="64" text-anchor="middle" font-size="12" fill="#9ca3af">讀取中…</text>';
+    let T = trkCache[day];
+    if (!T) { try { const j = await api('/loc-track', { sess, idToken: await user.getIdToken(), all: true, day }); if (j.sess) sess = j.sess; T = j.tracks || {}; if (day !== new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10)) trkCache[day] = T; } catch (e) { T = null; } }
+    if (o.querySelector('#t-svg') !== svg) return;
+    const ids = T ? Object.keys(T).filter(id => T[id].length > 1) : [];
+    o.querySelector('#t-play').classList.toggle('empty', !ids.length);
+    if (!ids.length) { svg.innerHTML = `<text x="150" y="64" text-anchor="middle" font-size="12.5" fill="#9ca3af">${T ? '這天沒有軌跡' : '讀取失敗'}</text>`; sum.textContent = ''; return; }
+    let a = 90, b = -90, c = 180, d = -180, km = 0; ids.forEach(id => T[id].forEach(p => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); })); ids.forEach(id => km += kmOf(T[id]));
+    const k = Math.cos(((a + b) / 2) * Math.PI / 180), W = Math.max((d - c) * k, 1e-4), H = Math.max(b - a, 1e-4), sc = Math.min(276 / W, 96 / H), ox = (300 - W * sc) / 2, oy = (120 - H * sc) / 2;
+    const P = p => ((p[1] - c) * k * sc + ox).toFixed(1) + ' ' + (120 - ((p[0] - a) * sc + oy)).toFixed(1);
+    svg.innerHTML = ids.map((id, n) => { const pts = T[id], col = PAL[n % PAL.length]; return `<path d="M${pts.map(P).join('L')}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M${pts.map(P).join('L')}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`; }).join('');
+    sum.textContent = `${ids.length} 人・共 ${km.toFixed(1)} 公里`;
+  }
   async function openAdmin() {
     const o = overlay(`<h3>⚙️ 定位管理<button class="sb x" data-close>關閉</button></h3><div class="hint">載入中…</div>`);
     const [st] = await Promise.all([adm('state'), loadMembers().catch(() => [])]);
@@ -756,31 +797,20 @@
           <div class="p">${av}<em data-bb="${esc(t.id)}">…</em></div>
           <b class="n">${esc(t.name)}</b><div class="s2">${s1}</div><div class="rt" data-bt="${esc(t.id)}">&nbsp;</div></div>
           <div class="ac"><div class="sp" data-sp="${esc(t.id)}">${team ? esc(team) + '・' : ''}${esc(t.kind)}${t.uname ? '・綁定 ' + esc(t.uname) : ''}${t.self ? '・組長自己產生' : ''}${modeTxt(t) ? '・' + esc(modeTxt(t)) : ''}</div>
-            <button class="duty ${off ? 'off' : 'on'}" data-d="${esc(t.id)}">${off ? '🌙 退勤' : '✅ 值勤'}</button><button class="sb" data-edit="${esc(t.id)}">✏️ 編輯</button><button class="sb" data-qr="${esc(t.id)}">📱 QR</button><button class="sb d" data-del="${esc(t.id)}">🗑 刪除</button></div></div>`; }).join('') || '<div class="hint">還沒有裝置</div>'}</div>
+            <button class="duty ${off ? 'off' : 'on'}" data-d="${esc(t.id)}">${off ? '🌙 退勤' : '✅ 值勤'}</button><button class="sb" data-edit="${esc(t.id)}">✏️ 編輯</button><button class="sb" data-qr="${esc(t.id)}">📱 QR</button><button class="sb d" data-del="${esc(t.id)}">🗑 刪除</button></div></div>`; }).join('')}<button class="dv addt" id="a-open"><span class="pi">＋</span><b class="n">新增裝置</b></button></div>
       ${(st.rejects || []).length ? `<div class="warn" style="margin-top:10px">⚠️ <b>被拒絕的手機（24 小時內）</b><br>${st.rejects.map(r => `${esc(r.name || r.id)}（${esc(r.id)}）：${esc(r.why)}・${esc(ago(r.at, Date.now()))}`).join('<br>')}<br><span class="hint">請那支手機的人到定位頁按「📱QR」→ 綠色按鈕重新匯入。</span></div>` : ''}
-      <h4>➕ 新增裝置</h4>
-      <div class="fm">
-        <div><label>名稱（地圖上顯示）</label><input id="a-name" maxlength="20" placeholder="例如：第一組 王小明、指揮車、物資車 1 號"></div>
-        <div><label>類型</label><select id="a-kind">${KINDS.map(k => `<option>${k}</option>`).join('')}</select></div>
-        <div><label>綁定團員（選填：他能拿這台的 QR Code、也能看地圖）</label><select id="a-uid">${memberOpts()}</select></div>
-        <button class="btn" id="a-add">新增並產生設定 QR Code</button>
-      </div>
-      <h4>🛤 所有人的軌跡</h4>
-      <div class="fm" style="grid-template-columns:1fr auto;align-items:end"><div><label>日期（保留 30 天）</label><select id="t-day">${[...Array(30)].map((_, k) => { const d = new Date(Date.now() + 8 * 3600e3 - k * 86400e3).toISOString().slice(0, 10); return `<option value="${d}">${d.slice(5).replace('-', '/')}${k === 0 ? '（今天）' : k === 1 ? '（昨天）' : ''}</option>`; }).join('')}</select></div>
-        <button class="sb" id="t-show" style="padding:11px 14px;background:var(--ink);color:#fff">在地圖上顯示</button></div>
-      <div class="bar2"><button class="sb" id="t-play" style="background:#dbeafe;color:#1d4ed8">▶ 回放動畫</button><button class="sb" id="t-gpx">⬇ 下載 GPX</button><button class="sb" id="t-csv">⬇ 下載 CSV</button></div>
-      <div class="hint">GPX 可以丟進 Google Earth 等 App 做路線動畫；CSV 用 Excel 開。回放時可用手機「螢幕錄影」錄成影片。</div>
-      <h4>🔑 誰可以用定位</h4>
-      <div class="hint" style="margin-bottom:8px">
-        ・<b>看地圖</b>：管理員、<b>今天有排班</b>的人、綁定裝置的人，再加上下面名單<br>
-        ・<b>自己產生 QR Code</b>：<b>今天排班是小組長</b>的人；其他人要在上面「裝置」綁定給他，他就能拿到那台的 QR Code</div>
-      <div class="hint" style="font-weight:800;color:var(--ink);margin:4px 0 6px">可以看地圖的人（沒排班也能看，例如指揮組、司機）</div>
-      ${st.viewers.map(v => `<div class="it"><div class="m"><b>${esc(v.name || v.uid.slice(0, 8))}</b></div><button class="sb d" data-unview="${esc(v.uid)}">移除</button></div>`).join('') || '<div class="hint" style="margin-bottom:6px">（還沒有）</div>'}
-      <div class="fm" style="grid-template-columns:1fr auto;align-items:end"><div><label>加入一位團員</label><select id="v-uid">${memberOpts().replace('（不綁定）', '（選一位團員）')}</select></div><button class="sb" id="v-add" style="padding:11px 14px;background:var(--ink);color:#fff">加入</button></div>
-      <h4>👀 誰在看地圖（近 3 天）</h4>
-      <div class="hint" style="margin-bottom:6px">綠點＝正在看（1 分鐘內有更新）。</div>
-      ${(st.watchers || []).map(w => { const live = Date.now() - w.last < 60e3; return `<div class="it"><div class="m"><b>${live ? '<span class="dot"></span>' : ''}${esc(w.name || '（未知）')}</b>
-        <small>${live ? '正在看' : '最後 ' + esc(ago(w.last, Date.now()))}${w.day === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? `・今天從 ${new Date(w.first).toTimeString().slice(0, 5)} 開始・更新 ${w.n} 次` : ''}</small></div></div>`; }).join('') || '<div class="hint">還沒有人看過</div>'}`;
+      <div class="card2"><h5>🛤 軌跡回放<small id="t-sum"></small></h5>
+        <div class="dch" id="t-days">${[0, 1, 2, 3].map(k => { const d = new Date(Date.now() + 8 * 3600e3 - k * 86400e3).toISOString().slice(0, 10); return `<button data-day="${d}" class="${k ? '' : 'on'}">${['今天', '昨天', '前天'][k] || d.slice(5).replace('-', '/')}<small>${k < 3 ? d.slice(5).replace('-', '/') : '週' + '日一二三四五六'[new Date(d + 'T12:00:00+08:00').getDay()]}</small></button>`; }).join('')}
+          <label class="more">📅 更早<select id="t-day">${[...Array(30)].map((_, k) => { const d = new Date(Date.now() + 8 * 3600e3 - k * 86400e3).toISOString().slice(0, 10); return `<option value="${d}">${d.slice(5).replace('-', '/')}${k === 0 ? '（今天）' : k === 1 ? '（昨天）' : ''}</option>`; }).join('')}</select></label></div>
+        <button class="tprev" id="t-play"><svg id="t-svg" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet"></svg><span>▶ 播放這天的路線</span></button>
+        <div class="bigb"><button class="sb" id="t-show">🗺 地圖上看</button><button class="sb" id="t-gpx">⬇ GPX</button><button class="sb" id="t-csv">⬇ CSV</button></div>
+        <div class="hint" style="margin-top:6px">保留 30 天。GPX 可丟進 Google Earth；CSV 用 Excel 開；回放時可用手機螢幕錄影。</div></div>
+      <div class="card2"><h5>👀 誰在看地圖<small>${(st.watchers || []).some(w => Date.now() - w.last < 60e3) ? `<b style="color:var(--green)">● ${(st.watchers || []).filter(w => Date.now() - w.last < 60e3).length} 人正在看</b>` : '近 3 天'}</small></h5>
+        <div class="wg">${(st.watchers || []).map(w => { const live = Date.now() - w.last < 60e3, td = w.day === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), pic = picOf(w);
+          return `<div class="${live ? 'live' : ''}"><div class="p">${pic ? `<img src="${esc(pic)}" referrerpolicy="no-referrer" alt="">` : `<span>${esc((w.name || '？').slice(0, 1))}</span>`}${live ? '<em>看中</em>' : ''}</div><b>${esc(w.name || '（未知）')}</b><small>${live ? `${new Date(w.first || w.last).toTimeString().slice(0, 5)} 起` : td ? '最後 ' + new Date(w.last).toTimeString().slice(0, 5) : esc(ago(w.last, Date.now()))}</small></div>`; }).join('') || '<div class="hint" style="grid-column:1/-1">還沒有人看過</div>'}</div></div>
+      <div class="card2"><h5>🔑 沒排班也能看地圖</h5>
+        <div class="hint" style="margin-bottom:8px">管理員、<b>今天有排班</b>、綁定裝置的人本來就能看地圖；<b>今天排班是小組長</b>的人可以自己產生 QR Code。這裡加指揮組、司機等其他人。</div>
+        <div class="chips">${st.viewers.map(v => { const pic = ((members || []).find(m => m.uid === v.uid) || {}).pic; return `<span>${pic ? `<img src="${esc(pic)}" referrerpolicy="no-referrer" alt="">` : '<i>👤</i>'}${esc(v.name || v.uid.slice(0, 8))}<button data-unview="${esc(v.uid)}" aria-label="移除">✕</button></span>`; }).join('')}<button class="addc" id="v-open">＋ 加人</button></div></div>`;
     o.querySelectorAll('[data-close]').forEach(b => b.onclick = () => o.remove());
     const again = () => { o.remove(); openAdmin(); load(); };
     o.querySelectorAll('[data-row]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; const was = r.classList.contains('open'); o.querySelectorAll('.dv.open').forEach(x => x.classList.remove('open')); if (!was) { r.classList.add('open'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
@@ -796,23 +826,37 @@
         el.innerHTML = st.chg ? '<b style="color:#1d4ed8">充電中</b>' : st.rate != null ? `每時 <b class="${st.rate >= 10 ? 'hi' : ''}">-${st.rate.toFixed(st.rate < 10 ? 1 : 0)}%</b>` : '耗電資料不足';
         const sp = o.querySelector(`[data-sp="${CSS.escape(t.id)}"]`); if (sp) sp.innerHTML = `<span>${sp.innerHTML}</span><span>近 12 小時 ${spark(st.pts, 110, 24)}${st.eta != null ? ` 約可撐 <b style="color:var(--ink)">${hrs(st.eta)}</b>` : ''}</span>`; });
       sumUp(low); });
-    o.querySelectorAll('[data-unview]').forEach(b => b.onclick = async () => { const r = await adm('viewer', { uid: b.dataset.unview, on: false }); if (r.error) { toast(r.error); return; } toast('已移除'); again(); });
-    o.querySelector('#v-add').onclick = async () => { const uid = o.querySelector('#v-uid').value; if (!uid) { toast('請選一位團員'); return; }
-      const r = await adm('viewer', { uid, on: true, name: (members.find(m => m.uid === uid) || {}).name || '' }); if (r.error) { toast(r.error); return; } toast('已加入'); again(); };
-    o.querySelector('#t-show').onclick = async () => { const day = o.querySelector('#t-day').value; o.remove(); showAllTracks(day); };
-    o.querySelector('#t-play').onclick = () => { const day = o.querySelector('#t-day').value; o.remove(); showAllTracks(day, true); };
-    o.querySelector('#t-gpx').onclick = () => dlTracks(o.querySelector('#t-day').value, 'gpx');
-    o.querySelector('#t-csv').onclick = () => dlTracks(o.querySelector('#t-day').value, 'csv');
+    o.querySelectorAll('[data-unview]').forEach(b => b.onclick = async () => { const v = st.viewers.find(x => x.uid === b.dataset.unview) || {};
+      if (!(await ask('移除', `「${esc(v.name || '')}」沒排班時就不能看地圖了。`, '移除'))) return;
+      const r = await adm('viewer', { uid: b.dataset.unview, on: false }); if (r.error) { toast(r.error); return; } toast('已移除'); again(); });
+    o.querySelector('#v-open').onclick = () => { const e = overlay(`<h3>🔑 加一位可以看地圖的人<button class="sb x" data-close>取消</button></h3><div class="fm"><div><label>團員</label><select id="v-uid">${memberOpts().replace('（不綁定）', '（選一位團員）')}</select></div><button class="btn" id="v-add">加入</button></div>`);
+      e.querySelector('#v-add').onclick = async () => { const uid = e.querySelector('#v-uid').value; if (!uid) { toast('請選一位團員'); return; }
+        const r = await adm('viewer', { uid, on: true, name: (members.find(m => m.uid === uid) || {}).name || '' }); if (r.error) { toast(r.error); return; } e.remove(); toast('已加入'); again(); }; };
+    let tDay = o.querySelector('#t-days [data-day]').dataset.day;
+    const pickDay = d => { tDay = d; o.querySelectorAll('#t-days [data-day]').forEach(b => b.classList.toggle('on', b.dataset.day === d)); const sel = o.querySelector('#t-day'); sel.value = d; o.querySelector('.dch .more').classList.toggle('on', ![...o.querySelectorAll('#t-days [data-day]')].some(b => b.dataset.day === d)); trkPrev(o, d); };
+    o.querySelectorAll('#t-days [data-day]').forEach(b => b.onclick = () => pickDay(b.dataset.day));
+    o.querySelector('#t-day').onchange = e => pickDay(e.target.value);
+    trkPrev(o, tDay);
+    o.querySelector('#t-show').onclick = () => { o.remove(); showAllTracks(tDay); };
+    o.querySelector('#t-play').onclick = () => { o.remove(); showAllTracks(tDay, true); };
+    o.querySelector('#t-gpx').onclick = () => dlTracks(tDay, 'gpx');
+    o.querySelector('#t-csv').onclick = () => dlTracks(tDay, 'csv');
     o.querySelector('#all-on').onclick = async () => { if (await setDuty({ all: true, on: true })) again(); };
     o.querySelector('#all-off').onclick = async () => { if (!(await ask('🌙 全部退勤', '所有裝置都退勤？<br>地圖留下最後位置（灰色），手機改成省電，不再記錄軌跡。', '全部退勤', false))) return; if (await setDuty({ all: true, on: false })) again(); };
     o.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { const t = tk.find(x => x.id === b.dataset.d); if (await setDuty({ id: t.id, on: t.duty === false })) again(); });
-    o.querySelector('#a-add').onclick = async () => {
-      const name = o.querySelector('#a-name').value.trim(); if (!name) { toast('請填名稱'); return; }
-      const uid = o.querySelector('#a-uid').value, mm = members.find(m => m.uid === uid) || {};
-      const r = await adm('add', { name, kind: o.querySelector('#a-kind').value, uid, uname: mm.name || '', pic: mm.pic || '', rkey: mm.rkey || '', sex: mm.sex || '' });
-      if (r.error) { toast(r.error); return; }
-      o.remove(); showConfig(r); load();
-    };
+    o.querySelector('#a-open').onclick = () => { const e = overlay(`<h3>➕ 新增裝置<button class="sb x" data-close>取消</button></h3>
+      <div class="hint">小組長、指揮車、物資車的手機各裝一個 OwnTracks App，新增後掃 QR Code 就會自動設定好。</div>
+      <div class="fm"><div><label>名稱（地圖上顯示）</label><input id="a-name" maxlength="20" placeholder="例如：第一組 王小明、指揮車、物資車 1 號"></div>
+        <div><label>類型</label><select id="a-kind">${KINDS.map(k => `<option>${k}</option>`).join('')}</select></div>
+        <div><label>綁定團員（選填：他能拿這台的 QR Code、也能看地圖）</label><select id="a-uid">${memberOpts()}</select></div>
+        <button class="btn" id="a-add">新增並產生設定 QR Code</button></div>`);
+      e.querySelector('#a-add').onclick = async () => {
+        const name = e.querySelector('#a-name').value.trim(); if (!name) { toast('請填名稱'); return; }
+        const uid = e.querySelector('#a-uid').value, mm = members.find(m => m.uid === uid) || {};
+        const r = await adm('add', { name, kind: e.querySelector('#a-kind').value, uid, uname: mm.name || '', pic: mm.pic || '', rkey: mm.rkey || '', sex: mm.sex || '' });
+        if (r.error) { toast(r.error); return; }
+        e.remove(); o.remove(); showConfig(r); load();
+      }; };
     o.querySelectorAll('[data-qr]').forEach(b => b.onclick = async () => {
       const r = await adm('qr', { id: b.dataset.qr }); if (r.error) { toast(r.error); return; } o.remove(); showConfig(r);
     });
