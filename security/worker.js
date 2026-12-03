@@ -401,12 +401,12 @@ const FB_URL = 'https://www.facebook.com/EMStszshin';
 const IG_URL = 'https://www.instagram.com/tsz_shin_ems';
 const TH_URL = 'https://www.threads.com/@tsz_shin_ems';
 // 前面有圖示的按鈕（Flex 內建按鈕不能放圖示，改用 box 做）
-const iconBtn = (icon, label, color, uri) => ({
-  type: 'box', layout: 'horizontal', ...(typeof color === 'string' ? { backgroundColor: color } : { background: color }), cornerRadius: '12px', height: '50px',
-  justifyContent: 'center', alignItems: 'center', spacing: 'md', action: { type: 'uri', label, uri },
+const iconBtn = (icon, label, color, uri, small) => ({
+  type: 'box', layout: 'horizontal', ...(typeof color === 'string' ? { backgroundColor: color } : { background: color }), cornerRadius: '12px', height: small ? '44px' : '50px',
+  justifyContent: 'center', alignItems: 'center', spacing: small ? 'sm' : 'md', action: { type: 'uri', label, uri },
   contents: [
-    { type: 'image', url: `${SITE}/richmenu/${icon}?v=7`, size: '30px', aspectRatio: '1:1', flex: 0 },
-    { type: 'text', text: label, color: '#ffffff', weight: 'bold', size: 'md', flex: 0 },
+    { type: 'image', url: `${SITE}/richmenu/${icon}?v=7`, size: small ? '20px' : '30px', aspectRatio: '1:1', flex: 0 },
+    { type: 'text', text: label, color: '#ffffff', weight: 'bold', size: small ? 'sm' : 'md', flex: 0 },
   ],
 });
 
@@ -506,9 +506,9 @@ const REPLIES = {
         footer: { type: 'box', layout: 'vertical', paddingAll: '14px', paddingTop: '0px', spacing: 'sm', contents: [
           ...(photos.length ? [{ type: 'button', style: 'primary', color: '#C4622E', height: 'md', action: { type: 'uri', label: '看全部照片', uri: GALLERY } }] : []),
           { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
-            iconBtn('ic-fb.png', 'Facebook', '#1877F2', FB_URL + '/photos'),
-            iconBtn('ic-ig.png', 'Instagram', { type: 'linearGradient', angle: '90deg', startColor: '#F58529', centerColor: '#DD2A7B', endColor: '#8134AF' }, IG_URL),
-            iconBtn('ic-th.png', 'Threads', '#111111', TH_URL) ] },
+            iconBtn('ic-fb.png', 'Facebook', '#1877F2', FB_URL + '/photos', 1),
+            iconBtn('ic-ig.png', 'Instagram', { type: 'linearGradient', angle: '90deg', startColor: '#F58529', centerColor: '#DD2A7B', endColor: '#8134AF' }, IG_URL, 1),
+            iconBtn('ic-th.png', 'Threads', '#111111', TH_URL, 1) ] },
         ] },
       },
     };
