@@ -105,6 +105,7 @@
   .mk.stale .l { color:var(--sub); }
   .k-小組長 { background:#2563eb; } .k-指揮車 { background:#dc2626; } .k-物資車 { background:#d97706; } .k-其他 { background:#6b7280; }
   .row .e.k-小組長 { background:#dbeafe; } .row .e.k-指揮車 { background:#fee2e2; } .row .e.k-物資車 { background:#fef3c7; } .row .e.k-其他 { background:#f3f4f6; }
+  body.picking #map { cursor:crosshair; } .me-dot.pk { box-shadow:0 0 0 6px rgba(37,99,235,.25), 0 0 0 9px #fff; }
   .me-dot { width:16px; height:16px; border-radius:50%; background:#2563eb; border:3px solid #fff; box-shadow:0 0 0 6px rgba(37,99,235,.25); transform:translate(-50%,-50%); }
 
   /* 全頁訊息 */
@@ -455,6 +456,20 @@
   }
   // 我在哪：手機定位 → 沒有的話用我綁定的 OwnTracks（15 分鐘內）
   function meNow() { if (meLL) return meLL; if (myPos) return myPos; const m = items.find(i => i.mine && i.loc && now - i.loc.at < 15 * 60e3); return m ? [m.loc.lat, m.loc.lon] : null; }
+  // 手動在地圖上點自己的位置（手機定位被擋時用）
+  let pickOn = false, pickMark = null;
+  function pickMe() {
+    setSheet(false); if (pcId) closeCard(); pickOn = true; document.body.classList.add('picking');
+    toast('👆 點一下地圖上你現在站的地方'); setTimeout(() => { if (pickOn) toast('👆 點一下地圖上你現在站的地方'); }, 2600);
+  }
+  map.on('click', e => {
+    if (!pickOn) return; pickOn = false; document.body.classList.remove('picking');
+    myPos = [e.latlng.lat, e.latlng.lng];
+    const ic = L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="me-dot pk"></div>' });
+    if (!pickMark) pickMark = L.marker(myPos, { icon: ic, zIndexOffset: 1000, draggable: true }).addTo(map).bindPopup('我的位置（你自己點的，可以拖曳調整）').on('dragend', ev => { const q = ev.target.getLatLng(); myPos = [q.lat, q.lng]; fillDist(); renderList(); });
+    else pickMark.setLatLng(myPos);
+    toast('✅ 已設定你的位置，可以拖曳藍點調整'); fillDist(); renderList();
+  });
   let denyN = 0;
   function posDenied() {   // iPhone 第一次跳出「允許 LINE 使用位置」時，這次請求會先被當成拒絕 → 先請他再按一次
     if (++denyN === 1) { toast('剛剛按了「允許」的話，請再按一次'); return; }
@@ -462,9 +477,9 @@
   }
   function posHelp() {
     const line = /Line\//i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    ask('📍 沒有拿到你的位置', `<b>1. 先重新打開這頁</b>：把這頁關掉，再從團員專區點進來，按「📏 算算離我多遠」。跳出「要使用你的位置嗎」時，按「<b>允許</b>」。<br><br>` +
-      `<b>2. 還是沒有跳出詢問</b>：` + (ios ? `打開 iPhone「設定」→ 往下找到 <b>${line ? 'LINE' : 'Safari'}</b> → <b>位置</b> → 選「<b>使用 App 期間</b>」。` : `打開「設定」→ 應用程式 → <b>${line ? 'LINE' : '瀏覽器'}</b> → 權限 → <b>位置</b> → 允許。`) +
-      (items.some(i => i.mine) ? '' : `<br><br><span style="color:#6b7280">小組長：手機有開 OwnTracks 值勤的話，會直接用那個位置算距離。</span>`), '知道了', false);
+    ask('📍 沒有拿到你的位置', `這支手機的 LINE 可能記住了「不給這個網站位置」，iPhone 設定清不掉。<br><br><b>最簡單</b>：按下面「在地圖上點我的位置」，再點一下地圖上你現在站的地方，就用那裡算距離。<br><br>` +
+      `<span style="color:#6b7280">也可以檢查：` + (ios ? `iPhone「設定」→ <b>${line ? 'LINE' : 'Safari'}</b> → 位置 → 「使用 App 期間」。` : `「設定」→ 應用程式 → <b>${line ? 'LINE' : '瀏覽器'}</b> → 權限 → 位置 → 允許。`) +
+      (items.some(i => i.mine) ? '' : `小組長手機有開 OwnTracks 值勤的話，會直接用那個位置。`) + `</span>`, '👆 在地圖上點我的位置', false).then(ok => { if (ok) pickMe(); });
   }
   map.on('popupopen', () => fillDist());
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-mypos]')) { ev.preventDefault(); askPos(true); } }, true);
