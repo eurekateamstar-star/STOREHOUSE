@@ -199,7 +199,7 @@
   .tlx .t { width:46px; flex:none; text-align:right; font-size:11.5px; font-weight:900; line-height:1.1; } .tlx .t em { display:block; font-style:normal; font-size:9.5px; color:var(--green); }
   .bf { position:relative; flex:none; width:var(--sz); height:var(--sz); }
   .bf img, .bf i { width:100%; height:100%; border-radius:50%; object-fit:cover; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:calc(var(--sz) * .45); background:#f3f4f6; box-shadow:0 0 0 3px var(--rc); }
-  .bf img.van { object-fit:contain; background:#fff7ed; } .bf.gr img { filter:grayscale(.85); }
+  .bf img.van { object-fit:contain; background:#fff7ed; } .bf.gry img { filter:grayscale(.85); }
   .bf em { position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); font-style:normal; font-size:10.5px; font-weight:900; color:#fff; padding:0 5px; border-radius:99px; border:1.5px solid #fff; white-space:nowrap; }
   .tg { display:inline-block; font-size:10.5px; font-weight:800; background:#f3f4f6; color:#374151; border-radius:5px; padding:1px 5px; margin-left:5px; vertical-align:2px; }
   .row2 { display:flex; align-items:center; gap:11px; padding:10px 8px; border-bottom:1px solid #f3f4f6; cursor:pointer; }
@@ -226,6 +226,13 @@
   .pcard .cx { position:absolute; top:-10px; right:-6px; width:26px; height:26px; border-radius:50%; border:0; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.2); font-size:12px; color:#6b7280; cursor:pointer; }
   .leaflet-marker-icon.picked { z-index:9999 !important; filter:drop-shadow(0 0 7px #2563eb); }
   .seg2 { flex:none; display:inline-flex; background:#f3f4f6; border-radius:99px; padding:2px; } .seg2 button { border:0; background:none; font:inherit; font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:99px; color:var(--sub); cursor:pointer; white-space:nowrap; } .seg2 .on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .gh { display:flex; align-items:baseline; gap:6px; margin:6px 2px 8px; } .gh b { font-size:15px; } .gh span { font-size:12px; color:var(--sub); }
+  .gh button { margin-left:auto; border:0; background:none; font:inherit; font-size:12.5px; color:#2563eb; font-weight:800; cursor:pointer; padding:0; }
+  .gr { display:flex; gap:8px; overflow-x:auto; padding:3px 2px 10px; margin-bottom:4px; scrollbar-width:none; scroll-snap-type:x proximity; } .gr::-webkit-scrollbar { display:none; }
+  .gc { flex:none; width:128px; border:1px solid var(--line); border-radius:14px; padding:10px 9px 8px; background:#fff; font:inherit; text-align:left; cursor:pointer; scroll-snap-align:start; color:var(--ink); }
+  .gc.off { opacity:.5; } .gc.lo { border-color:#fca5a5; background:#fff7f7; }
+  .gc .gt { display:flex; gap:7px; align-items:center; } .gc .gn { min-width:0; } .gc .gn b { display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .gc .gn small { display:block; font-size:10.5px; font-weight:800; white-space:nowrap; }
+  .gc .gb { display:flex; justify-content:space-between; gap:4px; margin-top:8px; font-size:12px; } .gc .gb b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rdw { padding:4px 0 6px; } .rd { position:relative; margin:4px auto 6px; }
   .rd .rg { position:absolute; border-radius:50%; border:1.5px dashed #c7d2fe; box-sizing:border-box; } .rd .rg.in { background:#eef2ff; }
   .rd .rl { position:absolute; white-space:nowrap; font-size:10px; color:#6366f1; font-weight:800; transform:translate(-50%,-50%); background:#fff; padding:0 3px; border-radius:4px; line-height:1.2; } .rd .rn { position:absolute; top:0; transform:translateX(-50%); font-size:11px; font-weight:900; color:#6366f1; }
@@ -486,7 +493,7 @@
   const ring = i => { const l = i.loc; return i.duty === false || !l ? '#d1d5db' : now - l.at > STALE ? '#f59e0b' : '#16a34a'; };
   const batCol = b => b == null ? '#9ca3af' : b <= 20 ? '#dc2626' : b <= 40 ? '#d97706' : '#16a34a';
   const bigFace = (i, sz, badge) => { const l = i.loc, b = l && l.batt, car = VAN(i.kind), src = car ? `img/${i.kind === '物資車' ? 'supply' : 'medvan'}.webp` : i.pic;
-    return `<span class="bf ${ring(i) === '#16a34a' ? '' : 'gr'}" style="--rc:${ring(i)};--sz:${sz}px">${src ? `<img src="${esc(src)}" ${car ? 'class="van"' : 'referrerpolicy="no-referrer"'} alt="" onerror="this.outerHTML='<i>${EMOJI[i.kind] || '📍'}</i>'">` : `<i>${EMOJI[i.kind] || '📍'}</i>`}${badge && b != null ? `<em style="background:${batCol(b)}">${b}%</em>` : ''}</span>`; };
+    return `<span class="bf ${ring(i) === '#16a34a' ? '' : 'gry'}" style="--rc:${ring(i)};--sz:${sz}px">${src ? `<img src="${esc(src)}" ${car ? 'class="van"' : 'referrerpolicy="no-referrer"'} alt="" onerror="this.outerHTML='<i>${EMOJI[i.kind] || '📍'}</i>'">` : `<i>${EMOJI[i.kind] || '📍'}</i>`}${badge && b != null ? `<em style="background:${batCol(b)}">${b}%</em>` : ''}</span>`; };
   const tagOf = i => i.team || i.kind;
   const stLine = i => { const l = i.loc; if (i.duty === false) return `<b style="color:#6b7280">● 退勤</b> ${l ? '最後 ' + esc(ago(l.tst, now)) : ''}`;
     if (!l) return '<b style="color:#d97706">● 尚未連線</b> 12 小時內沒有位置';
@@ -546,7 +553,7 @@
     const cnt = k => items.filter(i => k === '全部' || i.kind === k || sideOf(i) === k).length;
     const ic = { 轎前: '⬆️', 轎後: '⬇️' };
     $('filters').innerHTML = ['全部', '轎前', '轎後', ...KINDS].filter(k => k === '全部' || cnt(k)).map(k => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${k === '全部' ? '全部' : (ic[k] || EMOJI[k]) + ' ' + k} ${cnt(k)}</button>`).join('');
-    $('filters').insertAdjacentHTML('afterbegin', `<span class="seg2"><button class="${listMode === 'radar' ? 'on' : ''}" data-lm="radar">🎯 雷達</button><button class="${listMode === 'list' ? 'on' : ''}" data-lm="list">☰ 清單</button></span>${listMode === 'list' ? `<button class="chip ${nearMe ? 'on' : ''}" id="f-near">📏 離我最近</button>` : ''}`);
+    $('filters').insertAdjacentHTML('afterbegin', `<span class="seg2"><button class="${listMode === 'group' ? 'on' : ''}" data-lm="group">👥 分組</button><button class="${listMode === 'radar' ? 'on' : ''}" data-lm="radar">🎯 雷達</button><button class="${listMode === 'list' ? 'on' : ''}" data-lm="list">☰ 清單</button></span>${listMode === 'list' ? `<button class="chip ${nearMe ? 'on' : ''}" id="f-near">📏 離我最近</button>` : ''}`);
     $('filters').querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { listMode = b.dataset.lm; renderList(); });
     if ($('f-near')) $('f-near').onclick = () => { nearMe = !nearMe; if (nearMe && !meNow()) { askPos(true); toast('取得你的位置中…'); } renderList(); };
     $('filters').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); fitAll(); });
@@ -554,6 +561,7 @@
     const L2 = items.filter(shown).sort((a, b) => (nearMe && me0 ? dMe(a) - dMe(b) : 0) || ((a.duty === false) - (b.duty === false)) || (!!b.loc - !!a.loc) || (LO(a.team) - LO(b.team)) || (KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)) || a.name.localeCompare(b.name, 'zh-Hant'));
     $('cnt').textContent = `${items.filter(i => i.duty !== false && i.loc && now - i.loc.at <= STALE).length} 台即時・${items.filter(i => i.duty !== false).length} 台值勤・共 ${items.length} 台`;
     const BS = BAT || {};
+    if (listMode === 'group') { $('list').innerHTML = groupHTML(me0); $('list').querySelectorAll('[data-id]').forEach(r => r.onclick = () => sel(r.dataset.id, true)); $('list').querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { filter = b.dataset.gf; setSheet(false); draw(); fitAll(); }); $('n-cnt').textContent = items.length; peek(); navH(); return; }
     if (listMode === 'radar') { $('list').innerHTML = radarHTML(); $('list').querySelectorAll('[data-id]').forEach(r => r.onclick = () => sel(r.dataset.id, true)); $('n-cnt').textContent = items.length; peek(); navH(); return; }
     $('list').innerHTML = L2.length ? L2.map(i => {
       const l = i.loc, bt = l && l.batt, bs = BS[i.id] && batStat(BS[i.id]), dm = me0 && l ? dMe(i) : null;
@@ -586,8 +594,19 @@
   }
   map.on('click', () => { if (pcId) closeCard(); });
   // ---------- 雷達：我在中間，上方是北 ----------
-  let listMode = 'radar';
+  let listMode = 'group';
   const NICE = [200, 500, 1000, 2000, 3000, 5000, 10000, 20000];
+  function groupHTML(me) {   // 分組：轎前／轎後／車／其他，每組一排左右滑
+    const G = [['轎前', '⬆️ 轎前', i => sideOf(i) === '轎前'], ['轎後', '⬇️ 轎後', i => sideOf(i) === '轎後'], ['', '🚐 車', i => VAN(i.kind)], ['', '📍 其他', i => !sideOf(i) && !VAN(i.kind)]];
+    const live = i => i.duty !== false && i.loc && now - i.loc.at <= STALE;
+    const P = items.filter(shown);
+    const out = G.map(([gf, t, f]) => { const a = P.filter(f).sort((x, y) => (y.duty !== false) - (x.duty !== false) || (!!y.loc - !!x.loc) || LO(x.team) - LO(y.team) || x.name.localeCompare(y.name, 'zh-Hant')); if (!a.length) return '';
+      return `<div class="gh"><b>${t}</b><span>${a.length} 人・${a.filter(live).length} 即時</span>${gf && filter !== gf ? `<button data-gf="${gf}">地圖上看 ›</button>` : ''}</div>
+        <div class="gr">${a.map(i => { const l = i.loc, m = me && l ? hav(me[0], me[1], l.lat, l.lon) : null, b = l && l.batt, off = i.duty === false || !l, st = !off && now - l.at > STALE;
+          return `<button class="gc ${off ? 'off' : ''} ${b != null && b <= 20 && !off ? 'lo' : ''}" data-id="${esc(i.id)}"><div class="gt">${bigFace(i, 36, false)}<div class="gn"><b>${esc(i.name)}</b><small style="color:${off ? '#6b7280' : st ? '#d97706' : '#16a34a'}">● ${i.duty === false ? '退勤' : !l ? '沒有位置' : esc(ago(l.at, now))}</small></div></div>
+            <div class="gb"><b>${m != null ? esc(dTxt(m)) : i.team && i.kind !== '小組長' ? esc(i.kind) : (i.team || i.kind)}</b>${b != null ? `<b style="color:${batCol(b)}">🔋${b}%</b>` : ''}</div></button>`; }).join('')}</div>`; }).join('');
+    return out || '<div class="rdn">沒有符合的裝置</div>';
+  }
   function radarHTML() {
     const me = meNow(), cmd = items.find(i => i.kind === '指揮車' && i.loc && i.duty !== false);
     const c = me || (cmd ? [cmd.loc.lat, cmd.loc.lon] : null);
