@@ -1971,7 +1971,7 @@ export class LocHub extends DurableObject {
       w.n++; w.last = now; w.name = (who && who.n) || w.name || ''; this.W.set(uid, w);
       if (!w.saved || now - w.saved > 300e3) { w.saved = now; this.kput('w:' + uid, w); }
     }
-    return [...this.T.entries()].map(([id, t]) => { const l = this.L.get(id); const duty = t.duty !== false; return { id, name: t.name, kind: t.kind, uname: t.uname || '', pic: t.pic || '', fig: (t.fig !== 'emt' && t.fig) || t.sex || '', rkey: t.rkey || '', duty, mode: t.mode ?? null, loc: l && (now - l.at <= LOC_TTL || !duty) ? l : null }; });
+    return [...this.T.entries()].map(([id, t]) => { const l = this.L.get(id); const duty = t.duty !== false; return { id, mine: !!uid && t.uid === uid ? true : undefined, name: t.name, kind: t.kind, uname: t.uname || '', pic: t.pic || '', fig: (t.fig !== 'emt' && t.fig) || t.sex || '', rkey: t.rkey || '', duty, mode: t.mode ?? null, loc: l && (now - l.at <= LOC_TTL || !duty) ? l : null }; });
   }
   // 管理（Worker 已確認是完整管理員）
   async admin(op, a) {
