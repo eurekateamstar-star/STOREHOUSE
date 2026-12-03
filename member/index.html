@@ -1673,7 +1673,7 @@
         ${dup ? `<div class="cand"><div class="info"><span class="pill red">⚠ 名冊已有相同身分證：${esc(dup.name)}（序號 ${esc(dup.serial || '—')}）</span></div></div>` : ''}
         <div class="app-grid">${it('生日', a.birthdayRaw || a.birthday)}${it('身分證', a.idCard)}${it('電話', a.phone)}${it('LINE', a.lineName)}
           ${it('緊急聯絡人', [a.emName, a.emRelation, a.emPhone].filter(Boolean).join('　'))}${it('尺寸', [a.shirtSize && '衣 ' + a.shirtSize, a.pantsSize && '褲 ' + a.pantsSize].filter(Boolean).join('　'))}
-          ${it('地址', a.address)}${it('職業', a.job)}${it('介紹人', a.introducer)}${it('學歷經歷', a.education)}${it('備註', a.notes)}</div>
+          ${it('地址', a.address)}${it('現職工作', a.job)}${it('介紹人', a.introducer)}${it('進香／工作經歷', a.education)}${it('備註', a.notes)}</div>
         <div class="p-actions"><button class="sbtn violet" data-app-open="${a.id}">🔍 審查</button></div>
       </div>`;
     }).join('') + '<div class="grp-t">⏳ LINE 帳號待審核</div>';

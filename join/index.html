@@ -97,7 +97,7 @@
         <div class="field"><label>身分證字號<span class="req">*</span></label><input name="idCard" maxlength="10" autocapitalize="characters" placeholder="A123456789"><div class="err">身分證字號格式不正確</div></div>
         <div class="field full"><label>本人聯絡電話<span class="req">*</span></label><input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="0912-345678"><div class="err" id="err-phone">手機號碼要 10 碼（09 開頭），例如 0912345678</div></div>
         <div class="field full"><label>地址</label><input name="address" maxlength="120" autocomplete="street-address"></div>
-        <div class="field"><label>職業</label><input name="job" maxlength="40"></div>
+        <div class="field"><label>現職工作<span class="req">*</span></label><input name="job" maxlength="40" placeholder="例如 護理師、上班族、退休"><div class="err">請填寫現職工作</div></div>
         <div class="field"><label>介紹人</label><input name="introducer" maxlength="20"></div>
       </div>
     </div>
@@ -121,7 +121,7 @@
         <input class="chip-other hidden" id="cert-other" maxlength="60" placeholder="請填寫其他證照（例如 ACLS、ETTC）">
         <div class="err">請選擇證照</div>
       </div>
-      <div class="field"><label>學歷・經歷<span class="hint">例如 救護志工經驗</span></label><textarea name="education" maxlength="300"></textarea></div>
+      <div class="field"><label>進香經歷／工作經歷<span class="req">*</span></label><textarea name="education" maxlength="300" placeholder="比如：護理人員經歷 12 年、救護志工 10 年、白沙屯走 3 年"></textarea><div class="err">請填寫進香或工作經歷</div></div>
     </div>
 
     <div class="card">
@@ -210,6 +210,7 @@
     mark('emPhone', telOk(v('emPhone')));
     const certs = chipVals('cert'); const other = $('cert-other').value.trim(); if (other) certs.push(other);
     mark('cert', certs.length > 0);
+    mark('job', !!v('job')); mark('education', !!v('education'));
     mark('shirtSize', chipVals('shirtSize').length > 0); mark('pantsSize', chipVals('pantsSize').length > 0);
     if (bad.length) { bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('還有欄位沒填好'); }
     if (!$('agree').checked) return toast('請勾選同意個資使用');
