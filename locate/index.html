@@ -217,6 +217,24 @@
   .pq .pc { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; } .pq .pc span { background:#f3f4f6; border-radius:99px; padding:2px 9px; font-size:11.5px; font-weight:700; color:#4b5563; }
   .pq .pbt { display:flex; gap:6px; } .pq .pbt a { flex:1; text-align:center; border-radius:12px; padding:10px 0; font-weight:900; font-size:13.5px; text-decoration:none; cursor:pointer; }
   .pq .nv1 { background:#dbeafe; color:#1d4ed8 !important; } .pq .sh1 { background:#dcfce7; color:#15803d !important; } .pq .tk1 { background:#f3f4f6; color:var(--ink) !important; }
+  .pcard { position:fixed; z-index:580; left:10px; right:10px; bottom:calc(var(--navH, 70px) + 10px); background:#fff; border-radius:18px; box-shadow:0 6px 22px rgba(0,0,0,.2); padding:10px 10px 10px 12px; display:flex; align-items:center; gap:10px; }
+  .pcard .cm { flex:1; min-width:0; } .pcard .cn b { font-size:16px; } .pcard .cs { font-size:11.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+  .pcard .cd { font-size:14px; font-weight:900; margin-top:2px; } .pcard .cd span { font-weight:400; color:var(--sub); font-size:11.5px; } .pcard .cd a { color:#2563eb; font-size:13px; text-decoration:underline; cursor:pointer; }
+  .pcard .cb { flex:none; width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; text-decoration:none; cursor:pointer; }
+  .pcard .nv1 { background:#dbeafe; } .pcard .sh1 { background:#dcfce7; }
+  .pcard .cx { position:absolute; top:-10px; right:-6px; width:26px; height:26px; border-radius:50%; border:0; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.2); font-size:12px; color:#6b7280; cursor:pointer; }
+  .leaflet-marker-icon.picked { z-index:9999 !important; filter:drop-shadow(0 0 7px #2563eb); }
+  .seg2 { flex:none; display:inline-flex; background:#f3f4f6; border-radius:99px; padding:2px; } .seg2 button { border:0; background:none; font:inherit; font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:99px; color:var(--sub); cursor:pointer; white-space:nowrap; } .seg2 .on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .rdw { padding:4px 0 6px; } .rd { position:relative; margin:4px auto 6px; }
+  .rd .rg { position:absolute; border-radius:50%; border:1.5px dashed #c7d2fe; box-sizing:border-box; } .rd .rg.in { background:#eef2ff; }
+  .rd .rl { position:absolute; white-space:nowrap; font-size:10px; color:#6366f1; font-weight:800; transform:translate(-50%,-50%); background:#fff; padding:0 3px; border-radius:4px; line-height:1.2; } .rd .rn { position:absolute; top:0; transform:translateX(-50%); font-size:11px; font-weight:900; color:#6366f1; }
+  .rd .rme { position:absolute; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:#2563eb; border:3px solid #fff; box-shadow:0 0 0 5px rgba(37,99,235,.22); box-sizing:border-box; z-index:2; }
+  .rd .rme.car { background:#fff; width:26px; height:26px; margin:-13px 0 0 -13px; font-style:normal; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px rgba(220,38,38,.25); }
+  .rd .rp { position:absolute; transform:translate(-50%,-16px); border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:center; cursor:pointer; z-index:3; font:inherit; }
+  .rd .rp b { font-size:10.5px; font-weight:900; white-space:nowrap; margin-top:2px; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff; }
+  .rdh { text-align:center; font-size:12px; color:var(--sub); } .rdh a { color:#2563eb; text-decoration:underline; cursor:pointer; margin-left:4px; font-weight:800; }
+  .rdr { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; } .rdr button { display:inline-flex; align-items:center; gap:5px; border:0; background:#f3f4f6; border-radius:99px; padding:3px 10px 3px 3px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; opacity:.75; } .rdr small { font-weight:400; color:var(--sub); font-size:11px; }
+  .rdn { text-align:center; padding:30px 10px; color:var(--sub); }
   .chips { display:flex; gap:6px; flex-wrap:wrap; } .chips > span { display:flex; align-items:center; gap:6px; background:#f3f4f6; border-radius:99px; padding:3px 4px 3px 3px; font-size:13px; font-weight:700; }
   .chips img, .chips i { width:26px; height:26px; border-radius:50%; object-fit:cover; font-style:normal; display:flex; align-items:center; justify-content:center; background:#fff; }
   .chips span button { border:0; background:none; color:#9ca3af; font:inherit; font-size:13px; padding:2px 6px; cursor:pointer; }
@@ -293,6 +311,7 @@
 <div class="top hidden" id="top"><h1>團員定位</h1><span class="s" id="status">載入中…</span></div>
 <div class="fbtns hidden" id="fbtns"><button class="fb" id="b-fit" title="顯示全部" aria-label="顯示全部">⤢</button><button class="fb" id="b-me" title="我的位置" aria-label="我的位置">🧭</button></div>
 <div class="peek hidden" id="peek"></div>
+<div class="pcard hidden" id="pcard"></div>
 <nav class="nav hidden" id="nav">
   <button class="nv on" id="n-map"><i>🗺</i><span>地圖</span></button>
   <button class="nv" id="n-list"><i>👥</i><span>清單 <b id="n-cnt"></b></span></button>
@@ -381,13 +400,13 @@
     draw(); drawRally();
   }
   function setStatus(ok, t) { $('status').innerHTML = `<span class="dot ${ok ? '' : 'err'}"></span>${esc(t)}`; }
-  const bottomH = () => ($('nav').offsetHeight || 0) + ($('sheet').offsetHeight || 0) + ($('peek').offsetHeight ? $('peek').offsetHeight + 12 : 0);
+  const bottomH = () => ($('nav').offsetHeight || 0) + ($('sheet').offsetHeight || 0) + ($('peek').offsetHeight ? $('peek').offsetHeight + 12 : 0) + ($('pcard').offsetHeight ? $('pcard').offsetHeight + 12 : 0);
   function navH() { requestAnimationFrame(() => { document.documentElement.style.setProperty('--navH', ($('nav').offsetHeight || 70) + 'px'); document.documentElement.style.setProperty('--sheetH', bottomH() + 'px'); }); }
-  function setSheet(open) { $('sheet').classList.toggle('min', !open); $('n-list').classList.toggle('on', open); $('n-map').classList.toggle('on', !open); peek(); navH(); }
+  function setSheet(open) { $('sheet').classList.toggle('min', !open); if (open) renderList(); renderCard(); $('n-list').classList.toggle('on', open); $('n-map').classList.toggle('on', !open); peek(); navH(); }
   let peekIdx = 0;
   function peek() {   // 地圖模式：最近的車（沒有我的位置時顯示指揮車）
     const el = $('peek'), me0 = meNow(), V = items.filter(i => VAN(i.kind) && i.loc);
-    if (!V.length || !$('sheet').classList.contains('min') || document.body.classList.contains('replaying')) { el.classList.add('hidden'); return; }
+    if (!V.length || pcId || !$('sheet').classList.contains('min') || document.body.classList.contains('replaying')) { el.classList.add('hidden'); return; }
     const d = i => me0 ? hav(me0[0], me0[1], i.loc.lat, i.loc.lon) : 0;
     V.sort((a, b) => (me0 ? d(a) - d(b) : 0) || (a.duty === false) - (b.duty === false) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
     const i = V[peekIdx % V.length], l = i.loc, off = i.duty === false, st = off || now - l.at > STALE, b = l.batt;
@@ -429,7 +448,7 @@
     const dt = m < 1000 ? Math.round(m / 10) * 10 + ' 公尺' : (m / 1000).toFixed(m < 10e3 ? 1 : 0) + ' 公里';
     return `📏 離你約 <b>${dt}</b><br>🚶 走路約 <b>${walk < 60 ? walk + ' 分鐘' : Math.floor(walk / 60) + ' 小時 ' + walk % 60 + ' 分'}</b><br><span style="color:#9ca3af;font-size:11.5px">直線估算，實際依路線</span>`;
   }
-  function fillDist() { if (rally) drawRally(); if (nearMe) renderList(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); document.querySelectorAll('.leaflet-popup .dist2').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distBig(a, b); }); }
+  function fillDist() { if (rally) drawRally(); if (nearMe || listMode === 'radar') renderList(); renderCard(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); document.querySelectorAll('.leaflet-popup .dist2').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distBig(a, b); }); }
   function askPos(force) {
     if (!navigator.geolocation || (!force && Date.now() - myAsk < 60e3)) return; myAsk = Date.now();
     navigator.geolocation.getCurrentPosition(p => { myPos = [p.coords.latitude, p.coords.longitude]; fillDist(); renderList(); }, e => { if (force) { if (e.code === 1) posHelp(); else toast('無法取得你的位置，請到空曠處再試'); } }, { enableHighAccuracy: true, maximumAge: 60e3, timeout: 15e3 });
@@ -488,16 +507,15 @@
       if (!i.loc || !shown(i)) continue; seen.add(i.id);
       const ll = [i.loc.lat, i.loc.lon];
       let m = marks.get(i.id);
-      if (!m) { m = L.marker(ll, { icon: iconFor(i) }).addTo(map).bindPopup('', { offset: [0, -48], minWidth: 270, maxWidth: 300, className: 'pq-wrap' }); m.on('click', () => sel(i.id, false)); marks.set(i.id, m); }
+      if (!m) { m = L.marker(ll, { icon: iconFor(i) }).addTo(map); m.on('click', () => sel(i.id, false)); marks.set(i.id, m); }
       else { m.setLatLng(ll); m.setIcon(iconFor(i)); }
-      m.setPopupContent(popup(i));
       let c = circles.get(i.id);
       if (i.loc.acc && i.loc.acc < 300) { if (!c) { c = L.circle(ll, { radius: i.loc.acc, weight: 1, opacity: .4, fillOpacity: .08 }).addTo(map); circles.set(i.id, c); } else c.setLatLng(ll).setRadius(i.loc.acc); }
       else if (c) { c.remove(); circles.delete(i.id); }
     }
     for (const [id, m] of marks) if (!seen.has(id)) { m.remove(); marks.delete(id); const c = circles.get(id); if (c) { c.remove(); circles.delete(id); } }
     if (firstFit && seen.size) { firstFit = false; fitAll(); }
-    renderList();
+    renderList(); renderCard();
   }
   function fitAll() {
     const pts = items.filter(i => i.loc && shown(i)).map(i => [i.loc.lat, i.loc.lon]);
@@ -508,13 +526,15 @@
     const cnt = k => items.filter(i => k === '全部' || i.kind === k || sideOf(i) === k).length;
     const ic = { 轎前: '⬆️', 轎後: '⬇️' };
     $('filters').innerHTML = ['全部', '轎前', '轎後', ...KINDS].filter(k => k === '全部' || cnt(k)).map(k => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${k === '全部' ? '全部' : (ic[k] || EMOJI[k]) + ' ' + k} ${cnt(k)}</button>`).join('');
-    $('filters').insertAdjacentHTML('afterbegin', `<button class="chip ${nearMe ? 'on' : ''}" id="f-near">📏 離我最近</button>`);
-    $('f-near').onclick = () => { nearMe = !nearMe; if (nearMe && !meLL && !myPos) { askPos(true); toast('取得你的位置中…'); } renderList(); };
+    $('filters').insertAdjacentHTML('afterbegin', `<span class="seg2"><button class="${listMode === 'radar' ? 'on' : ''}" data-lm="radar">🎯 雷達</button><button class="${listMode === 'list' ? 'on' : ''}" data-lm="list">☰ 清單</button></span>${listMode === 'list' ? `<button class="chip ${nearMe ? 'on' : ''}" id="f-near">📏 離我最近</button>` : ''}`);
+    $('filters').querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { listMode = b.dataset.lm; if (listMode === 'radar' && !meNow()) askPos(false); renderList(); });
+    if ($('f-near')) $('f-near').onclick = () => { nearMe = !nearMe; if (nearMe && !meNow()) { askPos(true); toast('取得你的位置中…'); } renderList(); };
     $('filters').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); fitAll(); });
     const me0 = meNow(), dMe = i => me0 && i.loc ? hav(me0[0], me0[1], i.loc.lat, i.loc.lon) : 9e9;
     const L2 = items.filter(shown).sort((a, b) => (nearMe && me0 ? dMe(a) - dMe(b) : 0) || ((a.duty === false) - (b.duty === false)) || (!!b.loc - !!a.loc) || (LO(a.team) - LO(b.team)) || (KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)) || a.name.localeCompare(b.name, 'zh-Hant'));
     $('cnt').textContent = `${items.filter(i => i.duty !== false && i.loc && now - i.loc.at <= STALE).length} 台即時・${items.filter(i => i.duty !== false).length} 台值勤・共 ${items.length} 台`;
     const BS = BAT || {};
+    if (listMode === 'radar') { $('list').innerHTML = radarHTML(); $('list').querySelectorAll('[data-id]').forEach(r => r.onclick = () => sel(r.dataset.id, true)); $('n-cnt').textContent = items.length; peek(); navH(); return; }
     $('list').innerHTML = L2.length ? L2.map(i => {
       const l = i.loc, bt = l && l.batt, bs = BS[i.id] && batStat(BS[i.id]), dm = me0 && l ? dMe(i) : null;
       return `<div class="row2 ${i.duty === false || !l ? 'off' : ''} ${i.id === selId ? 'sel' : ''}" data-id="${esc(i.id)}">${bigFace(i, 46, false)}
@@ -528,10 +548,52 @@
     $('list').querySelectorAll('[data-duty]').forEach(b => b.onclick = async e => { e.stopPropagation(); const i = items.find(x => x.id === b.dataset.duty);
       const on = i.duty === false; if (!on && !(await ask('🌙 退勤', `「${esc(i.name)}」退勤？<br>地圖會留下他的最後位置（灰色），之後不再記錄。`, '退勤', false))) return; setDuty({ id: i.id, on }); });
   }
+  // ---------- 點人：下方浮出一條 ----------
+  let pcId = null;
+  function showCard(id) { pcId = id; if (!meNow()) askPos(false); renderCard(); loadBat().then(() => renderCard()); }
+  function closeCard() { pcId = null; selId = ''; $('pcard').classList.add('hidden'); marks.forEach(m => { const e = m.getElement(); if (e) e.classList.remove('picked'); }); peek(); navH(); }
+  function renderCard() {
+    const el = $('pcard'), i = pcId && items.find(x => x.id === pcId);
+    if (!i || !i.loc || !$('sheet').classList.contains('min') || document.body.classList.contains('replaying')) { el.classList.add('hidden'); return; }
+    const l = i.loc, me = meNow(), m = me ? hav(me[0], me[1], l.lat, l.lon) : null, bs = BAT && BAT[i.id] && batStat(BAT[i.id]);
+    el.innerHTML = `${bigFace(i, 46, true)}<div class="cm"><div class="cn"><b>${esc(i.name)}</b><span class="tg">${esc(tagOf(i))}</span></div><div class="cs">${stLine(i)}${bs && !bs.chg && bs.rate != null ? `・每時 -${bs.rate.toFixed(bs.rate < 10 ? 1 : 0)}%` : bs && bs.chg ? '・充電中' : ''}</div>
+      <div class="cd">${m != null ? `${esc(dTxt(m))} <span>走 ${walkMin(m)} 分</span>` : '<a role="button" data-mypos>📏 算算離我多遠</a>'}</div></div>
+      <a class="cb nv1" href="${navUrl(l.lat, l.lon)}" target="_blank" rel="noopener" aria-label="導航">🧭</a><a role="button" class="cb sh1" data-share="${esc(i.id)}" aria-label="分享">📤</a><button class="cx" aria-label="關閉">✕</button>`;
+    el.querySelector('.cx').onclick = closeCard;
+    el.classList.remove('hidden'); $('peek').classList.add('hidden');
+    marks.forEach((mk, id) => { const e = mk.getElement(); if (e) e.classList.toggle('picked', id === pcId); });
+    navH();
+  }
+  map.on('click', () => { if (pcId) closeCard(); });
+  // ---------- 雷達：我在中間，上方是北 ----------
+  let listMode = 'radar';
+  const NICE = [200, 500, 1000, 2000, 3000, 5000, 10000, 20000];
+  function radarHTML() {
+    const me = meNow(), cmd = items.find(i => i.kind === '指揮車' && i.loc && i.duty !== false);
+    const c = me || (cmd ? [cmd.loc.lat, cmd.loc.lon] : null);
+    const P = items.filter(shown).filter(i => i.loc && i.duty !== false && !(!me && cmd && i.id === cmd.id));
+    const rest = items.filter(shown).filter(i => !i.loc || i.duty === false);
+    if (!c) return `<div class="rdn">還不知道你在哪裡<br><a role="button" data-mypos class="btn" style="display:inline-block;margin-top:10px;padding:10px 16px">📍 用我的位置</a></div>`;
+    const W = Math.min(360, ($('list').clientWidth || 340) - 8), R = W / 2 - 22, k = Math.cos(c[0] * Math.PI / 180);
+    const pts = P.map(i => { const dx = (i.loc.lon - c[1]) * k * 111320, dy = (i.loc.lat - c[0]) * 110540, d = Math.hypot(dx, dy); return { i, d, a: Math.atan2(dx, dy) }; });
+    const max = NICE.find(n => n >= Math.max(...pts.map(p => p.d), 150)) || NICE.at(-1);
+    pts.forEach(p => { const r = Math.min(1, Math.sqrt(p.d / max)) * R; p.x = W / 2 + r * Math.sin(p.a); p.y = W / 2 - r * Math.cos(p.a); });
+    for (let it = 0; it < 30; it++) for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {   // 太靠近的稍微推開
+      const A = pts[a], B = pts[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || .1; if (d >= 40) continue;
+      const m = (40 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * m; A.y -= uy * m; B.x += ux * m; B.y += uy * m; }
+    pts.forEach(p => { p.x = Math.max(18, Math.min(W - 18, p.x)); p.y = Math.max(18, Math.min(W - 18, p.y)); });
+    const nice = x => { const e = 10 ** Math.floor(Math.log10(x)), f = x / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; }, RV = [max, nice(max / 2.5), nice(max / 10)], dt2 = v => v < 1000 ? v + ' 公尺' : (v / 1000) + ' 公里';
+    return `<div class="rdw"><div class="rd" style="width:${W}px;height:${W}px">${RV.map((v, j) => { const f = Math.sqrt(v / max); return `<i class="rg ${j === 2 ? 'in' : ''}" style="left:${W / 2 - R * f}px;top:${W / 2 - R * f}px;width:${R * 2 * f}px;height:${R * 2 * f}px"></i><span class="rl" style="left:${Math.min(W / 2 + R * f, W - 26)}px;top:${W / 2}px">${dt2(v)}</span>`; }).join('')}
+      <span class="rn" style="left:${W / 2}px">北</span><i class="rme ${me ? '' : 'car'}" style="left:${W / 2}px;top:${W / 2}px">${me ? '' : '🚩'}</i>
+      ${pts.map(p => `<button class="rp" data-id="${esc(p.i.id)}" style="left:${p.x}px;top:${p.y}px">${bigFace(p.i, 32, false)}<b>${esc(p.i.name)}</b></button>`).join('')}</div>
+      <div class="rdh">${me ? '你在中間，上方是北，越外圈越遠。點頭像看那個人。' : `還不知道你在哪，先以<b>指揮車</b>為中心。<a role="button" data-mypos>用我的位置</a>`}</div>
+      ${rest.length ? `<div class="rdr">${rest.map(i => `<button data-id="${esc(i.id)}">${bigFace(i, 22, false)}${esc(i.name)}<small>${i.duty === false ? '退勤' : '沒有位置'}</small></button>`).join('')}</div>` : ''}</div>`;
+  }
   function sel(id, fly) {
     selId = id; const i = items.find(x => x.id === id); renderList();
     if (!i || !i.loc) { toast('這台目前沒有位置'); return; }
-    if (fly) { if (!$('sheet').classList.contains('min')) setSheet(false); map.flyTo([i.loc.lat, i.loc.lon], Math.max(map.getZoom(), 16), { duration: .6 }); const m = marks.get(id); if (m) setTimeout(() => m.openPopup(), 650); }
+    if (fly) { if (!$('sheet').classList.contains('min')) setSheet(false); map.flyTo([i.loc.lat, i.loc.lon], Math.max(map.getZoom(), 16), { duration: .6 }); }
+    showCard(id);
   }
   // ---------- 軌跡（今天，只有值勤中的點）----------
   let trkLayer = null;
@@ -652,8 +714,8 @@
       meLL = [p.coords.latitude, p.coords.longitude];
       if (!meMark) meMark = L.marker(meLL, { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="me-dot"></div>' }), zIndexOffset: 1000 }).addTo(map).bindPopup('我的位置（只有你看得到）');
       else meMark.setLatLng(meLL);
-      if (first) { first = false; map.flyTo(meLL, Math.max(map.getZoom(), 16), { duration: .6 }); }
-    }, e => { toast(e.code === 1 ? '請允許瀏覽器使用位置' : '無法取得位置'); $('b-me').classList.remove('on'); meWatch = null; }, { enableHighAccuracy: true, maximumAge: 10e3 });
+      if (first) { first = false; map.flyTo(meLL, Math.max(map.getZoom(), 16), { duration: .6 }); fillDist(); }
+    }, e => { if (e.code === 1) posHelp(); else toast('無法取得位置'); $('b-me').classList.remove('on'); meWatch = null; }, { enableHighAccuracy: true, maximumAge: 10e3 });
   };
 
   // 網站自己的確認視窗（不用瀏覽器內建的，內建的會顯示網址）
