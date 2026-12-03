@@ -431,7 +431,7 @@
       <div class="pm"><small>${me0 ? (peekIdx % V.length ? '其他車' : '離我最近的車') : '車的位置'}</small><b>${esc(i.name)}</b><div>${me0 ? `${esc(dTxt(d(i)))}・走路 ${walkMin(d(i))} 分` : esc(ago(l.at, now))}${off ? '・退勤' : st ? '・訊號中斷' : l.vel >= 2 ? `・行駛中 ${Math.round(l.vel)} km/h` : ''}${b != null && b <= 20 ? '・電量快沒了' : ''}</div></div>
       ${V.length > 1 ? '<button class="nx" data-nx>下一台</button>' : ''}${me0 ? `<a class="go" href="${navUrl(l.lat, l.lon)}" target="_blank" rel="noopener">導航</a>` : '<button class="go" data-me>離我多遠</button>'}`;
     el.classList.remove('hidden');
-    el.onclick = e => { if (e.target.closest('[data-nx]')) { peekIdx++; peek(); return; } if (e.target.closest('[data-me]')) { askPos(true); toast('取得你的位置中…'); return; } if (e.target.closest('a')) return; sel(i.id, true); };
+    el.onclick = e => { if (e.target.closest('[data-nx]')) { peekIdx++; peek(); return; } if (e.target.closest('[data-me]')) { askPos(true); return; } if (e.target.closest('a')) return; sel(i.id, true); };
     navH();
   }
   let timer = null;
@@ -465,9 +465,21 @@
     return `📏 離你約 <b>${dt}</b><br>🚶 走路約 <b>${walk < 60 ? walk + ' 分鐘' : Math.floor(walk / 60) + ' 小時 ' + walk % 60 + ' 分'}</b><br><span style="color:#9ca3af;font-size:11.5px">直線估算，實際依路線</span>`;
   }
   function fillDist() { if (rally) drawRally(); if (nearMe || listMode !== 'list') renderList(); document.querySelectorAll('.leaflet-popup .dist').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distTxt(a, b); }); document.querySelectorAll('.leaflet-popup .dist2').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distBig(a, b); }); document.querySelectorAll('.leaflet-popup .dist3').forEach(e => { const [a, b] = e.dataset.ll.split(',').map(Number); e.innerHTML = distC(a, b); }); }
-  function askPos(force) {
-    if (!navigator.geolocation || (!force && Date.now() - myAsk < 60e3)) return; myAsk = Date.now();
-    navigator.geolocation.getCurrentPosition(p => { myPos = [p.coords.latitude, p.coords.longitude]; fillDist(); renderList(); }, e => { if (force) { if (e.code === 1) posDenied(); else toast('無法取得你的位置，請到空曠處再試'); } }, { enableHighAccuracy: true, maximumAge: 60e3, timeout: 15e3 });
+  // 防止「拒絕兩次」：先用自己的說明問；拒絕過就先提醒，由本人決定要不要再試
+  const LSg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSs = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const posOk = () => { LSs('bst_posOK', '1'); LSs('bst_posNo', null); }, posNo = () => { LSs('bst_posNo', String(Date.now())); LSs('bst_posOK', null); };
+  async function posGate() {
+    if (LSg('bst_posOK')) return true;
+    if (LSg('bst_posNo')) return ask('📍 上次沒有允許位置', `這支手機上次沒有給位置。<br><br><b style="color:#b91c1c">⚠️ 再按一次「不允許」，這支手機就會一直被擋，之後都不會再問。</b><br><br>要再試的話，跳出詢問時一定要按「<b>允許</b>」。<br>不想給位置也沒關係：<a role="button" data-pickme style="color:#2563eb;font-weight:900;text-decoration:underline;cursor:pointer">👆 在地圖上點我的位置</a>`, '再試一次（會按允許）', false);
+    return ask('📍 用你的位置算距離', `等一下手機會跳出「要使用你的位置嗎？」<br><br>請按「<b>允許</b>」或「<b>使用 App 期間允許</b>」。<br><br><span style="color:#6b7280">位置只用來在你的手機上算距離，不會記錄、不會給別人看。</span><br><br><b style="color:#b91c1c">如果按了「不允許」，這支手機可能就一直不能定位。</b>`, '好，我會按允許', false);
+  }
+  document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-pickme]')) { ev.preventDefault(); const o = ev.target.closest('.ov'); if (o) o.remove(); pickMe(); } }, true);
+  async function askPos(force) {
+    if (!force || !navigator.geolocation) return;
+    const mine = items.find(i => i.mine && i.loc && now - i.loc.at < 15 * 60e3);
+    if (mine && !myPos && !meLL) { toast('用你的 OwnTracks 位置算距離'); fillDist(); renderList(); return; }
+    if (!(await posGate())) return;
+    navigator.geolocation.getCurrentPosition(p => { posOk(); myPos = [p.coords.latitude, p.coords.longitude]; fillDist(); renderList(); }, e => { if (e.code === 1) { posNo(); posDenied(); } else toast('無法取得你的位置，請到空曠處再試'); }, { enableHighAccuracy: true, maximumAge: 60e3, timeout: 15e3 });
   }
   // 我在哪：手機定位 → 沒有的話用我綁定的 OwnTracks（15 分鐘內）
   function meNow() { if (meLL) return meLL; if (myPos) return myPos; const m = items.find(i => i.mine && i.loc && now - i.loc.at < 15 * 60e3); return m ? [m.loc.lat, m.loc.lon] : null; }
@@ -487,7 +499,7 @@
   });
   let denyN = 0;
   function posDenied() {   // iPhone 第一次跳出「允許 LINE 使用位置」時，這次請求會先被當成拒絕 → 先請他再按一次
-    if (++denyN === 1) { toast('剛剛按了「允許」的話，請再按一次'); return; }
+    if (++denyN === 1) { toast('剛剛有按「允許」的話，請再按一次'); return; }
     posHelp();
   }
   function posHelp() {
@@ -564,7 +576,7 @@
     $('filters').innerHTML = ['全部', '轎前', '轎後', ...KINDS].filter(k => k === '全部' || cnt(k)).map(k => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${k === '全部' ? '全部' : (ic[k] || EMOJI[k]) + ' ' + k} ${cnt(k)}</button>`).join('');
     $('filters').insertAdjacentHTML('afterbegin', `<span class="seg2"><button class="${listMode === 'group' ? 'on' : ''}" data-lm="group">👥 分組</button><button class="${listMode === 'radar' ? 'on' : ''}" data-lm="radar">🎯 雷達</button><button class="${listMode === 'list' ? 'on' : ''}" data-lm="list">☰ 清單</button></span>${listMode === 'list' ? `<button class="chip ${nearMe ? 'on' : ''}" id="f-near">📏 離我最近</button>` : ''}`);
     $('filters').querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { listMode = b.dataset.lm; renderList(); });
-    if ($('f-near')) $('f-near').onclick = () => { nearMe = !nearMe; if (nearMe && !meNow()) { askPos(true); toast('取得你的位置中…'); } renderList(); };
+    if ($('f-near')) $('f-near').onclick = () => { nearMe = !nearMe; if (nearMe && !meNow()) askPos(true); renderList(); };
     $('filters').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); fitAll(); });
     const me0 = meNow(), dMe = i => me0 && i.loc ? hav(me0[0], me0[1], i.loc.lat, i.loc.lon) : 9e9;
     const L2 = items.filter(shown).sort((a, b) => (nearMe && me0 ? dMe(a) - dMe(b) : 0) || ((a.duty === false) - (b.duty === false)) || (!!b.loc - !!a.loc) || (LO(a.team) - LO(b.team)) || (KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)) || a.name.localeCompare(b.name, 'zh-Hant'));
@@ -753,16 +765,17 @@
 
   // 我的位置（只顯示在自己的畫面，不會上傳）
   let meWatch = null, meMark = null, meLL = null;
-  $('b-me').onclick = () => {
+  $('b-me').onclick = async () => {
     if (meWatch !== null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; meMark && meMark.remove(); meMark = null; meLL = null; $('b-me').classList.remove('on'); return; }
     if (!navigator.geolocation) { toast('這個瀏覽器不能定位'); return; }
+    if (!(await posGate())) return;
     $('b-me').classList.add('on'); let first = true;
     meWatch = navigator.geolocation.watchPosition(p => {
-      meLL = [p.coords.latitude, p.coords.longitude];
+      if (!meLL) posOk(); meLL = [p.coords.latitude, p.coords.longitude];
       if (!meMark) meMark = L.marker(meLL, { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="me-dot"></div>' }), zIndexOffset: 1000 }).addTo(map).bindPopup('我的位置（只有你看得到）');
       else meMark.setLatLng(meLL);
       if (first) { first = false; map.flyTo(meLL, Math.max(map.getZoom(), 16), { duration: .6 }); fillDist(); }
-    }, e => { if (e.code === 1) posDenied(); else toast('無法取得位置'); $('b-me').classList.remove('on'); meWatch = null; }, { enableHighAccuracy: true, maximumAge: 10e3 });
+    }, e => { if (e.code === 1) { posNo(); posDenied(); } else toast('無法取得位置'); $('b-me').classList.remove('on'); meWatch = null; }, { enableHighAccuracy: true, maximumAge: 10e3 });
   };
 
   // 網站自己的確認視窗（不用瀏覽器內建的，內建的會顯示網址）
