@@ -18,3 +18,14 @@ class_name = "LocHub"
 [[migrations]]
 tag = "loc-v1"
 new_sqlite_classes = ["LocHub"]
+
+# 限速（每個 IP）：一般功能每分鐘 300 次；不用登入的公開功能每分鐘 60 次
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
+
+[[ratelimits]]
+name = "RL_PUB"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }

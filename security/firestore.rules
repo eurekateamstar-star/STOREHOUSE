@@ -42,14 +42,14 @@ service cloud.firestore {
     // 本人不能自己改的欄位（權限、審核、移出倉庫）
     function lockedKeys() {
       return ['role', 'adminMember', 'adminWarehouse', 'adminRecord', 'warehouseHelper', 'recordViewer', 'status', 'verifiedBy', 'rosterId', 'approvedAt', 'approvedBy', 'rejectReason',
-              'warehouseRemoved', 'warehouseRemovedBy', 'warehouseRemovedAt', 'lineUserId'];
+              'warehouseRemoved', 'warehouseRemovedBy', 'warehouseRemovedAt', 'lineUserId', 'earlyAccess'];
     }
 
     function selfUpdateOk() {
       let d = request.resource.data;
       let o = resource.data;
       let changed = d.diff(o).affectedKeys();
-      let hard = ['role', 'adminMember', 'adminWarehouse', 'adminRecord', 'warehouseHelper', 'recordViewer', 'approvedBy', 'warehouseRemoved', 'warehouseRemovedBy', 'warehouseRemovedAt', 'lineUserId'];
+      let hard = ['role', 'adminMember', 'adminWarehouse', 'adminRecord', 'warehouseHelper', 'recordViewer', 'approvedBy', 'warehouseRemoved', 'warehouseRemovedBy', 'warehouseRemovedAt', 'lineUserId', 'earlyAccess'];
       return
         // 一般更新：頭貼、登入時間、證照…（已開通後，姓名／身分證／生日只能由管理員改）
         (!changed.hasAny(lockedKeys()) && !(o.get('status', '') == 'approved' && changed.hasAny(['realName', 'idCard', 'birthday'])))
@@ -67,7 +67,7 @@ service cloud.firestore {
     function selfCreateOk() {
       let d = request.resource.data;
       return d.get('role', 'user') == 'user'
-        && !d.keys().hasAny(['approvedBy', 'warehouseRemoved', 'adminMember', 'adminWarehouse', 'adminRecord', 'warehouseHelper', 'recordViewer'])
+        && !d.keys().hasAny(['approvedBy', 'warehouseRemoved', 'adminMember', 'adminWarehouse', 'adminRecord', 'warehouseHelper', 'recordViewer', 'earlyAccess'])
         && (d.get('status', 'pending') == 'pending' || (d.get('status', '') == 'approved' && rosterMatches(d)));
     }
 

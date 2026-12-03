@@ -3074,6 +3074,10 @@
     const latest = {};
     (evRespCache[eid] || []).forEach(r => { const k = normName(r.name); if (!latest[k] || tsMs(r.createdAt || r.updatedAt) >= tsMs(latest[k].createdAt || latest[k].updatedAt)) latest[k] = r; });
     const rs = Object.values(latest);
+    // 同名填很多次：可能是本人改答案，也可能是別人冒名 → 標出來（LINE 名稱不同特別提醒）
+    const dupInfo = {}; (evRespCache[eid] || []).forEach(r => { const k = normName(r.name), d = dupInfo[k] || (dupInfo[k] = { n: 0, ln: new Set(), at: new Set() }); d.n++; d.ln.add(String(r.lineName || '').trim()); d.at.add(r.attend); });
+    const dupTag = r => { const d = dupInfo[normName(r.name)]; if (!d || d.n < 2) return '';
+      const sus = d.ln.size > 1; return ` <span title="${sus ? '每次填的 LINE 名稱不一樣，請確認是不是本人' : '同一人改過答案'}" style="font-size:11px;font-weight:900;border-radius:999px;padding:1px 7px;${sus ? 'background:#fee2e2;color:#b91c1c' : 'background:#f3f4f6;color:#6b7280'}">${sus ? '⚠️ ' : ''}填了 ${d.n} 次${sus ? '・LINE 名稱不同' : ''}${d.at.size > 1 ? '・答案有改' : ''}</span>`; };
     const testN = (evRespCache[eid] || []).filter(r => r.src === 'test').length;
     const byName = {}; rosterCache.forEach(r => { (byName[normName(r.name)] = byName[normName(r.name)] || []).push(r); });
     const rosterOf = r => (r.rosterId && rosterById(r.rosterId)) || ((byName[normName(r.name)] || [])[0]) || null;
@@ -3107,7 +3111,7 @@
         + ` data-fl="${r.attend === 'no' ? '' : dmap[k] ? 'y' : 'n'}" data-fp="${r.attend === 'no' ? '' : pmap[k] ? 'y' : 'n'}" data-fu="${!u ? 'none' : u.member === 'new' ? 'new' : u.buy ? 'buy' : 'none'}"`
         + ` data-fg="|${esc((r.groups || []).join('|'))}|" data-ff="|${esc(fin.join('|'))}|"`; };
     const UO = !!e.uniformOnly;   // 獨立團服登記：不顯示出席、抽籤、團費、午膳
-    const card = r => { const ro = rosterOf(r); return `<div class="ev-rc" ${fAttr(r)}><div class="n">${avR(ro)}<b>${esc(r.name || '')}</b>${UO ? '' : ` <span class="a">${ATT_SHORT[r.attend] || ''}</span> ${lotTag(r)} ${payTag(r)}`}</div>
+    const card = r => { const ro = rosterOf(r); return `<div class="ev-rc" ${fAttr(r)}><div class="n">${avR(ro)}<b>${esc(r.name || '')}</b>${dupTag(r)}${UO ? '' : ` <span class="a">${ATT_SHORT[r.attend] || ''}</span> ${lotTag(r)} ${payTag(r)}`}</div>
         <div class="s">${ro ? esc(rv(ro, 'position')) + '・' + esc(ro.cert || '') : '<span style="color:#b45309">未對應名冊</span>'}${r.lunch ? '　🍱 ' + esc(r.lunch) : ''}${r.lineName ? '　LINE：' + esc(r.lineName) : ''}</div>${r.uniform ? `<div class="x">👕 ${esc(uniText(r.uniform))}</div>` : ''}${r.groups && r.groups.length ? `<div class="x">🧩 ${esc(r.groups.join('、'))}</div>` : ''}
         ${r.reason ? `<div class="x">原因：${esc(r.reason)}</div>` : ''}${r.comment ? `<div class="x">意見：${esc(r.comment)}</div>` : ''}
         <div class="t">${esc(fmtAt(tsMs(r.createdAt || r.updatedAt)))}<span style="float:right"><button class="sbtn" data-rede="${r.id}" style="padding:4px 10px;font-size:12px;">編輯</button> <button class="sbtn red" data-rdel="${r.id}" style="padding:4px 10px;font-size:12px;">刪除</button></span></div></div>`; };

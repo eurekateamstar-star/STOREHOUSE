@@ -68,6 +68,14 @@ async function handleReq(req, env, ctx) {
       new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    // 限速（防止有人寫程式狂打，把免費額度灌爆）：每個 IP 每分鐘上限；LINE webhook 不限
+    if (req.method === 'POST') { const pth = new URL(req.url).pathname, ip = req.headers.get('CF-Connecting-IP') || '';
+      if (ip && pth !== '/webhook') try {
+        const pub = ['/edu-hit', '/usage', '/guardian-no', '/guardian-img', '/'].includes(pth);
+        const L = pub ? env.RL_PUB : env.RL;
+        if (L && !(await L.limit({ key: (pub ? pth : 'all') + '|' + ip })).success) { mAdd('route', '限速擋下 ' + pth, 1);
+          return new Response(JSON.stringify({ error: '太頻繁了，請稍後再試' }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': '60' } }); }
+      } catch (e) {} }
     { const m = new URL(req.url).pathname.match(/^\/j\/([A-Za-z0-9_-]{6,40})\.jpg$/); if (m && req.method === 'GET') return journeyImg(m[1], env, req); }
     { const m = new URL(req.url).pathname.match(/^\/c\/([A-Za-z0-9_-]{6,40})\.jpg$/); if (m && req.method === 'GET') return journeyImg(m[1], env, req, 'share_img'); }
     { const m = new URL(req.url).pathname.match(/^\/gc\/([A-Za-z0-9_-]{6,40})\.jpg$/); if (m && req.method === 'GET') return journeyImg(m[1], env, req, 'guardian_img'); }
