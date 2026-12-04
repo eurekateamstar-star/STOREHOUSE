@@ -958,7 +958,7 @@
   // 團員定位：完整管理員、開發者、被加入查看名單或綁定定位裝置的人才顯示按鈕（地圖頁會再檢查一次權限）
   let locateChecked = false;
   async function checkLocate() {
-    const go = () => { location.href = '../locate/'; };
+    const go = () => { location.href = '../locate/?v=' + Date.now(); };
     const btn = $('btn-locate'); btn.onclick = go;
     const can = user && user.status === 'approved' && (user.role === 'admin' || (DEV_UID && profile && profile.userId === DEV_UID));
     if (can) btn.classList.remove('hidden');
