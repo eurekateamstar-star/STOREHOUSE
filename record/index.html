@@ -1272,6 +1272,7 @@
 
     // ===== Firebase 身分驗證：LINE → 驗證伺服器（Cloudflare）→ Firebase，資料庫規則靠這個認人 =====
     const AUTH_URL = 'https://bst-auth.eurekateamstar.workers.dev';   // Cloudflare Worker 網址
+    const GPS_BACK = /#me=(-?[\d.]+),(-?[\d.]+),(\d+),(\d+)/.exec(location.hash);   // 從取位置小頁帶回來的位置（先記下來，登入流程會清掉網址）
     const auth = initializeAuth(app, { persistence: (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? [browserLocalPersistence, inMemoryPersistence] : [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });   // iPhone 的 LINE 從背景回來時 IndexedDB 常會卡死 → iPhone 改用 localStorage
     try { window.bstUsage && bstUsage.token(() => auth.currentUser && auth.currentUser.getIdToken()); } catch (e) {}   // 使用分析：知道是誰
     const liffUid = () => { try { const t = liff.getDecodedIDToken(); return (t && t.sub) || null; } catch (e) { return null; } };
@@ -1544,6 +1545,7 @@
       inSystem = true;
       try { window.bstGate && bstGate.apply(userData); } catch (e) {}
       setTimeout(() => { updateOutboxBadge(); updateDraftBar(); if (!isOffline) flushOutbox(false); }, 1500);
+      if (GPS_BACK || localStorage.getItem('rec_gps_ret')) setTimeout(gpsReturn, 1700);
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('mainAppContainer').style.display = 'flex';
       
@@ -1772,6 +1774,34 @@
       }
     }
 
+    // 換個網址取位置：先把表單記在手機，跳到後台的取位置小頁，回來後填回去
+    function gpsAlt() {
+      if (editingId) { window.showNotice('error', '編輯中不能換頁', '正在修改舊紀錄，地點請直接打字。'); return; }
+      const snap = { d: buildRecordData(new FormData(document.getElementById('ambulanceForm'))), draftId, step: currentStep, at: Date.now() };
+      let ok = false, noPhoto = false;
+      try { localStorage.setItem('rec_gps_ret', JSON.stringify(snap)); ok = true; } catch (e) {}
+      if (!ok) { snap.d.photos = []; noPhoto = true; try { localStorage.setItem('rec_gps_ret', JSON.stringify(snap)); ok = true; } catch (e) {} }
+      if (!ok) { window.showNotice('error', '手機空間不足', '沒辦法先記住目前的內容，請先按「💾 暫存」，或地點直接打字。'); return; }
+      const go = () => { location.href = AUTH_URL + '/pos?back=' + encodeURIComponent(location.origin + location.pathname); };
+      if (noPhoto) window.showConfirm('照片會不見', '照片太大，沒辦法一起記住，回來後要重拍。\n其他內容都會保留。', '繼續').then(y => { if (y) go(); else try { localStorage.removeItem('rec_gps_ret'); } catch (e) {} });
+      else go();
+    }
+    function gpsReturn() {
+      let snap = null; try { snap = JSON.parse(localStorage.getItem('rec_gps_ret') || 'null'); localStorage.removeItem('rec_gps_ret'); } catch (e) {}
+      if (snap && Date.now() - snap.at < 20 * 60e3 && snap.d) {
+        try { resetFormUI(); fillForm(snap.d); draftId = snap.draftId || null; updateDraftBar(); currentStep = snap.step || 0; window.updateWizard(); } catch (e) { console.warn('填回表單失敗', e); }
+      }
+      const m = GPS_BACK;
+      if (m && Date.now() - +m[4] < 5 * 60e3) {
+        const lat = +m[1], lng = +m[2], btn = document.getElementById('gpsBtn');
+        document.getElementById('gps_lat').value = lat; document.getElementById('gps_lng').value = lng;
+        btn.innerHTML = "✅ 已定位"; btn.classList.add('success');
+        const row = btn.closest('.row'); if (row) row.classList.remove('field-error');
+        updateGpsMap(); fillAddressFromGPS(lat, lng);
+        window.showNotice('success', '已定位', snap ? '已經回到剛才填的內容，地點也補上了。' : '地點已經補上了。');
+      }
+      if (m) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
     window.getGPS = async function() {
       const btn = document.getElementById('gpsBtn');
       btn.classList.remove('success');
@@ -1779,6 +1809,7 @@
       const fail = (err) => {
         btn.innerHTML = "❌ 重試";
         const denied = err && err.code === 1;
+        if (denied) { window.showConfirm('📍 沒有拿到定位', '這支手機的 LINE 可能記住了「不給這個網站位置」，手機設定改不回來。\n\n按「換個方式取得位置」：會先記住你目前填的內容，跳到另一個小頁取位置，按「允許」後自動回來繼續填。\n\n趕時間的話，地點可以先直接打字。', '🔄 換個方式取得位置').then(ok => { if (ok) gpsAlt(); }); return; }
         window.showNotice('error', '定位失敗', denied
           ? (/iPhone|iPad|iPod/i.test(navigator.userAgent)
               ? 'iPhone 拒絕過定位後，要這樣開回來：\n① 手機「設定」→「LINE」→「位置」→ 選「使用 App 期間」\n② 把 LINE 完全關掉（從螢幕下方往上滑掉），再重新打開這頁\n③ 再按「定位」，跳出詢問時按「允許」\n\n趕時間的話，地點可以先直接打字。'

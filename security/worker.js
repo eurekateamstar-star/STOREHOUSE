@@ -2130,16 +2130,16 @@ async function locCfgShareRoute(req, env, json) {
 // 取位置小頁：定位頁的網址被手機記成「拒絕位置」時，換這個網址重新問一次，拿到後帶回定位頁（不登入、不存任何東西）
 function posPage(req) {
   const back = new URL(req.url).searchParams.get('back') || '';
-  const ok = back.startsWith(SITE + '/locate/') && !/[<>"'\s]/.test(back) ? back : SITE + '/locate/';
+  const ok = (back.startsWith(SITE + '/locate/') || back.startsWith(SITE + '/record/')) && !/[<>"'\s]/.test(back) ? back : SITE + '/locate/';
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>取得我的位置</title>
 <style>body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#eff6ff;color:#111827}.w{max-width:420px;margin:0 auto;padding:40px 22px;text-align:center}h1{font-size:22px;margin:10px 0}
 p{line-height:1.7;color:#374151}.b{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:inherit;font-size:19px;font-weight:900;background:#2563eb;color:#fff;margin:18px 0 12px}.l{color:#2563eb;font-weight:800}.e{color:#b91c1c;font-weight:800}</style></head>
 <body><div class="w"><div style="font-size:54px">📍</div><h1>取得我的位置</h1><p>按下面按鈕，手機會問「要使用你的位置嗎？」<br>請按「<b>允許</b>」。</p>
-<button class="b" id="go">📍 取得我的位置</button><p id="m"></p><a class="l" href="${ok}">← 不用了，回定位地圖</a>
-<p style="font-size:12px;color:#6b7280;margin-top:24px">位置只帶回你的定位頁算距離，不會記錄。</p></div>
+<button class="b" id="go">📍 取得我的位置</button><p id="m"></p><a class="l" href="${ok}">← 不用了，回上一頁</a>
+<p style="font-size:12px;color:#6b7280;margin-top:24px">位置只帶回剛才的頁面使用，這裡不會記錄。</p></div>
 <script>var B=${JSON.stringify(ok)},m=document.getElementById('m');document.getElementById('go').onclick=function(){m.textContent='取得中…';
 navigator.geolocation.getCurrentPosition(function(p){m.textContent='✅ 拿到了，回地圖中…';location.replace(B+'#me='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6)+','+Math.round(p.coords.accuracy||0)+','+Date.now())},
-function(e){m.innerHTML=e.code===1?'<span class="e">還是沒有允許。</span><br>回到定位地圖，改用「👆 在地圖上點我的位置」。':'<span class="e">取不到位置</span>，請到空曠處再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};</script></body></html>`;
+function(e){m.innerHTML=e.code===1?'<span class="e">還是沒有允許。</span><br>請回上一頁，地點直接打字，或在地圖上點位置。':'<span class="e">取不到位置</span>，請到空曠處再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};</script></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'geolocation=(self)' } });
 }
 // 卡片按鈕連到這裡（https），再跳到 OwnTracks 的設定連結；密碼只在這一步才組出來
