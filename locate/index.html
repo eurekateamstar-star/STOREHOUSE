@@ -471,14 +471,20 @@
   const posOk = () => { LSs('bst_posOK', '1'); LSs('bst_posNo', null); }, posNo = () => { LSs('bst_posNo', String(Date.now())); LSs('bst_posOK', null); };
   async function posGate() {
     if (LSg('bst_posOK')) return true;
-    if (LSg('bst_posNo')) return ask('📍 上次沒有允許位置', `這支手機上次沒有給位置。<br><br><b style="color:#b91c1c">⚠️ 再按一次「不允許」，這支手機就會一直被擋，之後都不會再問。</b><br><br>要再試的話，跳出詢問時一定要按「<b>允許</b>」。<br>不想給位置也沒關係：<a role="button" data-pickme style="color:#2563eb;font-weight:900;text-decoration:underline;cursor:pointer">👆 在地圖上點我的位置</a>`, '再試一次（會按允許）', false);
+    if (LSg('bst_posNo')) return ask('📍 上次沒有允許位置', `這支手機上次沒有給位置。<br><br><b style="color:#b91c1c">⚠️ 再按一次「不允許」，這支手機就會一直被擋，之後都不會再問。</b><br><br>要再試的話，跳出詢問時一定要按「<b>允許</b>」。<br><a role="button" data-posalt style="display:block;margin:10px 0;background:#2563eb;color:#fff;border-radius:12px;padding:11px;text-align:center;font-weight:900;text-decoration:none;cursor:pointer">🔄 換個方式取得位置（推薦）</a>不想給位置也沒關係：<a role="button" data-pickme style="color:#2563eb;font-weight:900;text-decoration:underline;cursor:pointer">👆 在地圖上點我的位置</a>`, '再試一次（會按允許）', false);
     return ask('📍 用你的位置算距離', `等一下手機會跳出「要使用你的位置嗎？」<br><br>請按「<b>允許</b>」或「<b>使用 App 期間允許</b>」。<br><br><span style="color:#6b7280">位置只用來在你的手機上算距離，不會記錄、不會給別人看。</span><br><br><b style="color:#b91c1c">如果按了「不允許」，這支手機可能就一直不能定位。</b>`, '好，我會按允許', false);
   }
+  document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-posalt]')) { ev.preventDefault(); location.href = W + '/pos?back=' + encodeURIComponent(location.origin + location.pathname); } }, true);
+  // 從取位置小頁帶回來的位置（#me=緯度,經度,誤差,時間；2 分鐘內有效）
+  { const mm = /#me=(-?[\d.]+),(-?[\d.]+),(\d+),(\d+)/.exec(location.hash);
+    if (mm && Date.now() - +mm[4] < 120e3) { myPos = [+mm[1], +mm[2]]; LSs('bst_posAlt', '1'); setTimeout(() => { toast('✅ 已取得你的位置'); fillDist(); }, 1500); }
+    if (mm) history.replaceState(null, '', location.pathname + location.search); }
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-pickme]')) { ev.preventDefault(); const o = ev.target.closest('.ov'); if (o) o.remove(); pickMe(); } }, true);
   async function askPos(force) {
     if (!force || !navigator.geolocation) return;
     const mine = items.find(i => i.mine && i.loc && now - i.loc.at < 15 * 60e3);
     if (mine && !myPos && !meLL) { toast('用你的 OwnTracks 位置算距離'); fillDist(); renderList(); return; }
+    if (LSg('bst_posNo') && LSg('bst_posAlt')) { location.href = W + '/pos?back=' + encodeURIComponent(location.origin + location.pathname); return; }   // 這支手機被擋過、改用取位置小頁成功過 → 直接走小頁
     if (!(await posGate())) return;
     navigator.geolocation.getCurrentPosition(p => { posOk(); myPos = [p.coords.latitude, p.coords.longitude]; fillDist(); renderList(); }, e => { if (e.code === 1) { posNo(); posDenied(); } else toast('無法取得你的位置，請到空曠處再試'); }, { enableHighAccuracy: true, maximumAge: 60e3, timeout: 15e3 });
   }
@@ -505,7 +511,7 @@
   }
   function posHelp() {
     const line = /Line\//i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    ask('📍 沒有拿到你的位置', `這支手機的 LINE 可能記住了「不給這個網站位置」，iPhone 設定清不掉。<br><br><b>最簡單</b>：按下面「在地圖上點我的位置」，再點一下地圖上你現在站的地方，就用那裡算距離。<br><br>` +
+    ask('📍 沒有拿到你的位置', `這支手機的 LINE 可能記住了「不給這個網站位置」，iPhone 設定清不掉。<br><a role="button" data-posalt style="display:block;margin:12px 0;background:#2563eb;color:#fff;border-radius:12px;padding:11px;text-align:center;font-weight:900;text-decoration:none;cursor:pointer">🔄 換個方式取得位置（推薦）</a><b>或是</b>：按下面「在地圖上點我的位置」，再點一下地圖上你現在站的地方，就用那裡算距離。<br><br>` +
       `<span style="color:#6b7280">也可以檢查：` + (ios ? `iPhone「設定」→ <b>${line ? 'LINE' : 'Safari'}</b> → 位置 → 「使用 App 期間」。` : `「設定」→ 應用程式 → <b>${line ? 'LINE' : '瀏覽器'}</b> → 權限 → 位置 → 允許。`) +
       (items.some(i => i.mine) ? '' : `小組長手機有開 OwnTracks 值勤的話，會直接用那個位置。`) + `</span>`, '👆 在地圖上點我的位置', false).then(ok => { if (ok) pickMe(); });
   }

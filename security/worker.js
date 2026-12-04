@@ -96,6 +96,7 @@ async function handleReq(req, env, ctx) {
       return new Response(Uint8Array.from(atob(b), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=21600' } });
     }
     if (/^\/oc\/[A-Za-z0-9]{12}$/.test(new URL(req.url).pathname) && req.method === 'GET' && env.LOC) return ocPage(req, env);
+    if (new URL(req.url).pathname === '/pos' && req.method === 'GET') return posPage(req);
     if (new URL(req.url).pathname === '/share-get' && req.method === 'GET') {   // 分享卡片內容（公開，給 LIFF 分享頁用）
       const id = new URL(req.url).searchParams.get('id') || '';
       if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return json({ error: 'bad id' }, 400);
@@ -2125,6 +2126,21 @@ async function locCfgShareRoute(req, env, json) {
     const r = await locHub(env).cfgShare(String(a.id || ''), A.s.uid, !!A.s.m);
     return json(r.error ? r : { ok: true, url: 'https://liff.line.me/2011820105-Is9eno4N?share=lc_' + r.k, sess: A.fresh }, r.error ? 400 : 200);
   } catch (e) { return json({ error: e.code ? '請重新登入' : String((e && e.message) || e) }, e.code || 500); }
+}
+// 取位置小頁：定位頁的網址被手機記成「拒絕位置」時，換這個網址重新問一次，拿到後帶回定位頁（不登入、不存任何東西）
+function posPage(req) {
+  const back = new URL(req.url).searchParams.get('back') || '';
+  const ok = back.startsWith(SITE + '/locate/') && !/[<>"'\s]/.test(back) ? back : SITE + '/locate/';
+  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>取得我的位置</title>
+<style>body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#eff6ff;color:#111827}.w{max-width:420px;margin:0 auto;padding:40px 22px;text-align:center}h1{font-size:22px;margin:10px 0}
+p{line-height:1.7;color:#374151}.b{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:inherit;font-size:19px;font-weight:900;background:#2563eb;color:#fff;margin:18px 0 12px}.l{color:#2563eb;font-weight:800}.e{color:#b91c1c;font-weight:800}</style></head>
+<body><div class="w"><div style="font-size:54px">📍</div><h1>取得我的位置</h1><p>按下面按鈕，手機會問「要使用你的位置嗎？」<br>請按「<b>允許</b>」。</p>
+<button class="b" id="go">📍 取得我的位置</button><p id="m"></p><a class="l" href="${ok}">← 不用了，回定位地圖</a>
+<p style="font-size:12px;color:#6b7280;margin-top:24px">位置只帶回你的定位頁算距離，不會記錄。</p></div>
+<script>var B=${JSON.stringify(ok)},m=document.getElementById('m');document.getElementById('go').onclick=function(){m.textContent='取得中…';
+navigator.geolocation.getCurrentPosition(function(p){m.textContent='✅ 拿到了，回地圖中…';location.replace(B+'#me='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6)+','+Math.round(p.coords.accuracy||0)+','+Date.now())},
+function(e){m.innerHTML=e.code===1?'<span class="e">還是沒有允許。</span><br>回到定位地圖，改用「👆 在地圖上點我的位置」。':'<span class="e">取不到位置</span>，請到空曠處再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};</script></body></html>`;
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'geolocation=(self)' } });
 }
 // 卡片按鈕連到這裡（https），再跳到 OwnTracks 的設定連結；密碼只在這一步才組出來
 async function ocPage(req, env) {
