@@ -98,7 +98,7 @@
       $('done').querySelector('h2').textContent = '已分享'; }
     const h = $('hearts'); for (let i = 0; i < (card && (card.kind === 'loc' || card.kind === 'cfg') ? 0 : 12); i++) { const e = document.createElement('i'); e.textContent = ['❤️', '🧡', '💗'][i % 3];
       e.style.left = (5 + Math.random() * 90) + '%'; e.style.animationDelay = (Math.random() * .8) + 's'; h.appendChild(e); }
-    if (card && (card.kind === 'loc' || card.kind === 'cfg')) return;   // 定位分享不自動關閉，讓他選要回地圖還是回聊天
+    if (card && card.kind === 'loc') return;   // 位置分享不自動關閉；定位通行證分享完自動關   // 定位分享不自動關閉，讓他選要回地圖還是回聊天
     let n = 4; const tick = () => { if (n <= 0) { try { liff.closeWindow(); } catch (e) {} return; } $('cd').textContent = n + ' 秒後自動回到聊天'; n--; done.t = setTimeout(tick, 1000); };
     tick();
     $('done').addEventListener('click', () => { clearTimeout(done.t); $('cd').textContent = ''; }, { once: true });

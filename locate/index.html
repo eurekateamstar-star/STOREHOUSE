@@ -808,7 +808,7 @@
 
   // ---------- 分享位置到 LINE（卡片＋地圖），用分享專用 LIFF 的「選擇好友或群組」----------
   document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-cfgshare]'); if (!b) return; ev.preventDefault();
-    if (!(await ask('📤 傳定位通行證', '會用 LINE 傳一張卡片給<b>要用這台定位的人</b>。<br><br>卡片 24 小時內有效，裡面可以直接設定這台手機，<b style="color:#b91c1c">請只傳給本人，不要傳到群組</b>。', '選要傳給誰', false))) return;
+    if (!(await ask('📤 傳定位通行證', '會用 LINE 傳一張卡片給<b>要用這台定位的人</b>。<br><br>卡片 1 小時內有效，裡面可以直接設定這台手機，<b style="color:#b91c1c">請只傳給本人，不要傳到群組</b>。', '選要傳給誰', false))) return;
     toast('準備卡片…'); let r; try { r = await api('/loc-cfgshare', { sess, idToken: await user.getIdToken(), id: b.dataset.cfgshare }); } catch (e) { toast('連線失敗'); return; }
     if (r.error) { toast(r.error, 3500); return; } if (r.sess) sess = r.sess; location.href = r.url; });
   async function shareLoc(body) {
