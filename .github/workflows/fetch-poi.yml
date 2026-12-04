@@ -1,18 +1,13 @@
-# 臨時：查影片用的宮廟位置，用完會刪掉
-name: 查宮廟位置（臨時）
+# 臨時：清掉影片用的臨時分支，用完會刪掉
+name: 清除臨時分支
 on:
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  poi:
+  clean:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          mkdir -p o && cd o
-          Q='[out:json][timeout:120];(nwr["amenity"="place_of_worship"](24.925,121.312,24.983,121.398);nwr["name"~"金和昌|仰沐|鶯歌國小|老街|三鶯大橋|廣行宮|玄受宮|北巡宮|永福宮|鳳鳴福德宮"](24.925,121.312,24.983,121.398););out center tags;'
-          curl -sf -A "BST-medical-team-video/1.0" --data-urlencode "data=$Q" https://overpass-api.de/api/interpreter -o poi.json || curl -sf --data-urlencode "data=$Q" https://overpass.kumi.systems/api/interpreter -o poi.json
-          for q in "鶯歌玄受宮" "三峽廣行宮" "金和昌仰沐接待會館" "鶯歌北巡宮" "鳳鳴福德宮"; do
-            curl -sf -A "BST-medical-team-video/1.0 (eurekateamstar)" -G "https://nominatim.openstreetmap.org/search" --data-urlencode "q=$q" -d format=json -d limit=3 -o "nm_$q.json"; sleep 1.2; done
-          git init -q -b tmp-poi && git config user.name bot && git config user.email bot@users.noreply.github.com
-          git add -A && git commit -qm poi && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tmp-poi
+          git init -q && git remote add o "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push o --delete tmp-poi || true
