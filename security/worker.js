@@ -95,9 +95,36 @@ async function handleReq(req, env, ctx) {
       if (!b) return new Response('expired', { status: 404 });
       return new Response(Uint8Array.from(atob(b), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=21600' } });
     }
+    if (/^\/oc\/[A-Za-z0-9]{12}$/.test(new URL(req.url).pathname) && req.method === 'GET' && env.LOC) return ocPage(req, env);
     if (new URL(req.url).pathname === '/share-get' && req.method === 'GET') {   // 分享卡片內容（公開，給 LIFF 分享頁用）
       const id = new URL(req.url).searchParams.get('id') || '';
       if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return json({ error: 'bad id' }, 400);
+      if (id.startsWith('lc_') && env.LOC) {   // 定位設定卡片（通行證樣式）
+        const v = await locHub(env).cfgGet(id.slice(3), false); if (!v) return json({ error: '這張設定卡片已經過期了（24 小時）' }, 404);
+        const o = new URL(req.url).origin, go = o + '/oc/' + id.slice(3), car = v.kind === '指揮車' || v.kind === '物資車';
+        const face = car ? SITE + '/locate/img/' + (v.kind === '物資車' ? 'supply' : 'medvan') + '.png' : v.pic && /^https:\/\//.test(v.pic) ? v.pic : SITE + '/locate/img/guide.jpg';
+        const until = new Date(v.until + 8 * 3600e3), ut = (until.getUTCMonth() + 1) + '/' + until.getUTCDate() + ' ' + until.toISOString().slice(11, 16);
+        const info = (k, t) => ({ type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#FFFFFF', cornerRadius: '10px', paddingAll: '8px', contents: [{ type: 'text', text: k, size: 'xxs', color: '#92400E', weight: 'bold' }, { type: 'text', text: t, size: 'sm', weight: 'bold', color: '#111827' }] });
+        const flex = { type: 'flex', altText: '🎫 ' + v.name + ' 的定位通行證：按「用這支手機定位」', contents: { type: 'bubble', size: 'kilo', styles: { body: { backgroundColor: '#FFFBEB' }, footer: { backgroundColor: '#FFFBEB' } },
+          body: { type: 'box', layout: 'vertical', paddingAll: '16px', spacing: 'md', contents: [
+            { type: 'text', text: '白沙屯拱天宮・團員定位', size: 'xxs', color: '#B45309', weight: 'bold', align: 'center' },
+            { type: 'text', text: '🎫 定位通行證', size: 'xl', weight: 'bold', align: 'center', color: '#111827' },
+            { type: 'separator', color: '#FCD34D' },
+            { type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', contents: [
+              { type: 'box', layout: 'vertical', width: '56px', height: '56px', cornerRadius: '28px', borderWidth: '2.5px', borderColor: '#06C755', backgroundColor: '#FFF7ED', contents: [{ type: 'image', url: face, size: 'full', aspectMode: car ? 'fit' : 'cover', aspectRatio: '1:1' }] },
+              { type: 'box', layout: 'vertical', contents: [
+                { type: 'text', text: '持有人', size: 'xxs', color: '#92400E', weight: 'bold' },
+                { type: 'text', text: v.name, size: 'xl', weight: 'bold', color: '#111827', wrap: true },
+                { type: 'text', text: (v.kind === '指揮車' ? '🚩 ' : v.kind === '物資車' ? '🚚 ' : '🙋 ') + v.kind, size: 'xs', color: '#6B7280' } ] } ] },
+            { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [info('有效到', ut), info('模式', 'Move 即時')] } ] },
+          footer: { type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '0px', spacing: 'sm', contents: [
+            { type: 'button', style: 'primary', color: '#06C755', action: { type: 'uri', label: '📲 用這支手機定位', uri: go + '?openExternalBrowser=1' } },
+            { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
+              { type: 'button', style: 'link', height: 'sm', action: { type: 'uri', label: '▶ 教學影片', uri: SITE + '/locate/img/guide.mp4' } },
+              { type: 'button', style: 'link', height: 'sm', action: { type: 'uri', label: '⬇️ 下載 App', uri: go + '?dl=1&openExternalBrowser=1' } } ] },
+            { type: 'text', text: '24 小時內有效・請不要轉傳給別人', size: 'xxs', color: '#9CA3AF', align: 'center' } ] } } };
+        return new Response(JSON.stringify({ ok: true, card: { id, kind: 'cfg', title: '🎫 ' + v.name + ' 的定位通行證', text: '按卡片上的「用這支手機定位」\n有效到 ' + ut, flex } }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      }
       if (id.startsWith('ls_') && env.LOC) {   // 定位分享：分享當下的位置快照
         const v = await locHub(env).shareGet(id.slice(3)); if (!v) return json({ error: '這個分享已經過期了（6 小時）' }, 404);
         const nav = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lon}&travelmode=walking`;
@@ -202,6 +229,7 @@ async function handleReq(req, env, ctx) {
     if (path === '/loc-track') return locTrackRoute(req, env, json);
     if (path === '/loc-rally') return locRallyRoute(req, env, json);
     if (path === '/loc-share') return locShareRoute(req, env, json);
+    if (path === '/loc-cfgshare') return locCfgShareRoute(req, env, json);
 
     try {
       const { accessToken } = await req.json();
@@ -1930,6 +1958,21 @@ export class LocHub extends DurableObject {
     if (img) await this.ctx.storage.put('si:' + k, a.img);   // 地圖截圖（JPEG base64），跟分享一起 6 小時後失效
     return { ok: true, k };
   }
+  // ---- 分享「定位設定」卡片（24 小時有效；連結裡不放密碼，打開中轉頁時才組設定）----
+  async cfgShare(id, uid, mgr) {
+    const t = this.T.get(id); if (!t) return { error: '找不到裝置' };
+    if (!mgr && t.uid !== uid) return { error: '這台不是綁定給你的' };
+    if (!t.pw) { t.pw = randStr(24); t.h = await sha256hex(t.pw); await this.kput('t:' + id, t); }
+    const k = randStr(12); await this.ctx.storage.put('oc:' + k, { id, until: Date.now() + 24 * 3600e3 });
+    return { ok: true, k };
+  }
+  async cfgGet(k, open) {
+    const v = await this.ctx.storage.get('oc:' + k); if (!v) return null;
+    if (Date.now() > v.until) { await this.ctx.storage.delete('oc:' + k); return null; }
+    const t = this.T.get(v.id); if (!t || !t.pw) return null;
+    if (open) await this.onDuty(v.id);
+    return { id: v.id, name: t.name, kind: t.kind, pic: t.pic || '', tid: t.tid, pw: t.pw, until: v.until };
+  }
   async shareGet(k) { const v = await this.ctx.storage.get('s:' + k); if (!v) return null; if (Date.now() > v.until) { await this.ctx.storage.delete(['s:' + k, 'si:' + k]); return null; } return v; }
   async shareImg(k) { const v = await this.shareGet(k); return v && v.img ? await this.ctx.storage.get('si:' + k) : null; }
   // ---- 集結 ----
@@ -2073,6 +2116,40 @@ async function locTrackRoute(req, env, json) {
   } catch (e) { return json({ error: e.code ? '請重新登入' : String((e && e.message) || e) }, e.code || 500); }
 }
 // 集結通知：完整管理員、綁定指揮車的人可以發（不推播，用「分享」卡片傳到群組）
+// 分享定位設定卡片：管理員任何一台；一般人只能分享綁定給自己的那台
+async function locCfgShareRoute(req, env, json) {
+  try {
+    if (!env.LOC) return json({ error: '定位功能尚未部署' }, 501);
+    const a = await req.json(), A = await locSession(a.idToken, a.sess, env); if (A.err) return json({ error: A.err }, 401);
+    const r = await locHub(env).cfgShare(String(a.id || ''), A.s.uid, !!A.s.m);
+    return json(r.error ? r : { ok: true, url: 'https://liff.line.me/2011820105-Is9eno4N?share=lc_' + r.k, sess: A.fresh }, r.error ? 400 : 200);
+  } catch (e) { return json({ error: e.code ? '請重新登入' : String((e && e.message) || e) }, e.code || 500); }
+}
+// 卡片按鈕連到這裡（https），再跳到 OwnTracks 的設定連結；密碼只在這一步才組出來
+async function ocPage(req, env) {
+  const u = new URL(req.url), k = u.pathname.slice(4), dl = u.searchParams.get('dl') === '1';
+  const v = await locHub(env).cfgGet(k, !dl);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const head = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>定位通行證</title>
+<style>body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#fffbeb;color:#111827}.w{max-width:440px;margin:0 auto;padding:28px 20px}h1{font-size:22px;margin:4px 0 6px}.s{color:#92400e;font-size:12px;font-weight:800;letter-spacing:1px}
+.b{display:block;text-align:center;border-radius:14px;padding:16px;font-weight:900;font-size:18px;text-decoration:none;margin:14px 0}.g{background:#06c755;color:#fff}.l{background:#fff;color:#2563eb;border:1px solid #e5e7eb;font-size:16px}
+ol{padding-left:20px;line-height:1.8;font-size:15px}.n{color:#6b7280;font-size:13px;line-height:1.6}</style></head><body><div class="w">`;
+  const store = `<a class="b l" href="https://apps.apple.com/app/owntracks/id692424691">🍎 iPhone：App Store 下載</a><a class="b l" href="https://play.google.com/store/apps/details?id=org.owntracks.android">🤖 Android：Google Play 下載</a>`;
+  let body;
+  if (!v) body = `<div class="s">白沙屯拱天宮・團員定位</div><h1>⏰ 這張通行證已經過期了</h1><p class="n">設定卡片只有 24 小時有效。請管理員或小組長重新分享一張給你。</p>`;
+  else if (dl) body = `<div class="s">白沙屯拱天宮・團員定位</div><h1>⬇️ 下載 OwnTracks</h1><p class="n">裝好後，回到 LINE 的通行證卡片，按「用這支手機定位」。</p>${store}
+<a class="b l" href="${SITE}/locate/img/guide.mp4">▶ 看教學影片（55 秒）</a><script>var a=navigator.userAgent;setTimeout(function(){location.href=/iPhone|iPad|iPod/.test(a)?'https://apps.apple.com/app/owntracks/id692424691':/Android/.test(a)?'https://play.google.com/store/apps/details?id=org.owntracks.android':location.href},700)</script>`;
+  else { const cfg = { _type: 'configuration', mode: 3, url: u.origin + '/owntracks', auth: true, usePassword: true, username: v.id, password: v.pw, deviceId: 'phone', tid: v.tid,
+      monitoring: 2, locatorInterval: 30, moveModeLocatorInterval: 30, locatorDisplacement: 10, locatorPriority: 3, pubExtendedData: true, extendedData: true, cmd: true, remoteConfiguration: true };
+    const link = 'owntracks:///config?inline=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))));
+    body = `<div class="s">白沙屯拱天宮・團員定位</div><h1>🎫 ${esc(v.name)} 的定位通行證</h1>
+<a class="b g" id="go" href="${esc(link)}">📲 用這支手機定位</a>
+<ol><li>沒有自動跳到 OwnTracks 的話，按上面綠色按鈕。</li><li>跳出設定內容，按右上紅字「<b>Continue</b>」。</li><li>OwnTracks 上方模式選「<b>Move</b>」就完成。</li></ol>
+<a class="b l" href="${SITE}/locate/img/guide.mp4">▶ 看教學影片（55 秒）</a>
+<details><summary class="n">還沒裝 OwnTracks？</summary>${store}</details>
+<p class="n">⚠️ 這個頁面含有這台手機的設定，請不要轉傳給別人。</p><script>setTimeout(function(){location.href=document.getElementById('go').href},600)</script>`; }
+  return new Response(head + body + '</div></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' } });
+}
 async function locShareRoute(req, env, json) {
   try {
     if (!env.LOC) return json({ error: '定位功能尚未部署' }, 501);

@@ -234,6 +234,7 @@
   .pcx .pt2 .batl { display:block; } .pcx .pt2 b { display:block; font-size:15px; } .pcx .pt2 small { display:block; font-size:10.5px; color:var(--sub); } .pcx .pt2 a { display:block; color:#2563eb; font-weight:900; font-size:13px; text-decoration:underline; cursor:pointer; padding-top:2px; }
   .pcx .pb2 { display:flex; gap:5px; } .pcx .pb2 a { flex:1; text-align:center; border-radius:11px; padding:8px 0; font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
   .pcx .nv1 { background:#dbeafe; color:#1d4ed8 !important; } .pcx .sh1 { background:#dcfce7; color:#15803d !important; }
+  .sh-cfg { display:block; width:100%; margin-top:10px; background:#fffbeb; color:#92400e; border:1.5px dashed #fcd34d; font-weight:900; }
   .gh { display:flex; align-items:baseline; gap:6px; margin:6px 2px 8px; } .gh b { font-size:15px; } .gh span { font-size:12px; color:var(--sub); }
   .gh button { margin-left:auto; border:0; background:none; font:inherit; font-size:12.5px; color:#2563eb; font-weight:800; cursor:pointer; padding:0; }
   .gr { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
@@ -806,6 +807,10 @@
   $('b-qr').onclick = () => myQR(false);
 
   // ---------- 分享位置到 LINE（卡片＋地圖），用分享專用 LIFF 的「選擇好友或群組」----------
+  document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-cfgshare]'); if (!b) return; ev.preventDefault();
+    if (!(await ask('📤 傳定位通行證', '會用 LINE 傳一張卡片給<b>要用這台定位的人</b>。<br><br>卡片 24 小時內有效，裡面可以直接設定這台手機，<b style="color:#b91c1c">請只傳給本人，不要傳到群組</b>。', '選要傳給誰', false))) return;
+    toast('準備卡片…'); let r; try { r = await api('/loc-cfgshare', { sess, idToken: await user.getIdToken(), id: b.dataset.cfgshare }); } catch (e) { toast('連線失敗'); return; }
+    if (r.error) { toast(r.error, 3500); return; } if (r.sess) sess = r.sess; location.href = r.url; });
   async function shareLoc(body) {
     toast('準備分享卡片…');
     let r; try { r = await api('/loc-share', { sess, idToken: await user.getIdToken(), ...body }); } catch (e) { toast('連線失敗'); return; }
@@ -1113,10 +1118,12 @@
 ${r.used === false ? `      <button class="first" id="guide-t"><span class="fp"><img src="img/guide.jpg" alt=""><i>▶</i></span><span class="ft"><b>第一次使用？</b><span>先看安裝影片（55 秒）</span><small>還沒裝 OwnTracks 的人按這裡</small></span></button>
       <div class="quick"><div class="hint" style="margin-bottom:8px">已經裝好 OwnTracks、設定過的手機：按這個就切換完成</div>
         <a class="btn g big" href="${esc(link)}">📲 用這支手機定位</a>
-        <div class="hint" style="margin-top:8px">跳出設定內容按右邊紅字「<b>Continue</b>」→ 上方模式選 <b>Move</b> 就好。</div></div>
+        <div class="hint" style="margin-top:8px">跳出設定內容按右邊紅字「<b>Continue</b>」→ 上方模式選 <b>Move</b> 就好。</div>
+        <button class="btn sh-cfg" data-cfgshare="${esc(r.id)}">📤 ${self ? '傳到 LINE（換手機時用）' : '用 LINE 傳給他（通行證卡片）'}</button></div>
 ` : `      <div class="quick"><div class="hint" style="margin-bottom:8px">已經裝好 OwnTracks、設定過的手機：按這個就切換完成</div>
         <a class="btn g big" href="${esc(link)}">📲 用這支手機定位</a>
-        <div class="hint" style="margin-top:8px">跳出設定內容按右邊紅字「<b>Continue</b>」→ 上方模式選 <b>Move</b> 就好。</div></div>
+        <div class="hint" style="margin-top:8px">跳出設定內容按右邊紅字「<b>Continue</b>」→ 上方模式選 <b>Move</b> 就好。</div>
+        <button class="btn sh-cfg" data-cfgshare="${esc(r.id)}">📤 ${self ? '傳到 LINE（換手機時用）' : '用 LINE 傳給他（通行證卡片）'}</button></div>
       <button class="first" id="guide-t"><span class="fp"><img src="img/guide.jpg" alt=""><i>▶</i></span><span class="ft"><b>第一次使用？</b><span>先看安裝影片（55 秒）</span><small>還沒裝 OwnTracks 的人按這裡</small></span></button>`}
       <div id="guide" class="hidden">
       <div class="vid"><div class="cht">🎬 跟著影片做（55 秒）</div>
