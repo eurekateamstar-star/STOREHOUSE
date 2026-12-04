@@ -104,24 +104,25 @@ async function handleReq(req, env, ctx) {
         const o = new URL(req.url).origin, go = o + '/oc/' + id.slice(3), car = v.kind === '指揮車' || v.kind === '物資車';
         const face = car ? SITE + '/locate/img/' + (v.kind === '物資車' ? 'supply' : 'medvan') + '.png' : v.pic && /^https:\/\//.test(v.pic) ? v.pic : SITE + '/locate/img/guide.jpg';
         const until = new Date(v.until + 8 * 3600e3), ut = (until.getUTCMonth() + 1) + '/' + until.getUTCDate() + ' ' + until.toISOString().slice(11, 16);
-        const info = (k, t) => ({ type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#FFFFFF', cornerRadius: '10px', paddingAll: '8px', contents: [{ type: 'text', text: k, size: 'xxs', color: '#92400E', weight: 'bold' }, { type: 'text', text: t, size: 'sm', weight: 'bold', color: '#111827' }] });
-        const flex = { type: 'flex', altText: '🎫 ' + v.name + ' 的定位通行證：按「用這支手機定位」', contents: { type: 'bubble', size: 'kilo', styles: { body: { backgroundColor: '#FFFBEB' }, footer: { backgroundColor: '#FFFBEB' } },
-          body: { type: 'box', layout: 'vertical', paddingAll: '16px', spacing: 'md', contents: [
-            { type: 'text', text: '白沙屯拱天宮・團員定位', size: 'xxs', color: '#B45309', weight: 'bold', align: 'center' },
-            { type: 'text', text: '🎫 定位通行證', size: 'xl', weight: 'bold', align: 'center', color: '#111827' },
-            { type: 'separator', color: '#FCD34D' },
-            { type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', contents: [
-              { type: 'box', layout: 'vertical', width: '56px', height: '56px', cornerRadius: '28px', borderWidth: '2.5px', borderColor: '#06C755', backgroundColor: '#FFF7ED', contents: [{ type: 'image', url: face, size: 'full', aspectMode: car ? 'fit' : 'cover', aspectRatio: '1:1' }] },
+        const info = (k, t) => ({ type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#FFFFFF', cornerRadius: '12px', paddingAll: '10px', contents: [{ type: 'text', text: k, size: 'xs', color: '#92400E', weight: 'bold' }, { type: 'text', text: t, size: 'md', weight: 'bold', color: '#111827' }] });
+        const dash = { type: 'box', layout: 'horizontal', margin: 'lg', contents: [{ type: 'text', text: '- - - - - - - - - - - - - - - - - - - - - - - - - -', size: 'sm', color: '#F59E0B', align: 'center', weight: 'bold' }] };
+        const flex = { type: 'flex', altText: '🎫 ' + v.name + ' 的定位通行證：按「用這支手機定位」', contents: { type: 'bubble', size: 'mega', styles: { body: { backgroundColor: '#FFFBEB' }, footer: { backgroundColor: '#FFFBEB' } },
+          body: { type: 'box', layout: 'vertical', paddingAll: '18px', paddingBottom: '8px', contents: [
+            { type: 'text', text: '白沙屯拱天宮・團員定位', size: 'xs', color: '#B45309', weight: 'bold', align: 'center' },
+            { type: 'text', text: '🎫 定位通行證', size: 'xxl', weight: 'bold', align: 'center', color: '#111827', margin: 'sm' },
+            dash,
+            { type: 'box', layout: 'horizontal', spacing: 'lg', alignItems: 'center', margin: 'lg', contents: [
+              { type: 'box', layout: 'vertical', width: '64px', height: '64px', cornerRadius: '32px', borderWidth: '3px', borderColor: '#06C755', backgroundColor: '#FFF7ED', contents: [{ type: 'image', url: face, size: 'full', aspectMode: car ? 'fit' : 'cover', aspectRatio: '1:1' }] },
               { type: 'box', layout: 'vertical', contents: [
-                { type: 'text', text: '持有人', size: 'xxs', color: '#92400E', weight: 'bold' },
-                { type: 'text', text: v.name, size: 'xl', weight: 'bold', color: '#111827', wrap: true },
-                { type: 'text', text: (v.kind === '指揮車' ? '🚩 ' : v.kind === '物資車' ? '🚚 ' : '🙋 ') + v.kind, size: 'xs', color: '#6B7280' } ] } ] },
-            { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [info('有效到', ut), info('模式', 'Move 即時')] } ] },
-          footer: { type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '0px', spacing: 'sm', contents: [
-            { type: 'button', style: 'primary', color: '#06C755', action: { type: 'uri', label: '📲 用這支手機定位', uri: go + '?openExternalBrowser=1' } },
+                { type: 'text', text: '持有人', size: 'xs', color: '#92400E', weight: 'bold' },
+                { type: 'text', text: v.name, size: 'xxl', weight: 'bold', color: '#111827', wrap: true },
+                { type: 'text', text: (v.kind === '指揮車' ? '🚩 ' : v.kind === '物資車' ? '🚚 ' : '🙋 ') + v.kind, size: 'sm', color: '#6B7280' } ] } ] },
+            { type: 'box', layout: 'horizontal', spacing: 'sm', margin: 'lg', contents: [info('有效到', ut), info('模式', 'Move 即時')] } ] },
+          footer: { type: 'box', layout: 'vertical', paddingAll: '14px', paddingTop: '6px', spacing: 'sm', contents: [
+            { type: 'button', style: 'primary', color: '#06C755', height: 'md', action: { type: 'uri', label: '📲 用這支手機定位', uri: go + '?openExternalBrowser=1' } },
             { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
               { type: 'button', style: 'link', height: 'sm', action: { type: 'uri', label: '▶ 教學影片', uri: SITE + '/locate/img/guide.mp4' } },
-              { type: 'button', style: 'link', height: 'sm', action: { type: 'uri', label: '⬇️ 下載 App', uri: go + '?dl=1&openExternalBrowser=1' } } ] },
+              { type: 'button', style: 'link', height: 'sm', action: { type: 'uri', label: '⬇️ 下載App', uri: go + '?dl=1&openExternalBrowser=1' } } ] },
             { type: 'text', text: '24 小時內有效・請不要轉傳給別人', size: 'xxs', color: '#9CA3AF', align: 'center' } ] } } };
         return new Response(JSON.stringify({ ok: true, card: { id, kind: 'cfg', title: '🎫 ' + v.name + ' 的定位通行證', text: '按卡片上的「用這支手機定位」\n有效到 ' + ut, flex } }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       }
