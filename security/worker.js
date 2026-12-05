@@ -1875,8 +1875,7 @@ export class LocHub extends DurableObject {
     this.P.set(user, now);   // 最後連線（退勤時也會偶爾連線，只放記憶體）
     if (m && m._type === 'location' && numOr(m.batt) !== null) {   // 電量：值勤／退勤都記（看得出耗電）
       const bs = numOr(m.bs), c = bs === 2 || bs === 3 ? 1 : 0, lb = (this.LB || (this.LB = new Map())).get(user);
-      if (!lb || now - lb.t > 600e3 || lb.c !== c) { this.LB.set(user, { t: now, c }); this.q('INSERT INTO bat (id, t, b, c) VALUES (?, ?, ?, ?)', user, now, Math.round(m.batt), c);
-        if (!this.bpr || now - this.bpr > 6 * 3600e3) { this.bpr = now; this.q('DELETE FROM bat WHERE t < ?', now - 7 * 86400e3); } }
+      if (!lb || now - lb.t > 600e3 || lb.c !== c) { this.LB.set(user, { t: now, c }); this.q('INSERT INTO bat (id, t, b, c) VALUES (?, ?, ?, ?)', user, now, Math.round(m.batt), c); }
     }
     if (m && m._type === 'location' && numOr(m.m) !== null && t.mode !== m.m) { t.mode = m.m; t.seen = now; await this.kput('t:' + user, t); }
     if (duty && m && m._type === 'location' && numOr(m.lat) !== null && numOr(m.lon) !== null && Math.abs(m.lat) <= 90 && Math.abs(m.lon) <= 180) {
@@ -1887,8 +1886,10 @@ export class LocHub extends DurableObject {
       const ls = (this.LS || (this.LS = new Map())).get(user), dm = ls ? Math.hypot((l.lat - ls.lat) * 111320, (l.lon - ls.lon) * 111320 * Math.cos(l.lat * Math.PI / 180)) : 1e9;
       // 軌跡只在移動超過 15 公尺、或距上一點超過 2 分鐘才存（站著不動不用一直寫，省寫入列數）
       if ((!old || l.tst !== old.tst) && (!ls || dm > 15 || Math.abs(l.tst - ls.tst) > 120e3)) { this.LS.set(user, { lat: l.lat, lon: l.lon, tst: l.tst }); this.mt('loc', '軌跡點', 1); this.q('INSERT INTO trk (id, tst, lat, lon, acc) VALUES (?, ?, ?, ?, ?)', user, l.tst, l.lat, l.lon, Math.round(l.acc || 0)); }   // 補傳的舊點也記進軌跡
-      if (now - this.pruned > 6 * 3600e3) { this.pruned = now; this.kput('pruned', now); for (const id of this.T.keys()) this.q('DELETE FROM trk WHERE id = ? AND tst < ?', id, now - TRK_KEEP); }
     }
+    // 清舊軌跡／舊電量：6 小時一次（時間存在儲存空間，睡醒也記得）；逐台用 (id, 時間) 索引刪，不掃整張表
+    if (now - this.pruned > 6 * 3600e3) { this.pruned = now; await this.kput('pruned', now);
+      for (const id of this.T.keys()) { this.q('DELETE FROM trk WHERE id = ? AND tst < ?', id, now - TRK_KEEP); this.q('DELETE FROM bat WHERE id = ? AND t < ?', id, now - 7 * 86400e3); } }
     const out = [];
     // 網站切換值勤／退勤：手機回報的模式不對就下指令改（值勤 Move=2、退勤 Significant=1；退勤也要偶爾傳，才收得到「開始值勤」）
     const want = duty ? 2 : 1;
