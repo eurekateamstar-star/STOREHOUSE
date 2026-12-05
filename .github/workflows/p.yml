@@ -6,9 +6,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - shell: bash
+        run: |
+          set +e
           B='(24.918,121.355,24.955,121.395)'
           Q="[out:json][timeout:120];(node[name]$B;way[name][!highway]$B;);out center tags;"
-          for u in https://overpass-api.de/api/interpreter https://lz4.overpass-api.de/api/interpreter https://z.overpass-api.de/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.osm.jp/api/interpreter https://overpass-api.de/api/interpreter; do echo $u; curl -s -A "bst-medic-video/1.0 (github eurekateamstar-star)" -H "Accept: application/json" --data-urlencode "data=$Q" $u -o poi2.json; head -c 300 poi2.json; echo; [ $(stat -c%s poi2.json) -gt 5000 ] && break; sleep 15; done
+          for u in https://overpass-api.de/api/interpreter https://lz4.overpass-api.de/api/interpreter https://z.overpass-api.de/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.osm.jp/api/interpreter https://overpass-api.de/api/interpreter; do echo $u; curl -s -A "bst-medic-video/1.0 (github eurekateamstar-star)" -H "Accept: application/json" --data-urlencode "data=$Q" $u -o poi2.json --max-time 150; head -c 300 poi2.json; echo; [ $(stat -c%s poi2.json) -gt 5000 ] && break; sleep 15; done
           ls -la poi2.json
           mkdir /tmp/o && cp poi2.json /tmp/o/ && cd /tmp/o && git init -q && git checkout -q -b o && git add . && git -c user.name=bot -c user.email=b@x commit -qm poi2 && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-poi2-out
