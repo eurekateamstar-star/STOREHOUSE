@@ -3666,7 +3666,7 @@
     async function handleGlobalScanInner(scannedText, now) {
         if (!boxesCache) boxesCache = [];
         if (scannerMode === 'take') { await handleTake(scannedText, now); return; }
-        if (scannerMode === 'pickbag') { if (scannedText.startsWith('USER_')) { scanErrorFeedback('🎒', '這是成員 QR'); showToast('ℹ️ 這是成員 QR，請掃包包上的 QR', 'error', 1400); return; } pickBagFromQr(scannedText); return; }
+        if (scannerMode === 'pickbag') { if (scannedText.startsWith('USER_')) { scanErrorFeedback('🎒', '這是成員 QR'); showToast('ℹ️ 這是成員 QR，請掃包包上的 QR', 'error', 1400); return; } if (!scannedText.startsWith('ITEM_')) { scanErrorFeedback('🎒', '這不是包包的 QR'); showToast('ℹ️ 這不是包包的 QR\n請掃包包上的 QR', 'error', 1400); return; } }
         if (scannedText.startsWith('USER_')) { await handleUserQr(scannedText); return; }
         if (batchOpen) return;
         {   // 箱子 QR：BOX_<id>（舊的直接是箱子 id 也可以）
@@ -3720,6 +3720,7 @@
                 };
             }
 
+            if (scannerMode === 'pickbag') { pickBagFromItem(item, scannedItemInfo ? scannedItemInfo.unitNo : 0); return; }
             if (scannerMode === 'in' || scannerMode === 'out') {
                 if (item && item.itemType === 'consumable') {
                     const currentQty = Number(item.qty) || 0;
@@ -5695,6 +5696,17 @@
     };
     // 掃包包的 QR 直接選這個包當出庫對象（不是看內容物）
     window.pickBagByQr = function () { closeBorrowerModal(); openScanner('pickbag'); };
+    function pickBagFromItem(item, unitNo) {   // 用跟一般掃描同一套方式找到的物品
+        if (!item) { scanErrorFeedback('🎒', '找不到這個物品'); showToast('ℹ️ 倉庫裡找不到這個 QR 的物品', 'error', 1600); return; }
+        if (!kitsOf(item).length) { scanErrorFeedback('🎒', `${item.name}\n不是包包`); showToast(`「${item.name}」沒有設定內容物清單\n不是包包，請掃包包上的 QR`, 'error', 1800); return; }
+        const U = item.units || []; let i = unitNo ? unitNo - 1 : U.findIndex(u => u.status === 'out'); if (i < 0) i = 0;
+        const u = U[i]; if (!u) { showToast('找不到這個包包', 'error', 1200); return; }
+        const t = `包包 - ${item.name} #${i + 1}`;
+        if (u.status !== 'out') { scanErrorFeedback('🎒', `${item.name} #${i + 1}\n還在倉庫`); showToast(`「${item.name} #${i + 1}」還沒出庫\n先把包包出庫到人員或車輛，才能往裡面放東西`, 'error', 2200); return; }
+        currentBorrowTarget = t; borrowCat = null;
+        scanSuccessFeedback('🎒', `已選：${t.slice(5)}`); showToast(`✅ 已選「${t.slice(5)}」`, 'success', 900);
+        closeScanner(); setTimeout(() => openScanner('out'), 500);
+    }
     function pickBagFromQr(text) {
         text = String(text || '').trim();
         let hit = null;
