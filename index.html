@@ -5709,7 +5709,7 @@
                 }
             }
         } catch (e) {}
-        if (!hit) { scanErrorFeedback('🎒', '這不是包包的 QR'); showToast(`ℹ️ 這個 QR 不是包包\n請掃包包上的 QR`, 'error', 1600); return; }
+        if (!hit) { scanErrorFeedback('🎒', '認不得這個 QR'); showToast(`ℹ️ 認不得這個 QR\n掃到的內容：${text.slice(0, 60)}`, 'error', 4000); return; }
         if (!kitsOf(hit.it).length) { scanErrorFeedback('🎒', `${hit.it.name}\n不是包包`); showToast(`「${hit.it.name}」沒有設定內容物清單\n不是包包，請掃包包上的 QR`, 'error', 1800); return; }
         const t = `包包 - ${hit.it.name} #${hit.i + 1}`;
         if (hit.u.status !== 'out') { scanErrorFeedback('🎒', `${hit.it.name} #${hit.i + 1}\n還在倉庫`); showToast(`「${hit.it.name} #${hit.i + 1}」還沒出庫\n先把包包出庫到人員或車輛，才能往裡面放東西`, 'error', 2200); return; }
