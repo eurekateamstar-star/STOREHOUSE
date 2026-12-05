@@ -942,6 +942,7 @@
             <div id="borrower-selector-container" class="borrower-grid"></div>
 
             <button id="btn-pick-by-qr" class="apple-btn secondary" style="width:100%; margin-bottom:12px;" onclick="pickPersonByQr()">📷 掃成員個人 QR 直接選人</button>
+            <button id="btn-pick-bag-qr" class="apple-btn secondary" style="width:100%; margin-bottom:12px;" onclick="pickBagByQr()">🎒 掃包包 QR 直接選包包</button>
 
             <div id="borrower-manage-container" style="display:none; margin-bottom:16px; background:rgba(255,255,255,0.04); padding:12px; border-radius:12px; max-height:250px; overflow-y:auto;">
                 <div style="font-size:12px; color:#ff9500; font-weight:600; margin-bottom:8px;">雲端群組與細項設定：</div>
@@ -2847,7 +2848,7 @@
             document.getElementById('borrower-modal-title').innerText = '✏️ 管理群組與細項';
             document.getElementById('borrower-modal-desc').innerText = '在此新增、修改主群組與底下細項：';
             document.getElementById('btn-confirm-borrow').style.display = 'none';
-            document.getElementById('btn-pick-by-qr').style.display = 'none';
+            document.getElementById('btn-pick-by-qr').style.display = 'none'; document.getElementById('btn-pick-bag-qr').style.display = 'none';
 
             borrowerGroupsCache.forEach((group, gIdx) => {
                 const groupCard = document.createElement('div');
@@ -2895,6 +2896,7 @@
             document.getElementById('borrower-modal-desc').innerText = selectedGroupIndex === null ? '請點擊群組以展開細項：' : '請選擇具體領用對象：';
             document.getElementById('btn-confirm-borrow').style.display = 'inline-flex';
             document.getElementById('btn-pick-by-qr').style.display = (borrowerModalOnConfirm || !SHOW_PERSON_GROUPS) ? 'none' : 'flex';
+            document.getElementById('btn-pick-bag-qr').style.display = borrowerModalOnConfirm ? 'none' : 'flex';
 
             if (!borrowCat) {   // 第一層：車輛／人員／包包
                 document.getElementById('borrower-modal-desc').innerText = '先選類別：';
@@ -3580,6 +3582,7 @@
         else if (mode === 'out') { title = `📤 快速出貨`; hint = '掃物品 QR 出庫；掃箱子 QR 可勾選整箱帶走；掃成員 QR 換對象'; }
         else if (mode === 'take') { title = '📲 掃 QR 接收物品'; hint = '對準物品上的 QR（每一件都有自己的 QR）\n在庫的 → 登記到你名下；在別人手上的 → 交接給你'; }
         else if (mode === 'pickperson') { title = '👤 掃成員 QR 選人'; hint = '請對準成員手機上的「我的 QR」'; }
+        else if (mode === 'pickbag') { title = '🎒 掃包包 QR 選包包'; hint = '請對準包包上的 QR（包包要先出庫）'; }
         else if (mode === 'helper') { title = '🧰 掃 QR 設定小幫手'; hint = '請對方打開「我的 QR 與持有物品」，對準他的個人 QR'; }
 
         document.getElementById('scanner-title').innerText = title;
@@ -3664,6 +3667,7 @@
         if (!boxesCache) boxesCache = [];
         if (scannerMode === 'take') { await handleTake(scannedText, now); return; }
         if (scannedText.startsWith('USER_')) { await handleUserQr(scannedText); return; }
+        if (scannerMode === 'pickbag') { pickBagFromQr(scannedText); return; }
         if (batchOpen) return;
         {   // 箱子 QR：BOX_<id>（舊的直接是箱子 id 也可以）
             const bid = scannedText.startsWith('BOX_') ? scannedText.slice(4) : (!scannedText.startsWith('ITEM_') ? scannedText : '');
@@ -5689,6 +5693,19 @@
         closeBorrowerModal();
         openScanner('pickperson');
     };
+    // 掃包包的 QR 直接選這個包當出庫對象（不是看內容物）
+    window.pickBagByQr = function () { closeBorrowerModal(); openScanner('pickbag'); };
+    function pickBagFromQr(text) {
+        const uid = /^ITEM_[^_]+_\d+_([A-Za-z0-9-]+)$/.exec(text || ''); let hit = null;
+        if (uid) for (const b of (boxesCache || [])) for (const it of (b.items || [])) { ensureUnits(it); const i = it.units.findIndex(u => u.uid === uid[1]); if (i >= 0) { hit = { it, i, u: it.units[i] }; break; } if (hit) break; }
+        if (!hit || !kitsOf(hit.it).length) { scanErrorFeedback('🎒', '這不是包包的 QR'); showToast('ℹ️ 請掃包包上的 QR', 'error', 1200); return; }
+        const t = `包包 - ${hit.it.name} #${hit.i + 1}`;
+        if (hit.u.status !== 'out') { scanErrorFeedback('🎒', `${hit.it.name} #${hit.i + 1}\n還在倉庫`); showToast(`「${hit.it.name} #${hit.i + 1}」還沒出庫\n先把包包出庫到人員或車輛，才能往裡面放東西`, 'error', 2200); return; }
+        currentBorrowTarget = t; borrowCat = null;
+        scanSuccessFeedback('🎒', `已選：${t.slice(5)}`);
+        closeScanner();
+        setTimeout(() => openScanner('out'), 500);
+    }
 
     async function handleUserQr(text) {
         const uid = text.slice(5);
