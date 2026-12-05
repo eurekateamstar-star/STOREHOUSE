@@ -5702,10 +5702,10 @@
             const m = /^ITEM_(.+?)_(\d+)(?:_(.*))?$/.exec(text);
             if (m) {
                 const uid = (m[3] || '').replace(/^_.*/, '');   // 耗材（__cid）沒有單件
-                if (uid) for (const b of (boxesCache || [])) { for (const it of (b.items || [])) { ensureUnits(it); const i = it.units.findIndex(u => u.uid === uid); if (i >= 0) { hit = { it, i, u: it.units[i] }; break; } } if (hit) break; }
+                if (uid) for (const b of (boxesCache || [])) { for (const it of (b.items || [])) { if (it.itemType === 'consumable') continue; try { ensureUnits(it); } catch (e) {} const i = (it.units || []).findIndex(u => u.uid === uid); if (i >= 0) { hit = { it, i, u: it.units[i] }; break; } } if (hit) break; }
                 if (!hit) {   // 舊的 QR（沒有單件碼）：用箱子＋第幾樣找，挑出庫中的那一件
                     const b = (boxesCache || []).find(x => x.id === m[1]), it = b && (b.items || [])[+m[2]];
-                    if (it) { ensureUnits(it); let i = it.units.findIndex(u => u.status === 'out'); if (i < 0) i = 0; if (it.units[i]) hit = { it, i, u: it.units[i] }; }
+                    if (it && it.itemType !== 'consumable') { try { ensureUnits(it); } catch (e) {} const U = it.units || []; let i = U.findIndex(u => u.status === 'out'); if (i < 0) i = 0; if (U[i]) hit = { it, i, u: U[i] }; }
                 }
             }
         } catch (e) {}
