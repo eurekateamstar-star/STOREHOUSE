@@ -3666,8 +3666,8 @@
     async function handleGlobalScanInner(scannedText, now) {
         if (!boxesCache) boxesCache = [];
         if (scannerMode === 'take') { await handleTake(scannedText, now); return; }
+        if (scannerMode === 'pickbag') { if (scannedText.startsWith('USER_')) { scanErrorFeedback('🎒', '這是成員 QR'); showToast('ℹ️ 這是成員 QR，請掃包包上的 QR', 'error', 1400); return; } pickBagFromQr(scannedText); return; }
         if (scannedText.startsWith('USER_')) { await handleUserQr(scannedText); return; }
-        if (scannerMode === 'pickbag') { pickBagFromQr(scannedText); return; }
         if (batchOpen) return;
         {   // 箱子 QR：BOX_<id>（舊的直接是箱子 id 也可以）
             const bid = scannedText.startsWith('BOX_') ? scannedText.slice(4) : (!scannedText.startsWith('ITEM_') ? scannedText : '');
@@ -5696,13 +5696,26 @@
     // 掃包包的 QR 直接選這個包當出庫對象（不是看內容物）
     window.pickBagByQr = function () { closeBorrowerModal(); openScanner('pickbag'); };
     function pickBagFromQr(text) {
-        const uid = /^ITEM_[^_]+_\d+_([A-Za-z0-9-]+)$/.exec(text || ''); let hit = null;
-        if (uid) for (const b of (boxesCache || [])) for (const it of (b.items || [])) { ensureUnits(it); const i = it.units.findIndex(u => u.uid === uid[1]); if (i >= 0) { hit = { it, i, u: it.units[i] }; break; } if (hit) break; }
-        if (!hit || !kitsOf(hit.it).length) { scanErrorFeedback('🎒', '這不是包包的 QR'); showToast('ℹ️ 請掃包包上的 QR', 'error', 1200); return; }
+        text = String(text || '').trim();
+        let hit = null;
+        try {
+            const m = /^ITEM_(.+?)_(\d+)(?:_(.*))?$/.exec(text);
+            if (m) {
+                const uid = (m[3] || '').replace(/^_.*/, '');   // 耗材（__cid）沒有單件
+                if (uid) for (const b of (boxesCache || [])) { for (const it of (b.items || [])) { ensureUnits(it); const i = it.units.findIndex(u => u.uid === uid); if (i >= 0) { hit = { it, i, u: it.units[i] }; break; } } if (hit) break; }
+                if (!hit) {   // 舊的 QR（沒有單件碼）：用箱子＋第幾樣找，挑出庫中的那一件
+                    const b = (boxesCache || []).find(x => x.id === m[1]), it = b && (b.items || [])[+m[2]];
+                    if (it) { ensureUnits(it); let i = it.units.findIndex(u => u.status === 'out'); if (i < 0) i = 0; if (it.units[i]) hit = { it, i, u: it.units[i] }; }
+                }
+            }
+        } catch (e) {}
+        if (!hit) { scanErrorFeedback('🎒', '這不是包包的 QR'); showToast(`ℹ️ 這個 QR 不是包包\n請掃包包上的 QR`, 'error', 1600); return; }
+        if (!kitsOf(hit.it).length) { scanErrorFeedback('🎒', `${hit.it.name}\n不是包包`); showToast(`「${hit.it.name}」沒有設定內容物清單\n不是包包，請掃包包上的 QR`, 'error', 1800); return; }
         const t = `包包 - ${hit.it.name} #${hit.i + 1}`;
         if (hit.u.status !== 'out') { scanErrorFeedback('🎒', `${hit.it.name} #${hit.i + 1}\n還在倉庫`); showToast(`「${hit.it.name} #${hit.i + 1}」還沒出庫\n先把包包出庫到人員或車輛，才能往裡面放東西`, 'error', 2200); return; }
         currentBorrowTarget = t; borrowCat = null;
         scanSuccessFeedback('🎒', `已選：${t.slice(5)}`);
+        showToast(`✅ 已選「${t.slice(5)}」`, 'success', 900);
         closeScanner();
         setTimeout(() => openScanner('out'), 500);
     }
