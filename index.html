@@ -3631,7 +3631,8 @@
 
     window.closeScanner = function() {
         try { const oo = document.getElementById('out-list-ov'); if (oo) oo.remove(); } catch (e) {}
-        try { if (scannerMode === 'out' && /^包包 - /.test(currentBorrowTarget || '')) bagSummary(currentBorrowTarget); } catch (e) {}
+        try { if (scannerMode === 'out' && !window._skipBagSummary && /^包包 - /.test(currentBorrowTarget || '')) bagSummary(currentBorrowTarget); } catch (e) {}
+        try { const bb = document.getElementById('bag-back-btn'); if (bb && !window._skipBagSummary) bb.remove(); } catch (e) {}
         try { const bc = document.getElementById('bag-check'); if (bc) bc.style.display = 'none'; const bo = document.getElementById('bag-list-ov'); if (bo) bo.remove(); } catch (e) {}
         if (html5QrCode && html5QrCode.isScanning) {
             html5QrCode.stop().then(() => { document.getElementById('scanner-modal').style.display = 'none'; }).catch(() => { document.getElementById('scanner-modal').style.display = 'none'; });
@@ -5416,7 +5417,7 @@
             const put = !x.ok ? (S && S.text ? `<button type="button" data-put="${escapeHtml(x.n)}" style="all:unset;flex:none;background:#16a34a;color:#fff;font-size:15px;font-weight:900;padding:9px 13px;border-radius:11px">放入</button>`
               : `<span style="flex:none;font-size:11px;color:${S && S.qr ? '#2563eb' : '#9ca3af'};font-weight:800;text-align:right">${S && S.qr ? (S.left ? '📷 掃它的 QR' : '倉庫沒庫存') : S ? '倉庫沒庫存' : '倉庫找不到'}</span>`) : '';
             return `<div style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #f1f1f1;font-size:18px;${x.ok ? 'color:#15803d' : x.opt ? 'color:#9ca3af' : 'color:#b91c1c;font-weight:900'}">
-            <span style="font-size:20px">${x.ok ? '✅' : x.opt ? '◻️' : '❌'}</span><span style="flex:1;min-width:0">${escapeHtml(x.n)}${x.opt ? '<small style="font-size:12px">（選配）</small>' : ''}${S && S.left ? `<small style="display:block;font-size:11px;color:#9ca3af;font-weight:600">📦 ${escapeHtml(S.box || '')}・剩 ${S.left}</small>` : ''}</span><b style="font-size:17px">${x.have}/${x.opt ? '選' : x.want}</b>${put}</div>`; };
+            <span style="font-size:20px">${x.ok ? '✅' : x.opt ? '◻️' : '❌'}</span><span style="flex:1;min-width:0">${escapeHtml(x.n)}${x.opt ? '<small style="font-size:12px">（選配）</small>' : ''}${S && S.boxId ? `<small data-gobox="${escapeHtml(S.boxId)}" style="display:inline-block;margin-top:3px;font-size:12px;color:#2563eb;font-weight:800;background:#eff6ff;border-radius:8px;padding:3px 8px">📍 ${escapeHtml(S.box || '')}${S.left ? `・剩 ${S.left}` : '・沒庫存'} ›</small>` : ''}</span><b style="font-size:17px">${x.have}/${x.opt ? '選' : x.want}</b>${put}</div>`; };
         const todo = C.list.filter(x => !x.ok && !x.opt), done = C.list.filter(x => x.ok || x.opt);
         ov.querySelector('.bl-body').innerHTML = `
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><img src="${BAG_ICON}" style="width:54px;height:54px;border-radius:12px;object-fit:cover">
@@ -5427,7 +5428,26 @@
           ${C.total ? '' : '<div style="color:#9ca3af;font-size:14px;margin-top:10px">這個包沒有設定內容物清單，只會記錄掃了什麼</div>'}
           ${todo.length ? '<div style="font-size:12px;color:#9ca3af;margin:10px 4px 0">耗材（沒有自己 QR）按「放入」就會從倉庫出到這個包；有自己 QR 的器材請直接掃它的 QR</div>' : ''}`;
         ov.querySelectorAll('[data-put]').forEach(b => b.onclick = e => { e.stopPropagation(); bagPut(b.dataset.put); });
+        ov.querySelectorAll('[data-gobox]').forEach(b => b.onclick = e => { e.stopPropagation(); bagGoBox(b.dataset.gobox); });
     }
+    // 包包清單上找不到東西：跳到平面圖上那個箱子，看完按「回到包包」繼续掃
+    window.bagGoBox = async function (boxId) {
+        const box = (boxesCache || []).find(b => b.id === boxId); if (!box) return showToast('找不到這個箱子', 'error', 1000);
+        const bag = currentBorrowTarget;
+        window._skipBagSummary = true; try { closeScanner(); } finally { window._skipBagSummary = false; }
+        document.getElementById('main-menu-view').style.display = 'none';
+        document.getElementById('warehouse-system-view').style.display = 'block';
+        const pi = pages.findIndex(p => p.id === box.pageId); if (pi !== -1) await switchToPage(pi);
+        highlightedBoxId = box.id; renderBoxes();
+        setTimeout(() => { try { const el = document.querySelector(`[data-box-id="${box.id}"],[data-id="${box.id}"]`); el && el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); } catch (e) {} }, 200);
+        showToast(`📍 ${box.name}\n地圖上的紅框就是這個箱子`, 'success', 1600);
+        let fb = document.getElementById('bag-back-btn'); if (fb) fb.remove();
+        fb = document.createElement('button'); fb.id = 'bag-back-btn'; fb.type = 'button';
+        fb.style.cssText = 'all:unset;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:99980;background:#16a34a;color:#fff;font-size:16px;font-weight:900;padding:14px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap';
+        fb.textContent = `🎒 回到「${bag.slice(5)}」繼續放`;
+        fb.onclick = () => { fb.remove(); currentBorrowTarget = bag; openScanner('out'); setTimeout(() => { try { paintBagCheck(); openBagList(); } catch (e) {} }, 500); };
+        document.body.appendChild(fb);
+    };
     window.openBagList = function () {
         const C = bagCheck(currentBorrowTarget); if (!C) return;
         let ov = document.getElementById('bag-list-ov'); if (ov) ov.remove();
@@ -5448,7 +5468,7 @@
             let text = '', left = 0;
             if (it.itemType === 'consumable') { left = Number(it.qty) || 0; text = it.cid ? `ITEM_${b.id}_${i}__${it.cid}` : `ITEM_${b.id}_${i}`; }
             else { ensureUnits(it); left = it.units.filter(u => u.status !== 'out').length; text = ''; }   // 有自己 QR 的器材：要掃 QR，不給按鈕
-            const c = { text, left, box: b.name, exact, qr: it.itemType !== 'consumable' }; if (!left) c.text = '';
+            const c = { text, left, box: b.name, boxId: b.id, exact, qr: it.itemType !== 'consumable' }; if (!left) c.text = '';
             if (!best || (c.text && !best.text) || (c.exact && !best.exact && !!c.text === !!best.text)) best = c;
         });
         return best;
