@@ -2795,7 +2795,7 @@
       } catch (e) { msg('❌ 讀取失敗：' + esc(e.message || e)); }
       finally { setTimeout(() => { busy = false; }, 1200); }
     };
-    try { await qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: (w, h) => { const z = Math.max(160, Math.floor(Math.min(w, h) * 0.68)); return { width: z, height: z }; } }, onText, () => {}); }
+    try { await qr.start({ facingMode: 'environment' }, { fps: 20, disableFlip: true, qrbox: (w, h) => { const z = Math.max(200, Math.floor(Math.min(w, h) * 0.85)); return { width: z, height: z }; }, videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } }, onText, () => {}); }
     catch (e) { msg('❌ 打不開相機：' + esc(e.message || e) + '<br>請允許相機權限'); }
   }
   let mdAllOpen = false;

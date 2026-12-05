@@ -3601,9 +3601,13 @@
         document.getElementById('scanner-modal').style.display = 'flex';
 
         setTimeout(() => {
-            if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+            // 靈敏度：只找 QR、能用手機內建辨識就用、每秒掃 20 次、掃描框跟著畫面放大、相機要高解析＋連續對焦
+            if (!html5QrCode) { try { html5QrCode = new Html5Qrcode("reader", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true } }); } catch (e) { html5QrCode = new Html5Qrcode("reader"); } }
+            const qrCfg = { fps: 20, disableFlip: true, qrbox: (w, h) => { const z = Math.max(220, Math.floor(Math.min(w, h) * 0.85)); return { width: z, height: z }; },
+                videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] } };
+            html5QrCode.start({ facingMode: "environment" }, qrCfg,
                 (text) => handleGlobalScan(text), () => {}
+            ).catch(() => html5QrCode.start({ facingMode: "environment" }, { fps: 15, qrbox: qrCfg.qrbox }, (text) => handleGlobalScan(text), () => {})   // 有些手機不接受高解析設定 → 用一般設定再開一次
             ).catch((err) => {
                 if (inLine() && window.liff && liff.scanCodeV2) startLiffScanLoop();
                 else showToast("無法啟動相機：" + err, 'error', 900);
