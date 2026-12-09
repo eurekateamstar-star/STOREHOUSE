@@ -4080,7 +4080,21 @@
             (boxesCache || []).forEach(b => (b.items || []).forEach(x => { if (x.itemType === 'consumable') { const n = Number((x.holdings || {})[key]) || 0; if (n > 0) L.push(`${escapeHtml(x.name)} × ${n}`); }
                 else (x.units || []).forEach((u, i) => { if (u.status === 'out' && u.borrower === key) L.push(`${escapeHtml(x.name)} #${i + 1}`); }); }));
             return L.length ? `<div style="margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:#eff6ff;border:1.5px solid #bfdbfe"><div style="font-weight:900;color:#1d4ed8;margin-bottom:4px">🎒 另外掃進這個包的東西</div><div style="font-size:14px;line-height:1.7;color:#1f2937">${L.join('<br>')}</div></div>` : ''; })();
-        const drawView = () => { body.innerHTML = inBag + kitsHtml(it, unitNo, true) + `<button type="button" class="exp-ok" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:13px;border-radius:14px;background:#f3efed;font-weight:800;margin-top:12px;cursor:pointer">知道了</button>`; };
+        // 包包已出庫：清單直接打勾（放進去的 ✅、還沒放的變淡），清單外的另外列
+        const bagView = (() => { if (!unitNo || !u || u.status !== 'out') return ''; const C = bagCheck(bagTarget(it, unitNo)); if (!C || !C.total) return '';
+            const pct = Math.round(C.done / C.total * 100);
+            const row = x => { const im = kitImg(it, x.n), on = x.ok || x.opt, part = !on && x.have > 0;
+                return `<div style="display:flex;align-items:center;gap:7px;padding:7px 3px;border-bottom:1px solid #f3efed;min-width:0;${on ? '' : part ? '' : 'opacity:.55'}">
+                <span style="font-size:19px;flex:none">${on ? '✅' : part ? '🟡' : '⬜'}</span>
+                <span style="width:34px;height:34px;border-radius:8px;overflow:hidden;flex:none;border:1px solid #f0e6e3;background:#f6f1ef;display:flex;align-items:center;justify-content:center">${im ? `<img src="${escapeHtml(im)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : '<span style="font-size:15px">📦</span>'}</span>
+                <span style="flex:1;min-width:0;font-size:14px;font-weight:800;color:${on ? '#15803d' : part ? '#b45309' : '#6b7280'};line-height:1.2;word-break:break-all">${escapeHtml(x.n)}${x.opt ? '<small style="font-size:11px">（選配）</small>' : ''}</span>
+                <b style="font-size:13.5px;white-space:nowrap;color:${on ? '#15803d' : part ? '#b45309' : '#9ca3af'}">${x.opt ? '' : `${x.have}/${x.want}`}</b></div>`; };
+            return `<div style="margin-top:6px;text-align:left">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;color:${C.done >= C.total ? '#15803d' : '#b91c1c'};margin:0 2px 6px">${C.done >= C.total ? '✅ 全部放齊' : `已放 ${C.done} / ${C.total} 樣`}<span style="flex:1;height:9px;border-radius:9px;background:#fee2e2;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:#16a34a"></i></span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px;border-top:1px solid #f0e6e3">${C.list.map(row).join('')}</div>
+              ${C.extra.length ? `<div style="margin-top:10px;padding:9px 12px;border-radius:12px;background:#f3f4f6;font-size:14px;color:#374151"><b>➕ 清單外也放了：</b>${C.extra.map(x => `${escapeHtml(x.name)}${x.n > 1 ? ' ×' + x.n : ''}`).join('、')}</div>` : ''}
+              ${kitsFor(it, unitNo).map(kitNote).join('')}</div>`; })();
+        const drawView = () => { body.innerHTML = bagView ? bagView + `<button type="button" class="exp-ok" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:13px;border-radius:14px;background:#f3efed;font-weight:800;margin-top:12px;cursor:pointer">知道了</button>` : inBag + kitsHtml(it, unitNo, true) + `<button type="button" class="exp-ok" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:13px;border-radius:14px;background:#f3efed;font-weight:800;margin-top:12px;cursor:pointer">知道了</button>`; };
         let pos = 0;
         const drawCheck = () => {   // 一樣一樣來：大照片、大字，按「缺」或「有，下一樣」
             const ok = res.filter(x => x === 'y').length, no = res.filter(x => x === 'n').length;
