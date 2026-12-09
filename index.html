@@ -3488,56 +3488,50 @@
         });
     };
 
+    let lkTab = 'ppl';
     function renderLookupTargetChips() {
         const el = document.getElementById('lookup-target-chips');
-        el.innerHTML = '';
-        if (!borrowerGroupsCache.length) {
-            el.innerHTML = `<div style="color:#8e8e93; font-size:12px;">尚未設定領用群組</div>`;
-            return;
-        }
-        if (whSched && SHOW_PERSON_GROUPS) { const bar = schedDayBar(() => renderLookupTargetChips()); bar.style.gridColumn = ''; bar.style.width = '100%'; el.appendChild(bar); }
-        loadWhSched();
-        // 只顯示「現在手上有東西」的人／車／包（含暫存區）
-        const HK = new Map(), HN = new Map();
-        (boxesCache || []).forEach(b => (b.items || []).forEach(x => {
-            const add = (k, n) => { HK.set(k, (HK.get(k) || 0) + n); const nm = targetName(k); HN.set(nm, (HN.get(nm) || 0) + n); };
-            if (x.itemType === 'consumable') Object.entries(x.holdings || {}).forEach(([k, n]) => { if ((Number(n) || 0) > 0) add(k, 1); });
-            else (x.units || []).forEach(u => { if (u.status === 'out' && u.borrower) add(u.borrower, 1); });
+        el.innerHTML = ''; el.style.display = 'block';
+        if (!boxesCache) { el.innerHTML = '<div style="color:#8e8e93;font-size:12px">資料載入中…</div>'; return; }
+        // 每個去處手上有什麼（同一個人不管記在哪個分類都合併）
+        const H = new Map();
+        const add = (k, it, n) => { const kind = k === STAGE ? 'stage' : /^包包 - /.test(k) ? 'bag' : /車/.test(k.split(' - ')[0]) ? 'car' : 'ppl';
+            const id = kind === 'ppl' ? 'p:' + targetName(k) : k; let h = H.get(id);
+            if (!h) { h = { kind, target: k, name: kind === 'bag' ? k.slice(5) : kind === 'stage' ? '暫存區' : targetName(k), group: kind === 'ppl' || kind === 'car' ? k.split(' - ')[0] : '', items: new Map(), total: 0 }; H.set(id, h); }
+            const cur = h.items.get(it.name) || { it, n: 0 }; cur.n += n; h.items.set(it.name, cur); h.total += n; };
+        boxesCache.forEach(b => (b.items || []).forEach(x => {
+            if (x.itemType === 'consumable') Object.entries(x.holdings || {}).forEach(([k, n]) => { if ((Number(n) || 0) > 0) add(k, x, Number(n)); });
+            else { ensureUnits(x); x.units.forEach(u => { if (u.status === 'out' && u.borrower) add(u.borrower, x, 1); }); }
         }));
-        const heldN = (g, itemName, target) => HK.get(target) || (g.virtual ? HN.get(targetName(target)) || 0 : 0);
-        if (boxesCache && !HK.size) { const e = document.createElement('div'); e.style.cssText = 'color:#15803d;font-weight:800;padding:10px 0'; e.innerText = '✅ 目前沒有任何東西在外面'; el.appendChild(e); }
-        [...(HK.get(STAGE) ? [{ groupName: '📥 暫存區', items: ['暫存區'], stage: true }] : []), ...getSelectableGroups(), ...bagGroups().map(g => ({ ...g, groupName: '🎒 ' + g.groupName }))].forEach(g => {
-            if (boxesCache) { const tg = it => g.stage ? STAGE : g.bag ? `包包 - ${it}` : g.virtual ? targetForUser(it) : `${g.groupName} - ${it}`;
-                g = { ...g, items: (g.items || []).filter(it => heldN(g, it, tg(it)) > 0) }; if (!g.items.length) return; }
-            const groupWrap = document.createElement('div');
-            groupWrap.className = 'lookup-group-wrap';
-            groupWrap.style.cssText = 'margin-bottom:14px;';
-
-            const title = document.createElement('div');
-            title.style.cssText = 'font-size:12px; font-weight:700; color:#0a84ff; margin-bottom:6px;';
-            title.innerText = `📁 ${g.groupName}（${(g.items || []).length}）`;
-            groupWrap.appendChild(title);
-
-            const chipsRow = document.createElement('div');
-            chipsRow.style.cssText = 'display:flex; flex-wrap:wrap;';
-            (g.items || []).forEach(itemName => {
-                const target = g.stage ? STAGE : g.bag ? `包包 - ${itemName}` : g.virtual ? targetForUser(itemName) : `${g.groupName} - ${itemName}`;
-                const hn = boxesCache ? heldN(g, itemName, target) : 0;
-                const btn = document.createElement('button');
-                btn.className = 'apple-btn secondary lookup-chip';
-                btn.style.cssText = 'padding:8px 12px; font-size:12px; margin:0 6px 6px 0;';
-                btn.innerHTML = (g.stage ? '<span style="font-size:20px">📥</span>' : avatarHtml(itemName, 22, false)) + `<span>${escapeHtml(itemName)}</span>` + (hn ? `<b style="margin-left:6px;background:#fef3c7;color:#b45309;border-radius:99px;padding:1px 8px;font-size:12px">${hn}</b>` : '');
-                btn.dataset.name = itemName.toLowerCase();
-                btn.onclick = () => {
-                    document.querySelectorAll('.lookup-chip').forEach(b => b.classList.remove('active-chip'));
-                    btn.classList.add('active-chip');
-                    renderLookupTargetResults(target);
-                };
-                chipsRow.appendChild(btn);
-            });
-            groupWrap.appendChild(chipsRow);
-            el.appendChild(groupWrap);
+        if (!H.size) { el.innerHTML = '<div style="color:#15803d;font-weight:800;padding:10px 0">✅ 目前沒有任何東西在外面</div>'; return; }
+        const all = [...H.values()], cnt = k => all.filter(h => h.kind === k).length;
+        const TABS = [['ppl', '👥 依人'], ['car', '🚗 依車'], ['bag', '🎒 依包'], ['stage', '📥 暫存']].filter(([k]) => cnt(k));
+        if (!TABS.some(([k]) => k === lkTab)) lkTab = TABS[0][0];
+        const sw = document.createElement('div'); sw.className = 'lkh-sw';
+        sw.innerHTML = TABS.map(([k, t]) => `<button type="button" data-k="${k}" class="${k === lkTab ? 'on' : ''}">${t} <small>${cnt(k)}</small></button>`).join('');
+        sw.querySelectorAll('button').forEach(b => b.onclick = () => { lkTab = b.dataset.k; renderLookupTargetChips(); renderLookupTargetResults(null); });
+        el.appendChild(sw);
+        const wrap = document.createElement('div'); wrap.className = 'lookup-group-wrap';
+        const face = h => h.kind === 'stage' ? '<span class="lkh-av">📥</span>' : h.kind === 'bag' ? `<span class="lkh-av"><img src="${BAG_ICON}" alt=""></span>`
+            : h.kind === 'car' ? `<span class="lkh-av"><img src="${CAR_IMG(h.target)}" alt="" style="object-fit:contain"></span>` : `<span class="lkh-av">${avatarHtml(h.name, 44, false)}</span>`;
+        all.filter(h => h.kind === lkTab).sort((a, b) => b.total - a.total).forEach(h => {
+            const its = [...h.items.values()].sort((a, b) => b.n - a.n), show = its.slice(0, 5);
+            const c = document.createElement('button'); c.type = 'button'; c.className = 'lkh-card lookup-chip'; c.dataset.name = (h.name + ' ' + h.group + ' ' + its.map(x => x.it.name).join(' ')).toLowerCase();
+            c.innerHTML = `<div class="lkh-top">${face(h)}<div class="lkh-nm"><b>${escapeHtml(h.name)}</b><small>${escapeHtml(h.group && h.group !== h.name ? h.group : '')}${h.group && h.group !== h.name ? '・' : ''}${its.slice(0, 3).map(x => escapeHtml(x.it.name)).join('、')}${its.length > 3 ? '…' : ''}</small></div><span class="lkh-n">${h.total}</span></div>
+              <div class="lkh-th">${show.map(x => `<i title="${escapeHtml(x.it.name)}">${x.it.imageUrl ? `<img src="${escapeHtml(x.it.imageUrl)}" alt="" loading="lazy">` : '📦'}<u>×${x.n}</u></i>`).join('')}${its.length > 5 ? `<em>+${its.length - 5}</em>` : ''}</div>`;
+            c.onclick = () => { wrap.querySelectorAll('.lkh-card').forEach(x => x.classList.toggle('active-chip', x === c)); renderLookupTargetResults(h.target);
+                const r = document.getElementById('lookup-target-title'); if (r) setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+            wrap.appendChild(c);
         });
+        el.appendChild(wrap);
+        if (!document.getElementById('lkh-css')) document.head.insertAdjacentHTML('beforeend', `<style id="lkh-css">
+          .lkh-sw{display:flex;background:#efe6e1;border-radius:13px;padding:3px;margin:2px 0 10px}.lkh-sw button{all:unset;flex:1;text-align:center;padding:8px 2px;border-radius:10px;font-weight:800;font-size:13.5px;color:#57534e;cursor:pointer}.lkh-sw button small{font-size:11px;opacity:.7}.lkh-sw .on{background:#fff;color:#c2410c;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+          .lkh-card{all:unset;box-sizing:border-box;display:block;width:100%;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;cursor:pointer;border:1.5px solid transparent}.lkh-card.active-chip{border-color:#f08339;background:#fff7ed}
+          .lkh-top{display:flex;align-items:center;gap:10px}.lkh-av{width:44px;height:44px;border-radius:50%;background:#fde68a;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}.lkh-av img{width:100%;height:100%;object-fit:cover}
+          .lkh-nm{flex:1;min-width:0}.lkh-nm b{display:block;font-size:15.5px;color:#1f2937}.lkh-nm small{display:block;font-size:11.5px;color:#8a7f7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .lkh-n{font-size:19px;font-weight:900;color:#c2410c;flex:none}
+          .lkh-th{display:flex;gap:6px;margin-top:8px;align-items:center}.lkh-th i{position:relative;width:44px;height:44px;border-radius:9px;background:#f3efed;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}.lkh-th i img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+          .lkh-th u{position:absolute;bottom:-4px;right:-4px;text-decoration:none;background:#1f2430;color:#fff;border-radius:8px;font-size:10px;font-weight:800;padding:0 5px;line-height:16px}.lkh-th em{font-style:normal;font-size:12px;font-weight:800;color:#8a7f7a}</style>`);
     }
 
     window.onLookupTargetFilterChange = function() {
