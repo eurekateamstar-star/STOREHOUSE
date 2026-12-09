@@ -251,19 +251,20 @@ hexMesh.castShadow=hexMesh.receiveShadow=true;scene.add(hexMesh);
  mk(cp,.95);mk(tp,.28)}
 
 // ---- trees / houses
+const HOUSEL=[],TREEL=[];let HOUSEM=null,TREEM=null;
 {const L=[];cells.forEach(c=>{if(c.de<10&&hash(c.z*1.3,c.x*7.1)>c.de/10)return;const t=c.type,n=t==='mtn'?2:t==='hill'?(hash(c.x,c.z*3)<.8?1:0):t==='plain'?(hash(c.x*5,c.z)<.17?1:0):t==='urban'?(hash(c.x*5,c.z)<.25?1:0):0;
   for(let k=0;k<n;k++){const a=hash(c.x+k,c.z)*6.28,r=.12+hash(c.z,c.x+k)*.42;if(nearPlace(c.x+Math.cos(a)*r,c.z+Math.sin(a)*r))continue;L.push({x:c.x+Math.cos(a)*r,y:c.h,z:c.z+Math.sin(a)*r,s:(t==='plain'||t==='urban'?.6:.75)+hash(k,c.x)*.6,cone:t==='mtn'&&hash(c.x,k+c.z)<.45,k:hash(c.z+k,c.x)})}});
  const bg=new THREE.IcosahedronGeometry(.27,0);bg.translate(0,.5,0);const cg=new THREE.ConeGeometry(.24,.7,6);cg.translate(0,.5,0);const tg=new THREE.CylinderGeometry(.04,.06,.3,5);tg.translate(0,.15,0);
  const nb=L.filter(o=>!o.cone).length,B1=new THREE.InstancedMesh(bg,M(0xffffff),nb),C1=new THREE.InstancedMesh(cg,M(0xffffff),L.length-nb),T1=new THREE.InstancedMesh(tg,M(0x8a6a4a),L.length);let ib=0,ic=0;
- L.forEach((o,i)=>{dm.position.set(o.x,o.y,o.z);dm.rotation.set(0,o.k*6,0);dm.scale.setScalar(o.s);dm.updateMatrix();T1.setMatrixAt(i,dm.matrix);
+ L.forEach((o,i)=>{TREEL.push({x:o.x,z:o.z,i,cone:o.cone,k:o.cone?ic:ib});dm.position.set(o.x,o.y,o.z);dm.rotation.set(0,o.k*6,0);dm.scale.setScalar(o.s);dm.updateMatrix();T1.setMatrixAt(i,dm.matrix);
   if(o.cone){C1.setMatrixAt(ic,dm.matrix);col.setHex([0x5d8f66,0x4f8259,0x6a9b70][Math.floor(o.k*3)]);C1.setColorAt(ic++,col)}else{B1.setMatrixAt(ib,dm.matrix);col.setHex([0x8fb98a,0x7fae7d,0xa3c79a,0x6f9f74,0x97bf8f][Math.floor(o.k*5)]);B1.setColorAt(ib++,col)}});
- [B1,C1,T1].forEach(m=>{m.castShadow=true;scene.add(m)})}
+ [B1,C1,T1].forEach(m=>{m.castShadow=true;scene.add(m)});TREEM=[B1,C1,T1]}
 {const uc=cells.filter(c=>c.type==='urban'||(c.type==='plain'&&hash(c.x*3,c.z*3)<.07));const bg=new THREE.BoxGeometry(.26,.26,.26);bg.translate(0,.13,0);const rg=new THREE.ConeGeometry(.21,.13,4);rg.rotateY(Math.PI/4);rg.translate(0,.065,0);
  const m=new THREE.InstancedMesh(bg,M(0xffffff),uc.length*4),rf=new THREE.InstancedMesh(rg,M(0xffffff),uc.length*4);let i=0,j=0;uc.forEach(c=>{const n=c.type==='urban'?4:1;for(let k=0;k<n;k++){const a=hash(c.x+k,c.z)*6.28,r=hash(c.z,c.x+k)*.48,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(nearPlace(x,z,.5))continue;
-  const hh=.7+hash(k,c.z)*(c.type==='urban'?1.5:.5),sx=1+hash(k,c.x)*.6;dm.position.set(x,c.h,z);dm.rotation.set(0,a,0);dm.scale.set(sx,hh,1);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);
+  const hh=.7+hash(k,c.z)*(c.type==='urban'?1.5:.5),sx=1+hash(k,c.x)*.6;HOUSEL.push({x,z,i,j:hh<1.7?j:-1});dm.position.set(x,c.h,z);dm.rotation.set(0,a,0);dm.scale.set(sx,hh,1);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);
   col.setHex([0xfaf5ee,0xf3e9dc,0xf6efe6,0xe7edf0,0xfbf3e4][Math.floor(hash(c.x*2+k,c.z)*5)]);m.setColorAt(i++,col);
   if(hh<1.7){dm.position.set(x,c.h+.26*hh,z);dm.scale.set(sx,1,1);dm.updateMatrix();rf.setMatrixAt(j,dm.matrix);col.setHex([0xe8773a,0xd9623a,0xee8a4a,0xc9553e][Math.floor(hash(k+c.z,c.x)*4)]);rf.setColorAt(j++,col)}}});
- m.count=i;rf.count=j;m.castShadow=rf.castShadow=true;scene.add(m,rf)}
+ m.count=i;rf.count=j;m.castShadow=rf.castShadow=true;scene.add(m,rf);HOUSEM=[m,rf]}
 
 // ---- wind turbines & chimneys
 const blades=[];
@@ -486,6 +487,11 @@ const ROUTE=(()=>{const raw=[],marks=[];let last=null;
   const mk=(w,h,x,col,dy=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,len),M(col));m.position.set(x,yc-h/2+dy,zc);m.rotation.x=ang;m.castShadow=m.receiveShadow=true;inn.add(m);return m};
   mk(W,.1,0,0xece6da);mk(W*.92,.012,0,0x9a958d,.006);for(const sx of[-1,1]){mk(.035,.03,sx*W/2,0xd8cdbd,.13);mk(.06,.14,sx*W/2,0xd8cdbd,.04)}
   const wh=Math.max(.05,dh*.6),wall=new THREE.Mesh(new THREE.BoxGeometry(W*.96,wh,RL*.28),M(0xd8cdbd));wall.position.set(0,gy+wh/2-.04,sz*(R.L/2+RL*.14));wall.castShadow=wall.receiveShadow=true;inn.add(wall)}})}
+{const G=new Map(),gk=(x,z)=>Math.floor(x/.5)+','+Math.floor(z/.5);ROUTE.pts.forEach(p=>{const k=gk(p.x,p.z);(G.get(k)||G.set(k,[]).get(k)).push(p)});
+ const nearRoad=(x,z,d)=>{const cx=Math.floor(x/.5),cz=Math.floor(z/.5);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const L=G.get((cx+a)+','+(cz+b));if(L&&L.some(p=>Math.hypot(p.x-x,p.z-z)<d))return true}return false};
+ const Z0=new THREE.Matrix4().makeScale(0,0,0);
+ if(HOUSEM){HOUSEL.forEach(h=>{if(!nearRoad(h.x,h.z,.62))return;HOUSEM[0].setMatrixAt(h.i,Z0);if(h.j>=0)HOUSEM[1].setMatrixAt(h.j,Z0)});HOUSEM.forEach(m=>m.instanceMatrix.needsUpdate=true)}
+ if(TREEM){TREEL.forEach(t=>{if(!nearRoad(t.x,t.z,.5))return;TREEM[2].setMatrixAt(t.i,Z0);TREEM[t.cone?1:0].setMatrixAt(t.k,Z0)});TREEM.forEach(m=>m.instanceMatrix.needsUpdate=true)}}
 const uGo=DAYS[3].u1,KMF=137.5/(ROUTE.tot*uGo);
 function ptAt(u){const f=Math.max(0,Math.min(1,u))*ROUTE.N,i=Math.min(ROUTE.N-1,Math.floor(f));return ROUTE.pts[i].clone().lerp(ROUTE.pts[i+1],f-i)}
 function tanAt(u){return ptAt(Math.min(1,u+.0008)).sub(ptAt(Math.max(0,u-.0008))).normalize()}
@@ -509,7 +515,7 @@ function updFS(){fsOn=false;let best=9;for(const f of FSC){const d=(f.u-prog)*RO
   let kind=SEQ[n%SEQ.length];const inSea=u>uQ0-1.2/ROUTE.tot;{const off=pt.clone().add(new THREE.Vector3(t.z,0,-t.x).multiplyScalar(.95)),off2=pt.clone().add(new THREE.Vector3(-t.z,0,t.x).multiplyScalar(.95)),c1=cellAt(off.x,off.z),c2=cellAt(off2.x,off2.z);if((c1&&!c1.river&&Math.abs(c1.h-pt.y)>.22)||(c2&&!c2.river&&Math.abs(c2.h-pt.y)>.22))continue}if(PL.some(q=>q.bridge&&u>q.br.ua-.3/ROUTE.tot&&u<q.br.ub+.3/ROUTE.tot))continue;if(!inSea&&SEAP.some(q=>Math.hypot(q.x-pt.x,q.z-pt.z)<1.9))continue;if(n%23===9)kind='arch';else if(n%31===14)kind='trike';else if(n%37===20)kind='kneel';else if(n%19===4)kind='fire';else if(n%29===6)kind='treat';else if(n%41===17||n%41===38)kind='drop';
   if(inSea&&(kind==='arch'||kind==='kneel'||kind==='fire'))kind='give';const center=kind==='arch'||kind==='kneel'||kind==='fire',sgn=inSea?1:n%2?1:-1,y=pt.y-.045,g=new THREE.Group();
   const OF=inSea?1.55:.74,px=center?pt.x:pt.x+t.z*sgn*OF,pz=center?pt.z:pt.z-t.x*sgn*OF,dx=center?t.x:-t.z*sgn,dz=center?t.z:t.x*sgn,rot=Math.atan2(dx,dz);
-  g.position.set(px,y,pz);g.rotation.y=rot;const Wd=(lx,lz)=>new THREE.Vector3(px+dz*lx+dx*lz,y,pz-dx*lx+dz*lz);
+  g.position.set(px,y,pz);g.rotation.y=rot;const Wd=(lx,lz)=>new THREE.Vector3(px+dz*lx+dx*lz,y,pz-dx*lx+dz*lz);if(!center&&!inSea&&[[0,0],[.4,0],[-.4,0],[0,.32],[0,-.25],[.4,.3],[-.4,.3]].some(([a,b])=>{const v=Wd(a,b),q=cellAt(v.x,v.z);return !q||(q.river&&!inSea)||Math.abs(q.h+.08-pt.y)>.14}))continue;
   const person=(k,lx,lz,face=0,s=1)=>crowdList.push({v:Wd(lx,lz),s,rot:rot+face,d:kindOf(k,n+crowdList.length),k});
   const tagAt=(txt,c,dy)=>tagDefs.push({t:txt,c,v:new THREE.Vector3(px,y,pz),dy});
   if(kind==='give'){const cc=CL[n%5];g.add(B(.38,.1,.14,0xf6efe6),B(.4,.014,.16,cc,0,.1,0));for(let i=0;i<4;i++)g.add(i%2?C(.025,.025,.05,0xffffff,-.13+i*.085,.114,0,7):B(.05,.035,.05,[0xfff4e0,0xf2c14e,0xd9532b][i%3],-.13+i*.085,.114,0));
