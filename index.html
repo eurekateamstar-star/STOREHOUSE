@@ -3385,28 +3385,49 @@
         el.appendChild(tg);
         if (lkFold) return;
         if (!groups.length) { el.insertAdjacentHTML('beforeend', `<div style="color:#8e8e93; font-size:12px;">尚無任何物品資料</div>`); return; }
-        groups.forEach(g => {
-            const sec = document.createElement('div'); sec.className = 'lk-sec' + (lookupOpen === g.key ? ' open' : '');
-            const head = document.createElement('button'); head.type = 'button'; head.className = 'lk-head';
-            head.innerHTML = `<span>${escapeHtml(g.title)}</span><span class="lk-n">${g.names.length} 種 <i>▾</i></span>`;
-            head.onclick = () => { lookupOpen = lookupOpen === g.key ? null : g.key; document.querySelectorAll('#lookup-item-chips .lk-sec').forEach(x => x.classList.remove('open')); if (lookupOpen) sec.classList.add('open'); };
-            const body = document.createElement('div'); body.className = 'lk-body';
-            g.names.forEach(name => {
-                const btn = document.createElement('button');
-                btn.className = 'apple-btn secondary lookup-chip';
-                btn.style.cssText = 'padding:8px 12px; font-size:12px; margin:0 6px 6px 0;';
-                btn.innerText = name;
-                btn.onclick = () => {
-                    document.getElementById('lookup-search-input').value = name;
-                    document.querySelectorAll('#lookup-item-chips .lookup-chip').forEach(b => b.classList.remove('active-chip'));
-                    btn.classList.add('active-chip');
-                    onLookupSearchInput();
-                    const r = document.getElementById('lookup-item-results'); if (r) setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                };
-                body.appendChild(btn);
-            });
-            sec.appendChild(head); sec.appendChild(body); el.appendChild(sec);
-        });
+        // 版面 C：左邊分類欄、右邊那一類的物品（照片、在哪一箱、在庫／在外面）
+        if (!groups.some(g => g.key === lookupOpen)) lookupOpen = groups[0].key;
+        const info = name => { let img = '', box = '', inQ = 0, outQ = 0, unit = '個', n = 0;
+            boxesCache.forEach(b => (b.items || []).forEach(it => { if (it.name !== name) return; n++; if (!img && it.imageUrl) img = it.imageUrl; if (!box) box = b.name || ''; unit = UNIT(it);
+                if (it.itemType === 'consumable') { inQ += Number(it.qty) || 0; outQ += Object.values(it.holdings || {}).reduce((a, v) => a + (Number(v) || 0), 0); }
+                else { ensureUnits(it); it.units.forEach(u => u.status === 'out' ? outQ++ : inQ++); } }));
+            return { img, box: n > 1 ? `${box} 等 ${n} 處` : box, inQ, outQ, unit }; };
+        const wrap = document.createElement('div'); wrap.className = 'lk2';
+        const rail = document.createElement('div'); rail.className = 'lk2-rail';
+        const pane = document.createElement('div'); pane.className = 'lk2-pane';
+        const paintPane = () => { const g = groups.find(x => x.key === lookupOpen) || groups[0]; const sp = g.title.indexOf(' ');
+            pane.innerHTML = `<div class="lk2-h"><b>${escapeHtml(g.title)}</b><span>${g.names.length} 種</span></div>` + g.names.map(name => { const f = info(name);
+                return `<button type="button" class="lk2-it lookup-chip" data-n="${escapeHtml(name)}"><span class="lk2-im">${f.img ? `<img src="${escapeHtml(f.img)}" alt="" loading="lazy">` : '📦'}</span>
+                  <span class="lk2-t"><b>${escapeHtml(name)}</b><small>📦 ${escapeHtml(f.box)}</small></span>
+                  <span class="lk2-q">${f.outQ ? `<em class="o">外 ${f.outQ}</em>` : ''}<em class="${f.inQ ? 'i' : 'z'}">${f.inQ ? f.inQ : '0'}</em></span></button>`; }).join('');
+            pane.scrollTop = 0;
+            pane.querySelectorAll('.lk2-it').forEach(b => b.onclick = () => {
+                document.getElementById('lookup-search-input').value = b.dataset.n;
+                pane.querySelectorAll('.lk2-it').forEach(x => x.classList.toggle('active-chip', x === b));
+                onLookupSearchInput();
+                const r = document.getElementById('lookup-item-results'); if (r) setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            }); };
+        groups.forEach(g => { const sp = g.title.indexOf(' '), ic = sp > 0 ? g.title.slice(0, sp) : '📦', nm = sp > 0 ? g.title.slice(sp + 1) : g.title;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'lk2-cat' + (g.key === lookupOpen ? ' on' : '');
+            b.innerHTML = `<i>${escapeHtml(ic)}</i><span>${escapeHtml(nm)}</span><small>${g.names.length}</small>`;
+            b.onclick = () => { lookupOpen = g.key; rail.querySelectorAll('.lk2-cat').forEach(x => x.classList.toggle('on', x === b)); paintPane(); };
+            rail.appendChild(b); });
+        wrap.appendChild(rail); wrap.appendChild(pane); el.appendChild(wrap); paintPane();
+        if (!document.getElementById('lk2-css')) document.head.insertAdjacentHTML('beforeend', `<style id="lk2-css">
+          .lk2{display:flex;gap:8px;height:min(62vh,560px);margin-bottom:12px}
+          .lk2-rail{width:84px;flex:none;overflow-y:auto;background:#fff;border-radius:16px;padding:4px;-webkit-overflow-scrolling:touch}
+          .lk2-cat{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:8px 2px;border-radius:12px;cursor:pointer;position:relative}
+          .lk2-cat i{display:block;font-style:normal;font-size:22px;line-height:1.2}.lk2-cat span{display:block;font-size:11.5px;font-weight:800;color:#374151;line-height:1.25;word-break:break-all}
+          .lk2-cat small{position:absolute;top:3px;right:5px;font-size:9.5px;font-weight:800;color:#a8a29e}
+          .lk2-cat.on{background:#fff1e6}.lk2-cat.on span{color:#c2410c}
+          .lk2-pane{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+          .lk2-h{display:flex;align-items:center;margin:2px 4px 6px;font-size:15px}.lk2-h span{margin-left:auto;font-size:12px;font-weight:800;color:#c2410c}
+          .lk2-it{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;background:#fff;border-radius:13px;padding:7px 8px;margin-bottom:6px;cursor:pointer;border:1.5px solid transparent}
+          .lk2-it.active-chip{border-color:#f08339;background:#fff7ed}
+          .lk2-im{width:40px;height:40px;border-radius:9px;background:#f3efed;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px}.lk2-im img{width:100%;height:100%;object-fit:cover}
+          .lk2-t{flex:1;min-width:0}.lk2-t b{display:block;font-size:14px;color:#1f2937;line-height:1.25;word-break:break-all}.lk2-t small{display:block;font-size:11px;color:#8a7f7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .lk2-q{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.lk2-q em{font-style:normal;font-size:12px;font-weight:900;border-radius:8px;padding:1px 7px}
+          .lk2-q .i{background:#dcfce7;color:#15803d}.lk2-q .z{background:#f3f4f6;color:#9ca3af}.lk2-q .o{background:#fee2e2;color:#b91c1c}</style>`);
     }
 
     window.onLookupSearchInput = function() {
