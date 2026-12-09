@@ -2904,7 +2904,7 @@
                 const stg = (() => { let n = 0; (boxesCache || []).forEach(b => (b.items || []).forEach(x => { if (x.itemType === 'consumable') n += (Number((x.holdings || {})[STAGE]) || 0) > 0 ? 1 : 0; else n += (x.units || []).filter(u => u.status === 'out' && u.borrower === STAGE).length; })); return n; })();
                 [['car', '<img src="member/car-mazu.png" alt="" style="width:92px;height:56px;object-fit:contain">', '車輛', '指揮車・物資車・遊覽車'],
                  ['ppl', '<img src="member/ic/leader.png" alt="" style="width:52px;height:52px;object-fit:contain">', '人員', '依排班日期分組'],
-                 ['bag', '🎒', '包包', bags ? `${bags} 個已出庫的包` : (boxesCache ? '目前沒有出庫的包' : '載入中…')],
+                 ['bag', `<img src="${BAG_ICON}" alt="" style="width:80px;height:56px;object-fit:cover;border-radius:10px">`, '包包', bags ? `${bags} 個已出庫的包` : (boxesCache ? '目前沒有出庫的包' : '載入中…')],
                  ['stage', '📥', '暫存區', stg ? `目前放了 ${stg} 樣` : '先拿出來、還沒分配']].forEach(([k, e, n, sub]) => {
                     const card = document.createElement('div'); card.className = 'borrower-card';
                     card.innerHTML = `<div class="borrower-card-icon" style="font-size:34px;height:56px;display:flex;align-items:center;justify-content:center">${e}</div><div class="borrower-card-name">${n}</div><div style="font-size:10px; color:#8e8e93; margin-top:2px;">${sub}${k === 'stage' ? '' : ' ›'}</div>`;
@@ -5388,7 +5388,7 @@
     // ===== 出庫對象分三類：車輛／人員（再分天）／包包（已出庫、有內容物清單的包，可以把東西掃進去）=====
     const isCarGroup = g => !g.virtual && /車/.test(g.groupName || '');   // 手動建的「車輛」群組（排班的汽機車組算人員）
     const bagTarget = (it, n) => `包包 - ${it.name} #${n}`;
-    const BAG_ICON = 'img/bag-icon.jpg';
+    const BAG_ICON = 'img/bag-icon.jpg?v=2';
     const STAGE = '暫存區 - 暫存區';   // 先從倉庫拿出來、還沒分給人／車／包的東西
     // ===== 把東西掃進包包：對照這個包的內容物清單，看哪些放了、還缺什麼 =====
     const nk = x => String(x || '').replace(/[\s　()（）#＃\-－_]/g, '').toLowerCase();
@@ -5668,7 +5668,7 @@
         return [...by.values()];
     }
     // 車輛的圖：指揮車＝媽祖車、物資車＝橘色車、遊覽車＝巴士
-    const CAR_IMG = n => /指揮|媽祖/.test(n) ? 'member/car-mazu.png' : /物資|橘/.test(n) ? 'locate/img/supply.webp' : /遊覽|巴士/.test(n) ? 'member/ic/bus_day.png' : 'locate/img/medvan.webp';
+    const CAR_IMG = n => /指揮|媽祖/.test(n) ? 'member/car-mazu.png' : /物資|橘/.test(n) ? 'locate/img/supply.webp' : /遊覽|巴士/.test(n) ? 'img/car-bus.png' : 'locate/img/medvan.webp';
     function catGroups() {
         if (!borrowCat) return [];
         if (borrowCat === 'bag') return bagGroups();
