@@ -1645,6 +1645,9 @@
     let highlightedBoxId = null;
 
     let allLogsCache = [];
+    let lkTab = 'ppl';   // 依去處查詢的分頁
+    const CAR_IMG = n => /指揮|媽祖/.test(n) ? 'member/car-mazu.png' : /物資|橘/.test(n) ? 'locate/img/supply.webp' : /遊覽|巴士/.test(n) ? 'img/car-bus.png' : 'locate/img/medvan.webp';
+
     let isLogsEditMode = false;
     let logsTypeFilter = 'all';
     let logsSearchQuery = '';
@@ -3496,7 +3499,6 @@
         });
     };
 
-    let lkTab = 'ppl';
     function renderLookupTargetChips() {
         const el = document.getElementById('lookup-target-chips');
         el.innerHTML = ''; el.style.display = 'block';
@@ -5755,7 +5757,6 @@
         return [...by.values()];
     }
     // 車輛的圖：指揮車＝媽祖車、物資車＝橘色車、遊覽車＝巴士
-    const CAR_IMG = n => /指揮|媽祖/.test(n) ? 'member/car-mazu.png' : /物資|橘/.test(n) ? 'locate/img/supply.webp' : /遊覽|巴士/.test(n) ? 'img/car-bus.png' : 'locate/img/medvan.webp';
     function catGroups() {
         if (!borrowCat) return [];
         if (borrowCat === 'bag') return bagGroups();
