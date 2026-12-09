@@ -1497,6 +1497,34 @@
             document.body.appendChild(ov); paint();
         });
     }
+    // 收回入庫：跟出庫一樣的下方面板（− 數量 ＋，一鍵「全部回來」「都用掉了」）
+    function returnSheet(it, title, held, note, keepLeft) {
+        return new Promise(res => {
+            const U = UNIT(it); let n = held;
+            const ov = document.createElement('div'); ov.className = 'exp-ov'; ov.style.zIndex = 9800;
+            const im = it.imageUrl ? `<img src="${escapeHtml(it.imageUrl)}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none">` : '';
+            ov.innerHTML = `<div class="exp-card"><div class="exp-h" style="color:#15803d">${escapeHtml(title)}<button type="button" class="exp-x">✕</button></div>
+                <div style="display:flex;align-items:center;gap:10px;margin:0 4px 10px">${im}<div style="flex:1;min-width:0;font-size:14px;color:#57534e;font-weight:700;line-height:1.5">${note}</div></div>
+                <div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1.5px solid #86efac;background:#f0fdf4">
+                  <div style="flex:1;font-weight:900;font-size:16px">這次回來<div style="font-size:12px;color:#8a7f7a;font-weight:700">帶出 ${held} ${escapeHtml(U)}</div></div>
+                  <button type="button" data-d="-1" style="all:unset;width:40px;height:40px;border-radius:11px;background:#f3efed;text-align:center;line-height:40px;font-size:22px;font-weight:900;cursor:pointer">−</button>
+                  <input id="rt-n" type="number" inputmode="numeric" min="0" style="width:62px;height:40px;border:1.5px solid #e7dcd8;border-radius:11px;text-align:center;font-size:19px;font-weight:800">
+                  <button type="button" data-d="1" style="all:unset;width:40px;height:40px;border-radius:11px;background:#16a34a;color:#fff;text-align:center;line-height:40px;font-size:22px;font-weight:900;cursor:pointer">＋</button></div>
+                <div style="display:flex;gap:8px;margin:10px 0 4px"><button type="button" data-q="${held}" style="all:unset;flex:1;text-align:center;padding:9px;border-radius:12px;background:#dcfce7;color:#15803d;font-weight:800;font-size:14px;cursor:pointer">全部回來</button><button type="button" data-q="0" style="all:unset;flex:1;text-align:center;padding:9px;border-radius:12px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:14px;cursor:pointer">都用掉了</button></div>
+                <div class="rt-info" style="font-size:13px;font-weight:800;text-align:center;margin:6px 0 2px"></div>
+                <div style="display:flex;gap:10px;margin-top:8px"><button type="button" class="lp-no" style="all:unset;flex:1;text-align:center;padding:13px;border-radius:14px;background:#f3efed;font-weight:800;cursor:pointer">取消</button>
+                  <button type="button" class="lp-ok" style="all:unset;flex:2;text-align:center;padding:13px;border-radius:14px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer"></button></div></div>`;
+            const inp = ov.querySelector('#rt-n');
+            const paint = skip => { n = Math.max(0, Math.min(held, n)); if (inp !== skip) inp.value = n; const r = held - n;
+                ov.querySelector('.rt-info').innerHTML = r ? `<span style="color:${keepLeft ? '#b45309' : '#b91c1c'}">${keepLeft ? `沒回來 ${r} ${escapeHtml(U)}，繼續記在對方名下` : `用掉 ${r} ${escapeHtml(U)}（記為消耗）`}</span>` : '<span style="color:#15803d">全部回來 ✓</span>';
+                ov.querySelector('.lp-ok').innerText = `確認入庫（${n} ${U}）`; };
+            inp.oninput = () => { n = parseInt(inp.value, 10) || 0; paint(inp); }; inp.onblur = () => paint(); inp.onfocus = () => inp.select();
+            ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { n += +b.dataset.d; paint(); });
+            ov.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { n = +b.dataset.q; paint(); });
+            ov.onclick = e => { if (e.target === ov || e.target.closest('.exp-x') || e.target.closest('.lp-no')) { ov.remove(); res(null); } else if (e.target.closest('.lp-ok')) { ov.remove(); res(String(n)); } };
+            document.body.appendChild(ov); paint();
+        });
+    }
     // 補貨／進貨：數量＋這批的效期
     function restockSheet(it, title) {
         return new Promise(res => {
@@ -3798,7 +3826,7 @@
                             : `這次「${item.name}」回來／補貨了多少個？`;
                         let restockExp = null, raw;
                         if (!sourceTarget) { const r0 = await restockSheet(item, `📥 補貨：${item.name}`); if (!r0) return; raw = String(r0.n); restockExp = r0.exp; }
-                        else raw = await showPromptDialog(promptMsg, String(heldQty), '📥 掃描入庫數量');
+                        else raw = await returnSheet(item, `📥 ${item.name} ← ${targetName(sourceTarget)}`, heldQty, item.mustReturn ? '這項要歸還：沒回來的會繼續記在對方名下' : '沒回來的會記為消耗，這個去處會結清', !!item.mustReturn);
                         if (!raw) return;
                         const n = parseInt(raw, 10);
                         if (!n && n !== 0) { showToast('請輸入數量', 'error', 900); return; }
@@ -5577,7 +5605,7 @@
         const b = (boxesCache || []).find(z => z.id === bid), it = b && b.items[idx]; if (!it) return;
         const hs = Object.entries(it.holdings || {}).filter(([, n]) => (Number(n) || 0) > 0), total = hs.reduce((a, [, n]) => a + Number(n), 0);
         if (!total) return;
-        const raw = await showPromptDialog(`「${it.name}」外面總共 ${total} ${UNIT(it)}\n（${hs.map(([t, n]) => `${targetName(t)} ${n}`).join('、')}）\n\n這次實際收回多少${UNIT(it)}？${it.mustReturn ? '\n沒回來的會繼續記在原本的人／包名下' : '\n沒回來的算用掉（消耗）'}`, String(total), '📥 收回入庫');
+        const raw = await returnSheet(it, `📥 收回 ${it.name}`, total, `外面總共 ${total} ${escapeHtml(UNIT(it))}：${hs.map(([t, n]) => `${escapeHtml(targetName(t))} ${n}`).join('、')}${it.mustReturn ? '<br>這項要歸還：沒回來的會繼續記在原本的人名下' : ''}`, !!it.mustReturn);
         if (raw === null || raw === undefined || raw === '') return;
         let left = parseInt(raw, 10); if (isNaN(left) || left < 0) return showToast('請輸入 0 以上的整數', 'error', 900);
         left = Math.min(left, total); const back = left; let used = 0;
