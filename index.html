@@ -3591,17 +3591,35 @@
             return;
         }
 
+        // 時間軸：什麼時候、誰出庫的（新的在上）
+        const ev = [];
         holdings.forEach(h => {
-            const card = document.createElement('div');
-            card.className = 'log-card';
-            card.style.cursor = 'pointer';
-            card.innerHTML = `
-                <div style="font-weight:700; font-size:14px;">${escapeHtml(h.item.name)}${h.isConsumable ? ' <span style="font-size:10px; color:#0a84ff;">📦耗材</span>' : ''} <span style="color:#ff453a;">x${h.count}</span></div>
-                <div style="font-size:12px; color:#8e8e93; margin-top:2px;">原位置：📦 ${escapeHtml(h.box.name)}</div>
-            `;
-            card.onclick = () => goToBoxFromLookup(h.box.id);
-            el.appendChild(card);
+            if (h.isConsumable) { const lg = (allLogsCache || []).filter(l => l.type === '出庫' && l.itemName === h.item.name && sameT(l.target || '')).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0];
+                ev.push({ h, n: h.count, at: lg ? lg.timestamp : 0, by: lg ? lg.operator : '' }); return; }
+            const G = new Map(); h.item.units.forEach(u => { if (u.status !== 'out' || !sameT(u.borrower)) return; const k = (u.outAt || 0) + '|' + (u.outBy || ''); const g = G.get(k) || { at: u.outAt || 0, by: u.outBy || '', n: 0 }; g.n++; G.set(k, g); });
+            G.forEach(g => ev.push({ h, n: g.n, at: g.at, by: g.by }));
         });
+        ev.sort((a, b) => (b.at || 0) - (a.at || 0));
+        const dayKey = t => { if (!t) return '時間不詳'; const d = new Date(t), n = new Date(), y = new Date(Date.now() - 864e5), same = (a, b) => a.toDateString() === b.toDateString();
+            return same(d, n) ? '今天' : same(d, y) ? '昨天' : `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; };
+        const hm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+        const total = ev.reduce((a, e) => a + e.n, 0);
+        titleEl.innerHTML = `📍 <b style="color:#1f2937">${escapeHtml(targetName(target))}</b> 拿著 ${holdings.length} 樣・共 ${total} 件`;
+        let last = null, html = '';
+        ev.forEach(e => { const dk = dayKey(e.at); if (dk !== last) { if (last !== null) html += '</div>'; html += `<div class="lkt-day">${dk}</div><div class="lkt-line">`; last = dk; }
+            html += `<button type="button" class="lkt-ev" data-box="${escapeHtml(e.h.box.id)}"><span class="lkt-im">${e.h.item.imageUrl ? `<img src="${escapeHtml(e.h.item.imageUrl)}" alt="" loading="lazy">` : '📦'}</span>
+              <span class="lkt-t"><b>${escapeHtml(e.h.item.name)} ×${e.n}</b><small>${e.at ? '🕒 ' + hm(e.at) : ''}${e.by ? `${e.at ? '・' : ''}由 ${escapeHtml(e.by)} 出庫` : ''}${!e.at && !e.by ? '📦 原本在 ' + escapeHtml(e.h.box.name) : ''}</small></span><span class="lkt-go">📍 ›</span></button>`; });
+        if (last !== null) html += '</div>';
+        el.innerHTML = html;
+        el.querySelectorAll('.lkt-ev').forEach(b => b.onclick = () => goToBoxFromLookup(b.dataset.box));
+        if (!document.getElementById('lkt-css')) document.head.insertAdjacentHTML('beforeend', `<style id="lkt-css">
+          .lkt-day{font-size:12.5px;font-weight:900;color:#8a7f7a;margin:10px 2px 5px}
+          .lkt-line{border-left:3px solid #f0c9b0;margin-left:9px;padding-left:13px}
+          .lkt-ev{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:9px;width:100%;background:#fff;border-radius:13px;padding:8px 10px;margin-bottom:7px;cursor:pointer}
+          .lkt-ev:before{content:'';position:absolute;left:-21px;top:50%;margin-top:-7px;width:11px;height:11px;border-radius:50%;background:#f08339;border:2px solid #fff;box-shadow:0 0 0 1px #f0c9b0}
+          .lkt-im{width:40px;height:40px;border-radius:9px;background:#f3efed;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px}.lkt-im img{width:100%;height:100%;object-fit:cover}
+          .lkt-t{flex:1;min-width:0}.lkt-t b{display:block;font-size:14.5px;color:#1f2937}.lkt-t small{display:block;font-size:11.5px;color:#8a7f7a}
+          .lkt-go{flex:none;font-size:12px;color:#2563eb;font-weight:800}</style>`);
     }
 
     window.goToBoxFromLookup = async function(boxId) {
