@@ -3536,12 +3536,12 @@
         el.appendChild(wrap);
         if (!document.getElementById('lkh-css')) document.head.insertAdjacentHTML('beforeend', `<style id="lkh-css">
           .lkh-sw{display:flex;background:#efe6e1;border-radius:13px;padding:3px;margin:2px 0 10px}.lkh-sw button{all:unset;flex:1;text-align:center;padding:8px 2px;border-radius:10px;font-weight:800;font-size:13.5px;color:#57534e;cursor:pointer}.lkh-sw button small{font-size:11px;opacity:.7}.lkh-sw .on{background:#fff;color:#c2410c;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-          .lkh-card{all:unset;box-sizing:border-box;display:block;width:100%;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;cursor:pointer;border:1.5px solid transparent}.lkh-card.active-chip{border-color:#f08339!important;background:#fff7ed!important;color:inherit!important}.lkh-card.active-chip *{color:revert-layer}
+          .lkh-card{all:unset;box-sizing:border-box;display:block;width:100%;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;cursor:pointer;border:1.5px solid transparent}.lkh-card.active-chip{border-color:#f08339!important;background:#fff7ed!important;color:inherit!important}
           .lkh-top{display:flex;align-items:center;gap:10px}.lkh-av{width:44px;height:44px;border-radius:50%;background:#fde68a;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}.lkh-av img{width:100%;height:100%;object-fit:cover}
-          .lkh-nm{flex:1;min-width:0}.lkh-nm b{display:block;font-size:15.5px;color:#1f2937}.lkh-nm small{display:block;font-size:11.5px;color:#8a7f7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-          .lkh-n{font-size:19px;font-weight:900;color:#c2410c;flex:none}
+          .lkh-nm{flex:1;min-width:0}.lkh-nm b{display:block;font-size:15.5px;color:#1f2937!important}.lkh-nm small{display:block;font-size:11.5px;color:#8a7f7a!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .lkh-n{font-size:19px;font-weight:900;color:#c2410c!important;flex:none}
           .lkh-th{display:flex;gap:6px;margin-top:8px;align-items:center}.lkh-th i{position:relative;width:44px;height:44px;border-radius:9px;background:#f3efed;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}.lkh-th i img{width:100%;height:100%;object-fit:cover;border-radius:9px}
-          .lkh-th u{position:absolute;bottom:-4px;right:-4px;text-decoration:none;background:#1f2430;color:#fff;border-radius:8px;font-size:10px;font-weight:800;padding:0 5px;line-height:16px}.lkh-th em{font-style:normal;font-size:12px;font-weight:800;color:#8a7f7a}</style>`);
+          .lkh-th u{position:absolute;bottom:-4px;right:-4px;text-decoration:none;background:#1f2430;color:#fff!important;border-radius:8px;font-size:10px;font-weight:800;padding:0 5px;line-height:16px}.lkh-th em{font-style:normal;font-size:12px;font-weight:800;color:#8a7f7a}</style>`);
     }
 
     window.onLookupTargetFilterChange = function() {
@@ -3598,19 +3598,19 @@
         holdings.forEach(h => {
             if (h.isConsumable) { const lg = (allLogsCache || []).filter(l => l.type === '出庫' && l.itemName === h.item.name && sameT(l.target || '')).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0];
                 ev.push({ h, n: h.count, at: lg ? lg.timestamp : 0, by: lg ? lg.operator : '' }); return; }
-            const G = new Map(); h.item.units.forEach(u => { if (u.status !== 'out' || !sameT(u.borrower)) return; const k = (u.outAt || 0) + '|' + (u.outBy || ''); const g = G.get(k) || { at: u.outAt || 0, by: u.outBy || '', n: 0 }; g.n++; G.set(k, g); });
+            const G = new Map(); h.item.units.forEach(u => { if (u.status !== 'out' || !sameT(u.borrower)) return; const k = Math.floor((u.outAt || 0) / 60000) + '|' + (u.outBy || ''); const g = G.get(k) || { at: u.outAt || 0, by: u.outBy || '', n: 0 }; g.n++; G.set(k, g); });
             G.forEach(g => ev.push({ h, n: g.n, at: g.at, by: g.by }));
         });
         ev.sort((a, b) => (b.at || 0) - (a.at || 0));
         const dayKey = t => { if (!t) return '時間不詳'; const d = new Date(t), n = new Date(), y = new Date(Date.now() - 864e5), same = (a, b) => a.toDateString() === b.toDateString();
-            return same(d, n) ? '今天' : same(d, y) ? '昨天' : `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; };
+            const md = `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; return same(d, n) ? `今天 ${md}` : same(d, y) ? `昨天 ${md}` : md; };
         const hm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
         const total = ev.reduce((a, e) => a + e.n, 0);
         titleEl.innerHTML = `📍 <b style="color:#1f2937">${escapeHtml(targetName(target))}</b> 拿著 ${holdings.length} 樣・共 ${total} 件`;
         let last = null, html = '';
         ev.forEach(e => { const dk = dayKey(e.at); if (dk !== last) { if (last !== null) html += '</div>'; html += `<div class="lkt-day">${dk}</div><div class="lkt-line">`; last = dk; }
             html += `<button type="button" class="lkt-ev" data-box="${escapeHtml(e.h.box.id)}"><span class="lkt-im">${e.h.item.imageUrl ? `<img src="${escapeHtml(e.h.item.imageUrl)}" alt="" loading="lazy">` : '📦'}</span>
-              <span class="lkt-t"><b>${escapeHtml(e.h.item.name)} ×${e.n}</b><small>${e.at ? '🕒 ' + hm(e.at) : ''}${e.by ? `${e.at ? '・' : ''}由 ${escapeHtml(e.by)} 出庫` : ''}${!e.at && !e.by ? '📦 原本在 ' + escapeHtml(e.h.box.name) : ''}</small></span><span class="lkt-go">📍 ›</span></button>`; });
+              <span class="lkt-t"><b>${escapeHtml(e.h.item.name)} ×${e.n}</b><small>${e.at ? `🕒 ${new Date(e.at).getMonth() + 1}/${new Date(e.at).getDate()} ${hm(e.at)}` : ''}${e.by ? `${e.at ? '・' : ''}由 ${escapeHtml(e.by)} 出庫` : ''}${!e.at && !e.by ? '📦 原本在 ' + escapeHtml(e.h.box.name) : ''}</small></span><span class="lkt-go">📍 ›</span></button>`; });
         if (last !== null) html += '</div>';
         el.innerHTML = html;
         el.querySelectorAll('.lkt-ev').forEach(b => b.onclick = () => goToBoxFromLookup(b.dataset.box));
