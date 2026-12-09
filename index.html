@@ -2902,7 +2902,7 @@
                 document.getElementById('borrower-modal-desc').innerText = '先選類別：';
                 const all = getSelectableGroups(), bags = bagGroups().reduce((a, g) => a + g.items.length, 0);
                 const stg = (() => { let n = 0; (boxesCache || []).forEach(b => (b.items || []).forEach(x => { if (x.itemType === 'consumable') n += (Number((x.holdings || {})[STAGE]) || 0) > 0 ? 1 : 0; else n += (x.units || []).filter(u => u.status === 'out' && u.borrower === STAGE).length; })); return n; })();
-                [['car', '🚗', '車輛', `${all.filter(isCarGroup).reduce((a, g) => a + g.items.length, 0)} 項`],
+                [['car', '🚗', '車輛', '指揮車・物資車・遊覽車'],
                  ['ppl', '<img src="member/ic/leader.png" alt="" style="width:52px;height:52px;object-fit:contain">', '人員', '依排班日期分組'],
                  ['bag', '🎒', '包包', bags ? `${bags} 個已出庫的包` : (boxesCache ? '目前沒有出庫的包' : '載入中…')],
                  ['stage', '📥', '暫存區', stg ? `目前放了 ${stg} 樣` : '先拿出來、還沒分配']].forEach(([k, e, n, sub]) => {
@@ -2933,11 +2933,19 @@
                     const card = document.createElement('div');
                     card.className = 'borrower-card';
                     card.innerHTML = `
-                        <div class="borrower-card-icon">${group.icon ? `<img src="${group.icon}" alt="" style="width:100%;max-width:120px;height:64px;object-fit:contain;display:block;margin:0 auto">` : '📁'}</div>
+                        <div class="borrower-card-icon">${group.icon ? `<img src="${group.icon}" alt="" style="width:100%;max-width:120px;height:64px;object-fit:contain;display:block;margin:0 auto">` : borrowCat === 'car' ? `<span style="font-size:40px">${/指揮/.test(group.groupName) ? '🚓' : /遊覽/.test(group.groupName) ? '🚌' : /物資/.test(group.groupName) ? '🚚' : '🚗'}</span>` : '📁'}</div>
                         <div class="borrower-card-name">${escapeHtml(group.groupName)}</div>
                         <div style="font-size:10px; color:#8e8e93; margin-top:2px;">${group.items.length} 項 ›</div>
                     `;
                     card.onclick = () => {
+                        if (borrowCat === 'car' && group.items.length === 1) {   // 只有一台：直接選它、開始掃
+                            currentBorrowTarget = `${group.groupName} - ${group.items[0]}`;
+                            document.getElementById('selected-target-preview').innerText = `已選擇: [ ${group.items[0]} ]`;
+                            document.getElementById('btn-confirm-borrow').disabled = false;
+                            card.style.borderColor = '#34c759'; card.style.background = 'rgba(52, 199, 89, 0.15)';
+                            setTimeout(() => { try { confirmBorrowerAndScan(); } catch (e) {} }, 180);
+                            return;
+                        }
                         selectedGroupIndex = idx;
                         renderBorrowerSelectorUI();
                     };
@@ -5663,7 +5671,12 @@
         if (!borrowCat) return [];
         if (borrowCat === 'bag') return bagGroups();
         const all = getSelectableGroups();
-        return borrowCat === 'car' ? all.filter(isCarGroup) : all.filter(g => !isCarGroup(g));
+        if (borrowCat !== 'car') return all.filter(g => !isCarGroup(g));
+        const cars = all.filter(isCarGroup);   // 預設一定有：指揮車、物資車、遊覽車（管理群組裡有的就用那個）
+        const has = n => cars.some(g => (g.groupName || '').includes(n) || (g.items || []).some(x => String(x).includes(n)));
+        const def = ['指揮車', '物資車', '遊覽車'].filter(n => !has(n)).map(n => ({ groupName: n, items: [n], defCar: true }));
+        const order = g => { const n = (g.groupName || '') + (g.items || []).join(''); return n.includes('指揮') ? 0 : n.includes('物資') ? 1 : n.includes('遊覽') ? 2 : 3; };
+        return [...cars, ...def].sort((a, b) => order(a) - order(b));
     }
     function getSelectableGroups() {
         const groups = borrowerGroupsCache.map(g => ({ ...g }));
