@@ -773,6 +773,14 @@
         .photo-blur.on{opacity:1;}
         /* 排名稱完整顯示（太長就縮小字、換兩行） */
         .page-nav{max-width:calc(100% - 24px)!important}
+        /* 排名膠囊：名字一行不擠、頁碼小字；編輯時按鈕排到第二行 */
+        .page-nav{flex-wrap:wrap;justify-content:center;row-gap:5px;padding:6px 12px!important;border-radius:20px!important}
+        .page-nav-title{max-width:none!important;min-width:0;display:flex;align-items:baseline;gap:6px;padding:0!important;font-size:15px!important}
+        .page-nav-title b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+        .page-nav-title small{flex:none;font-size:11.5px;font-weight:800;color:#8a7f7a;background:rgba(0,0,0,.06);border-radius:8px;padding:1px 6px}
+        .page-nav:has(.page-nav-btn:not([style*="none"])) .page-nav-title{flex-basis:100%;justify-content:center}
+        .page-nav:has(.page-nav-btn:not([style*="none"])){flex-wrap:wrap;width:max-content;min-width:236px;gap:6px}
+        .page-nav:has(.page-nav-btn:not([style*="none"])) .page-nav-btn{width:36px;height:36px;flex:none}
         .page-nav-title{max-width:calc(100vw - 80px)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;text-align:center;font-size:13px!important}
         /* 照片不要被瀏覽器當成拖曳圖片（會打斷手指拖曳） */
         #warehouse-img,#pano-img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none;}
@@ -4787,7 +4795,7 @@
     function renderPageNav() {
         const p = pages[currentPageIndex];
         const titleEl = document.getElementById('page-nav-title');
-        if (titleEl) titleEl.innerText = p ? `${p.name} (${currentPageIndex + 1}/${pages.length})` : '';
+        if (titleEl) titleEl.innerHTML = p ? `<b>${escapeHtml(String(p.name || '').trim())}</b><small>${currentPageIndex + 1} / ${pages.length}</small>` : '';
         
         const shortName = q => q ? String(q.name || '').replace(/[（(].*$/, '').replace(/\s+/g, '') : '';
         { const pv = document.getElementById('page-nav-prev'), nx = document.getElementById('page-nav-next');
