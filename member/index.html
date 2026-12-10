@@ -1193,7 +1193,7 @@
 
   // ---------- 使用分析（只有開發者）----------
   const US_PAGE = { member: '團員專區', record: '救護紀錄表', warehouse: '倉庫管理', attend: '出席調查表單', edu: '進香衛教', guardian: '全民醫護證', join: '新人申請', journey: '醫護足跡', share: '分享給親友', line: 'LINE 官方帳號' };
-  const US_F = { my_day: '我的一天', kit_scan: '掃包包', kit_check: '補包核對', lead_check: '小組長檢查', lead_save: '組長確認項目', bff_open: '打開冰友', lot_draw: '抽籤',
+  const US_F = { my_day: '我的一天', kit_scan: '掃包包', kit_check: '補包核對', lead_check: '小組長檢查', lead_save: '組長確認項目', bff_open: '打開冰友', ot_open: '小組長開定位', lot_draw: '抽籤',
     my_group: '我的組別', group_board: '組別看板', share_cards: '分享圖文卡片', share_send: '分享卡片送出', edit_profile: '編輯資料', edit_save: '儲存資料', chg_req: '申請改保險資料',
     journey: '醫護足跡', attend_form: '出席調查填寫', sched_viewer: '唯讀排班', sched_day: '點排班日期', day_register: '登記吃飯坐車住宿',
     adm_open: '進管理員', adm_share_sched: '公開排班', adm_ins_xlsx: '保險名單', adm_sched_xlsx: '排班 Excel', adm_att_xlsx: '出勤 Excel', adm_draw_xlsx: '抽籤 Excel',
@@ -2879,6 +2879,12 @@
     if (!android && inLine() && liff.openWindow) { try { liff.openWindow({ url, external: true }); return; } catch (e) {} }
     location.href = url;
   }
+  // 自己做的定位：小組長手機用 OwnTracks 回報（打開 App 後按「值勤」）
+  function openOwnTracks() {
+    const url = 'owntracks:///';
+    if (inLine() && liff.openWindow) { try { liff.openWindow({ url, external: true }); return; } catch (e) {} }
+    location.href = url;
+  }
   async function openLeadCheck(eid, d, l) {
     const call = async body => { const idToken = await auth.currentUser.getIdToken();
       const r = await fetch(AUTH_URL + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, eid, d, ...(l ? { l } : {}), ...body }) });
@@ -2909,18 +2915,19 @@
     const IC = k => `<img class="lc-im" src="/member/ic/${k}.png" alt="">`;
     // 冰友：組長只確認自己有開，再看其他組（組長）有沒有在冰友地圖上
     const B0 = C.bff && typeof C.bff === 'object' ? C.bff : {}; const BFF = { me: !!B0.me };
-    const TABS = [['att', IC('att'), '到勤'], ['bff', IC('bff'), '冰友'], ['meal', IC('meal'), '用餐'], ['eq', IC('kit'), '配備'], ['dress', IC('dress'), '服裝'], ['charge', IC('charge'), '充電']];
+    const TABS = [['att', IC('att'), '到勤'], ['bff', '<span class="lc-em">📍</span>', '定位'], ['meal', IC('meal'), '用餐'], ['eq', IC('kit'), '配備'], ['dress', IC('dress'), '服裝'], ['charge', IC('charge'), '充電']];
     let tab = (TABS.find(([f]) => !C[f + 'At']) || TABS[0])[0];
     const ok = (m, f) => !!dress[m.k][f];
     const paint = () => {
       const T = TABS.findIndex(x => x[0] === tab), stat = {
         att: `${M.filter(m => att[m.k]).length}/${M.length} 到`, meal: `中 ${M.filter(m => meal[m.k].l).length}/${M.length}・晚 ${M.filter(m => meal[m.k].n).length}/${M.length}`,
-        eq: EQ.length ? `${EQ.filter(x => eqc[x[0]]).length}/${EQ.length}` : '這組沒有配備', dress: `${M.filter(m => DR.every(([k]) => ok(m, k))).length}/${M.length} 人 OK`, bff: BFF.me ? '我的已開' : '還沒開', charge: `${CH.filter(x => chg[x[0]]).length}/${CH.length}` }[tab];
+        eq: EQ.length ? `${EQ.filter(x => eqc[x[0]]).length}/${EQ.length}` : '這組沒有配備', dress: `${M.filter(m => DR.every(([k]) => ok(m, k))).length}/${M.length} 人 OK`, bff: BFF.me ? '已開值勤' : '還沒開', charge: `${CH.filter(x => chg[x[0]]).length}/${CH.length}` }[tab];
       let body = '';
       if (tab === 'att') body = `<div class="lc-tip2">點名字切換「到／未到」</div><div class="lc-g2">${M.map(m => `<button class="lc-card ${att[m.k] ? 'y' : 'n'}" data-at="${m.k}"><b>${esc(m.name)}</b><small>${esc(m.cert)}</small><i>${att[m.k] ? '✓ 到勤' : '✗ 未到'}</i></button>`).join('')}</div>`;
-      if (tab === 'bff') body = `<button class="lc-bff ${BFF.me ? 'on' : ''}" data-bffopen="1"><img src="/member/ic/bff.png" alt=""><span><b>打開我的冰友</b><small>${BFF.me ? '✓ 我的冰友已開' : '點這裡開啟冰友 App，開了就算確認'}</small></span></button>
+      if (tab === 'bff') body = `<button class="lc-bff ${BFF.me ? 'on' : ''}" data-otopen="1"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">📱</span><span><b>打開 OwnTracks・按「值勤」</b><small>${BFF.me ? '✓ 已開始值勤回報位置' : '手機每 30 秒回報位置，開了就算確認'}</small></span></button>
           ${BFF.me ? `<button class="lc-mini" data-bfme="1" style="margin:0 0 8px auto;display:block">還沒開？改回未開</button>` : ''}
-          <div class="lc-tip2" style="text-align:left;line-height:1.6">👀 提醒：打開冰友後順便看一下<b>其他組有沒有出現在地圖上</b>，沒看到就提醒該組組長（不用登記）</div>`;
+          <button class="lc-bff" data-locmap="1" style="background:linear-gradient(135deg,#D65A68,#F08339)"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">🗺️</span><span><b>看團員定位地圖</b><small>確認自己有出現，順便看其他組</small></span></button>
+          <div class="lc-tip2" style="text-align:left;line-height:1.6">👀 在地圖上看一下<b>自己這組和其他組有沒有出現</b>，沒看到就提醒該組組長打開 OwnTracks（不用登記）<br>📲 還沒裝好 OwnTracks？到地圖右下「我的QR」掃一下就設定好</div>`;
       if (tab === 'meal') body = `<div class="lc-seg">${[['l', '☀️ 中餐'], ['n', '🌙 晚餐']].map(([f, t]) => `<button class="${mf === f ? 'on' : ''}" data-mf="${f}">${t}<small>${M.filter(m => meal[m.k][f]).length}/${M.length}</small></button>`).join('')}</div>
           <div class="lc-cnt">${[['葷', '葷'], ['素', '素'], ['自', '自理']].map(([v, n]) => `<span>${n} <b>${M.filter(m => meal[m.k][mf] === v).length}</b></span>`).join('')}<span>未選 <b>${M.filter(m => !meal[m.k][mf]).length}</b></span><button class="lc-mini" data-mall="葷">全部葷</button><button class="lc-mini" data-mall="素">全部素</button></div>
           <table class="lc-tb"><tr><th></th><th>葷</th><th>素</th><th>自理</th></tr>${M.map(m => { const lk = mf === 'l' ? m.lockL : m.lockN; return `<tr><td class="nm">${esc(m.name)}${lk ? '<small>管理員設定</small>' : ''}</td>${['葷', '素', '自'].map(v => `<td><button class="lc-dot ${meal[m.k][mf] === v ? 'on' : ''} ${lk ? 'lk' : ''}" ${lk ? 'data-lk="1"' : ''} data-ml="${m.k}|${mf}|${v}">${meal[m.k][mf] === v ? '●' : ''}</button></td>`).join('')}</tr>`; }).join('')}</table>`;
@@ -2954,7 +2961,7 @@
         <div class="lc-h"><b class="lc-tt"><span class="lc-ava"><img src="/member/ic/leader.png" alt=""></span>小組長檢查</b><button class="lc-x" onclick="document.getElementById('lead-ov').remove()">✕</button></div>
         <div style="font-size:14px;color:#6b7280;margin-top:2px">${dd.getMonth() + 1}/${dd.getDate()}（${WK[dd.getDay()]}）・<b style="color:#c2414f">${esc(J.team)}</b>・${M.length} 人</div>
         <div class="lc-tabs">${TABS.map(([f, ic, n]) => `<button class="${tab === f ? 'on' : ''} ${C[f + 'At'] ? 'done' : ''}" data-tab="${f}"><span>${ic}</span>${n}</button>`).join('')}</div>
-        <div class="lc-hd"><b>${TABS[T][1]} ${{ att: '出發前・到勤點名', bff: '冰友定位', meal: '今天用餐', eq: '小組配備盤點', dress: '隊員服裝儀容', charge: '就寢前・充電' }[tab]}</b>${done(tab)}</div>
+        <div class="lc-hd"><b>${TABS[T][1]} ${{ att: '出發前・到勤點名', bff: '團員定位', meal: '今天用餐', eq: '小組配備盤點', dress: '隊員服裝儀容', charge: '就寢前・充電' }[tab]}</b>${done(tab)}</div>
         ${body}
         <div class="lc-bot"><button class="lc-sv" data-sv="${tab}">確認${TABS[T][2]}（${stat}）${T < TABS.length - 1 ? '・下一項 ›' : ''}</button></div>`);
       const q = (a, f) => document.querySelectorAll(`#lead-ov [${a}]`).forEach(b => b.onclick = () => { f(b.getAttribute(a)); paint(); });
@@ -2968,7 +2975,8 @@
       q('data-dall', () => M.forEach(m => DR.forEach(([k]) => dress[m.k][k] = true)));
       q('data-ch', k => { chg[k] = !chg[k]; });
       q('data-bfme', () => { BFF.me = !BFF.me; });
-      document.querySelectorAll('#lead-ov [data-bffopen]').forEach(b => b.onclick = () => { BFF.me = true; paint(); openBffApp(); });
+      document.querySelectorAll('#lead-ov [data-otopen]').forEach(b => b.onclick = () => { BFF.me = true; paint(); openOwnTracks(); });
+      document.querySelectorAll('#lead-ov [data-locmap]').forEach(b => b.onclick = () => { location.href = '../locate/?v=' + Date.now(); });
       document.querySelectorAll('#lead-ov [data-sv]').forEach(b => b.onclick = async () => {
         const f = b.dataset.sv, val = { att, bff: BFF, meal, eq: eqc, dress, charge: chg }[f];
         b.disabled = true; b.textContent = '儲存中…';
@@ -5839,7 +5847,7 @@
   // ===== 使用分析：記下大家用了哪些功能（只有開發者看得到統計）=====
   { const TK = n => { try { window.bstUsage && bstUsage.track(n); } catch (e) {} };
     const W = (fn, n) => function (...a) { const k = typeof n === 'function' ? n(...a) : n; if (k) TK(k); return fn.apply(this, a); };
-    showMyDay = W(showMyDay, 'my_day'); openKitScan = W(openKitScan, 'kit_scan'); openLeadCheck = W(openLeadCheck, 'lead_check'); openBffApp = W(openBffApp, 'bff_open');
+    showMyDay = W(showMyDay, 'my_day'); openKitScan = W(openKitScan, 'kit_scan'); openLeadCheck = W(openLeadCheck, 'lead_check'); openBffApp = W(openBffApp, 'bff_open'); openOwnTracks = W(openOwnTracks, 'ot_open');
     lotCall = W(lotCall, (e, a) => a === 'draw' ? 'lot_draw' : ''); openMyGroup = W(openMyGroup, 'my_group'); openGroupBoard = W(openGroupBoard, 'group_board');
     openShareCards = W(openShareCards, 'share_cards'); doShare = W(doShare, 'share_send'); openEditForm = W(openEditForm, 'edit_profile'); saveEdit = W(saveEdit, 'edit_save');
     openChgReq = W(openChgReq, 'chg_req'); openJourney = W(openJourney, 'journey'); openRespForm = W(openRespForm, 'attend_form'); openViewer = W(openViewer, 'sched_viewer');
