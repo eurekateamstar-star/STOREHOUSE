@@ -603,7 +603,7 @@ whiteG.add(whiteW,whiteB);whiteG.scale.setScalar(1.15);whiteG.userData.who={role
 const clouds=[];for(let i=0;i<8;i++){const g=new THREE.Group(),m=M(0xffffff,{transparent:true,opacity:.9});for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2+hash(i,k)*1.2,0),m);s.position.set(k*1.6-2.4,hash(k,i)*.5,hash(i+k,2));g.add(s)}g.position.set(-50+hash(i,1)*90,13+hash(i,5)*5,z0+hash(i,7)*(z1-z0));g.userData.v=.012+hash(i,8)*.02;scene.add(g);clouds.push(g)}
 
 /* ================= CAMERA ================= */
-const mob=()=>innerWidth<=760;
+const mob=()=>innerWidth<=760||(innerHeight>innerWidth&&innerWidth<=1100);
 const cam={tx:0,tz:0,dist:200,az:-.22,pol:.82},goal={...cam};let following=false;
 function overview(){Object.assign(goal,{tx:X(mob()?120.5:120.52),tz:Z(mob()?23.95:23.9),dist:mob()?320:250,az:-.1,pol:mob()?.42:.52});following=false;setBtn()}
 function flyTo(p,d){const dd=d||(p.bridge?13:6.2*p.r+2.2)*(mob()?1.45:1);Object.assign(goal,{tx:p.x-(mob()?0:dd*.1),tz:p.z+(mob()?dd*.27:dd*.03),dist:dd,pol:1.0})}
