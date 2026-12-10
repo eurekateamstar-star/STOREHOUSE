@@ -2879,11 +2879,18 @@
     if (!android && inLine() && liff.openWindow) { try { liff.openWindow({ url, external: true }); return; } catch (e) {} }
     location.href = url;
   }
-  // 自己做的定位：小組長手機用 OwnTracks 回報（打開 App 後按「值勤」）
-  function openOwnTracks() {
-    const url = 'owntracks:///';
-    if (inLine() && liff.openWindow) { try { liff.openWindow({ url, external: true }); return; } catch (e) {} }
-    location.href = url;
+  // 直接用這支手機定位：拿自己綁定的定位設定，一鍵套進 OwnTracks（跟定位地圖的「用這支手機定位」一樣）
+  async function openOwnTracks() {
+    toast('準備定位設定…');
+    let r; try { const idToken = await auth.currentUser.getIdToken(), q = async id => (await fetch(AUTH_URL + '/loc-self', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, ...(id ? { id } : {}) }) })).json();
+      r = await q(); if (r && r.choose) { const b = r.choose.find(x => x.kind !== '指揮車' && x.kind !== '物資車') || r.choose[0]; r = await q(b.id); } } catch (e) { toast('連線失敗，請再按一次'); return false; }
+    if (!r || r.error) { toast((r && r.error) || '還沒有你的定位設定，請到定位地圖設定', 3500); return false; }
+    const cfg = { _type: 'configuration', mode: 3, url: AUTH_URL + '/owntracks', auth: true, usePassword: true, username: r.id, password: r.pw, deviceId: 'phone', tid: r.tid,
+      monitoring: 2, locatorInterval: 30, moveModeLocatorInterval: 30, locatorDisplacement: 10, locatorPriority: 3, pubExtendedData: true, extendedData: true, cmd: true, remoteConfiguration: true };
+    const url = 'owntracks:///config?inline=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))));
+    if (r.used === false) toast('第一次用要先裝 OwnTracks App，裝好再按一次', 4000);
+    if (inLine() && liff.openWindow) { try { liff.openWindow({ url, external: true }); return true; } catch (e) {} }
+    location.href = url; return true;
   }
   async function openLeadCheck(eid, d, l) {
     const call = async body => { const idToken = await auth.currentUser.getIdToken();
@@ -2924,7 +2931,7 @@
         eq: EQ.length ? `${EQ.filter(x => eqc[x[0]]).length}/${EQ.length}` : '這組沒有配備', dress: `${M.filter(m => DR.every(([k]) => ok(m, k))).length}/${M.length} 人 OK`, bff: BFF.me ? '已開值勤' : '還沒開', charge: `${CH.filter(x => chg[x[0]]).length}/${CH.length}` }[tab];
       let body = '';
       if (tab === 'att') body = `<div class="lc-tip2">點名字切換「到／未到」</div><div class="lc-g2">${M.map(m => `<button class="lc-card ${att[m.k] ? 'y' : 'n'}" data-at="${m.k}"><b>${esc(m.name)}</b><small>${esc(m.cert)}</small><i>${att[m.k] ? '✓ 到勤' : '✗ 未到'}</i></button>`).join('')}</div>`;
-      if (tab === 'bff') body = `<button class="lc-bff ${BFF.me ? 'on' : ''}" data-otopen="1"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">📱</span><span><b>打開 OwnTracks・按「值勤」</b><small>${BFF.me ? '✓ 已開始值勤回報位置' : '手機每 30 秒回報位置，開了就算確認'}</small></span></button>
+      if (tab === 'bff') body = `<button class="lc-bff ${BFF.me ? 'on' : ''}" data-otopen="1"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">📱</span><span><b>📲 用這支手機定位</b><small>${BFF.me ? '✓ 已開始回報位置' : '跳出設定按「Continue」→ 上方選 Move，開了就算確認'}</small></span></button>
           ${BFF.me ? `<button class="lc-mini" data-bfme="1" style="margin:0 0 8px auto;display:block">還沒開？改回未開</button>` : ''}
           <button class="lc-bff" data-locmap="1" style="background:linear-gradient(135deg,#D65A68,#F08339)"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">🗺️</span><span><b>看團員定位地圖</b><small>確認自己有出現，順便看其他組</small></span></button>
           <div class="lc-tip2" style="text-align:left;line-height:1.6">👀 在地圖上看一下<b>自己這組和其他組有沒有出現</b>，沒看到就提醒該組組長打開 OwnTracks（不用登記）<br>📲 還沒裝好 OwnTracks？到地圖右下「我的QR」掃一下就設定好</div>`;
@@ -2975,7 +2982,7 @@
       q('data-dall', () => M.forEach(m => DR.forEach(([k]) => dress[m.k][k] = true)));
       q('data-ch', k => { chg[k] = !chg[k]; });
       q('data-bfme', () => { BFF.me = !BFF.me; });
-      document.querySelectorAll('#lead-ov [data-otopen]').forEach(b => b.onclick = () => { BFF.me = true; paint(); openOwnTracks(); });
+      document.querySelectorAll('#lead-ov [data-otopen]').forEach(b => b.onclick = async () => { if (await openOwnTracks()) { BFF.me = true; paint(); } });
       document.querySelectorAll('#lead-ov [data-locmap]').forEach(b => b.onclick = () => { location.href = '../locate/?v=' + Date.now(); });
       document.querySelectorAll('#lead-ov [data-sv]').forEach(b => b.onclick = async () => {
         const f = b.dataset.sv, val = { att, bff: BFF, meal, eq: eqc, dress, charge: chg }[f];
