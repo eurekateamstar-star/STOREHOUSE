@@ -188,11 +188,12 @@ const URBAN=[[24.145,120.675,6.2],[24.252,120.722,2.2],[24.078,120.542,2.3],[23.
 
 /* ================= THREE ================= */
 const stage=document.getElementById('stage');
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.15:2));stage.prepend(renderer.domElement);
+const LOWGPU=(()=>{try{return +sessionStorage.getItem('glLost')>0}catch(_){return false}})()||innerWidth<=760||Math.min(innerWidth,innerHeight)<=1100&&matchMedia('(pointer:coarse)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,LOWGPU?1.15:2));stage.prepend(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();let n=0;try{n=+sessionStorage.getItem('glLost')||0;sessionStorage.setItem('glLost',n+1)}catch(_){}if(n<1)setTimeout(()=>location.reload(),300)},false);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdfe9e2,260,620);
 const camera=new THREE.PerspectiveCamera(30,1,1,900);
-scene.add(new THREE.HemisphereLight(0xfff8ee,0x8aa6a0,.66));renderer.shadowMap.enabled=innerWidth>760;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const sun=new THREE.DirectionalLight(0xfff1dc,.52);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<=760?1024:2048,innerWidth<=760?1024:2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0xfff8ee,0x8aa6a0,.66));renderer.shadowMap.enabled=!LOWGPU;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const sun=new THREE.DirectionalLight(0xfff1dc,.52);sun.castShadow=true;sun.shadow.mapSize.set(LOWGPU?1024:2048,LOWGPU?1024:2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 const MS=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));const sh=o=>{o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return o};
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.9},o));
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshBasicMaterial({color:0x79bcc9}));sea.rotation.x=-Math.PI/2;sea.position.y=.08;scene.add(sea);
