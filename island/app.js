@@ -871,6 +871,22 @@ async function quizResult(id,friend,v){let q=PEOPLE.find(p=>p.id===id);if(!q)ret
  if(mt){try{const ch=[];rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:5e6});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>{const ext=mt.includes('mp4')?'mp4':'webm';file=new File(ch,`香燈腳-${q.name}.${ext}`,{type:mt.split(';')[0]});done()};rec.start(200)}catch(e){rec=null}}
  const stopClip=qClip(draw,()=>{const pb=$('qPic');if(pb&&!picReq)mkPic();if(rec&&rec.state!=='inactive')rec.stop();else if(!friend)done()},D);
  const mo=new MutationObserver(()=>{if(!document.body.contains(cv)){mo.disconnect();stopClip()}});mo.observe(modal,{childList:true});}
+
+// ---- background music
+{const BGM={title:'粉紅超跑',singer:'林姍',writer:'石國人',label:''};
+ const au=new Audio();window.__au=au;au.src='img/bgm_pink.m4a';au.loop=true;au.preload='none';au.volume=.55;
+ const btn=$('bMusic'),card=document.createElement('div');card.id='bgmCard';
+ card.innerHTML=`<i>🎵</i><div><b>〈${BGM.title}〉</b>演唱：${BGM.singer}<br>詞曲：${BGM.writer}${BGM.label?'<br>唱片：'+BGM.label:''}</div>`;document.body.appendChild(card);
+ let off=false;try{off=localStorage.getItem('bgm')==='off'}catch(e){}let hideT=0,started=false;
+ const show=ms=>{card.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>card.classList.remove('on'),ms||4500)};
+ const paint=()=>{btn.classList.toggle('off',off||au.paused);card.classList.toggle('paused',au.paused)};
+ const start=()=>{if(off)return;au.play().then(()=>{if(!started){started=true;show()}paint()}).catch(e=>{window.__bgmErr=e.name+':'+e.message;paint()})};
+ const first=()=>{removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);start()};
+ addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
+ btn.onclick=e=>{e.stopPropagation();if(au.paused){off=false;try{localStorage.setItem('bgm','on')}catch(_){}au.play().then(()=>{started=true;show();paint()}).catch(paint)}else{off=true;au.pause();try{localStorage.setItem('bgm','off')}catch(_){}show(2500);paint()}};
+ btn.addEventListener('pointerdown',e=>{removeEventListener('pointerdown',first,true)},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();else if(started&&!off)au.play().catch(()=>{});paint()});
+ paint()}
 $('quizBtn').onclick=()=>quiz();$('bQuiz').onclick=()=>quiz();$('bHelp').onclick=()=>intro();
 
 /* ================= LOOP ================= */

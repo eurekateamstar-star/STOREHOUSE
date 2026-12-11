@@ -181,6 +181,12 @@ h4{font-size:11px;color:var(--mute);margin:16px 0 8px;letter-spacing:1px;font-we
 html{background:#f6efe4}
 #splash{position:fixed;inset:0;z-index:999;overflow:hidden;background:#f6efe4;background-image:radial-gradient(#e6d8c4 1px,transparent 1px);background-size:18px 18px;transition:opacity .9s ease,visibility .9s;font-family:"Noto Serif TC","Songti TC",serif}
 #splash.out{opacity:0;visibility:hidden}
+#tools .mbtn.off{opacity:.55;text-decoration:line-through}
+#bgmCard{position:fixed;z-index:70;right:14px;top:74px;max-width:280px;background:#fffdf8f2;border-radius:14px;padding:10px 14px 10px 12px;box-shadow:0 10px 26px #0002;font:500 12px/1.6 "Noto Sans TC";color:#5b4842;display:flex;gap:10px;align-items:flex-start;transition:opacity .5s,transform .5s;opacity:0;transform:translateY(-8px);pointer-events:none}
+#bgmCard.on{opacity:1;transform:none;pointer-events:auto}#bgmCard b{display:block;font:900 15px "Noto Serif TC";color:#3a2620}#bgmCard i{font-style:normal;font-size:22px;line-height:1;animation:bgmspin 3s linear infinite;display:inline-block}
+#bgmCard.paused i{animation:none}@keyframes bgmspin{to{transform:rotate(360deg)}}
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){#bgmCard{top:auto;bottom:170px;right:10px;left:10px;max-width:none}}
+
 
 #runCap{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#fffdf8ee;border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 8px 24px #0002;font:900 18px "Noto Serif TC";color:#3a2620;transition:opacity .5s}
 #runCap span{color:#e85a8c}#runCap b{min-width:6em}#runCap span{font:800 13px ui-monospace,monospace;background:#e85a8c;color:#fff;border-radius:999px;padding:3px 9px}#runCap button{border:none;background:#3a2620;color:#fff;border-radius:999px;padding:6px 12px;font:700 12px "Noto Sans TC";cursor:pointer}
@@ -213,7 +219,7 @@ html{background:#f6efe4}
   <button class="btn" id="bAll">⤢ 全景</button>
   <button class="btn" id="bFollow">◎ 跟轎</button>
   <button class="btn" id="sheetBtn">☰ 清單</button>
-  <button class="btn qbtn" id="bQuiz">🎯<span class="ql"> 測你是哪種香燈腳</span><span class="qs"> 測驗</span></button>
+  <button class="btn mbtn" id="bMusic" aria-label="背景音樂">🎵<span class="ql"> 音樂</span></button><button class="btn qbtn" id="bQuiz">🎯<span class="ql"> 測你是哪種香燈腳</span><span class="qs"> 測驗</span></button>
   <button class="btn" id="bHelp">?</button>
 </div>
 <div id="player">
