@@ -874,7 +874,7 @@ async function quizResult(id,friend,v){let q=PEOPLE.find(p=>p.id===id);if(!q)ret
 
 // ---- background music
 {const BGM={title:'粉紅超跑',singer:'林姍',writer:'石國人',label:''};
- const au=new Audio();window.__au=au;au.src='img/bgm_pink.m4a';au.loop=true;au.preload='none';au.volume=.55;
+ const au=new Audio();au.src='img/bgm_pink.mp3';au.loop=true;au.preload='none';au.volume=.55;
  const btn=$('bMusic'),card=document.createElement('div');card.id='bgmCard';
  card.innerHTML=`<i>🎵</i><div><b>〈${BGM.title}〉</b>演唱：${BGM.singer}<br>詞曲：${BGM.writer}${BGM.label?'<br>唱片：'+BGM.label:''}</div>`;document.body.appendChild(card);
  let off=false;try{off=localStorage.getItem('bgm')==='off'}catch(e){}let hideT=0,started=false;
