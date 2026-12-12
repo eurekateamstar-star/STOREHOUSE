@@ -71,7 +71,7 @@ async function handleReq(req, env, ctx) {
     // 限速（防止有人寫程式狂打，把免費額度灌爆）：每個 IP 每分鐘上限；LINE webhook 不限
     if (req.method === 'POST') { const pth = new URL(req.url).pathname, ip = req.headers.get('CF-Connecting-IP') || '';
       if (ip && pth !== '/webhook') try {
-        const pub = ['/edu-hit', '/usage', '/guardian-no', '/guardian-img', '/'].includes(pth);
+        const pub = ['/edu-hit', '/views', '/usage', '/guardian-no', '/guardian-img', '/'].includes(pth);
         const L = pub ? env.RL_PUB : env.RL;
         if (L && !(await L.limit({ key: (pub ? pth : 'all') + '|' + ip })).success) { mAdd('route', '限速擋下 ' + pth, 1);
           return new Response(JSON.stringify({ error: '太頻繁了，請稍後再試' }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': '60' } }); }
@@ -214,6 +214,7 @@ async function handleReq(req, env, ctx) {
     if (path === '/whtake') return whTakeRoute(req, env, json);
     if (path === '/edu-hit') return eduHitRoute(req, env, json);
     if (path === '/edu-stats') return eduStatsRoute(req, env, json);
+    if (path === '/views') return viewsRoute(req, env, json);
     if (path === '/usage') return usageRoute(req, env, json);
     if (path === '/usage-stats') return usageStatsRoute(req, env, json);
     if (path === '/usage-trip') return usageTripRoute(req, env, json);
@@ -1429,6 +1430,15 @@ function b64url(bytes) {
 // ===== 衛教網頁統計（匿名計數，不存任何個資）=====
 const EDU_K = ['wound', 'sun', 'foot', 'water', 'heat', 'help'];
 const eduOk = e => /^(visit|uniq|duniq|all|c_line|c_fb|c_ig)$/.test(e) || new RegExp(`^(open|done)_(${EDU_K.join('|')})$`).test(e);
+// 公開頁面的瀏覽人數（進香島等）：存在 LocHub（不寫 Firestore）
+// POST { p:'island', n:1 }  n＝這次算一次瀏覽；u＝這台裝置第一次來（算瀏覽人數）；不帶 n 只讀數字
+async function viewsRoute(req, env, json) {
+  if (!env.LOC) return json({ error: 'off' }, 503);
+  const b = await req.json().catch(() => ({}));
+  const p = typeof b.p === 'string' && /^[a-z0-9_-]{1,20}$/.test(b.p) ? b.p : '';
+  if (!p) return json({ error: 'bad page' }, 400);
+  try { return json(await locHub(env).viewsHit(p, !!b.n, !!b.u)); } catch (e) { return json({ error: 'failed' }, 500); }
+}
 async function eduHitRoute(req, env, json) {
   try {
     const b = await req.json().catch(() => ({}));
@@ -1845,6 +1855,16 @@ export class LocHub extends DurableObject {
     this.mt('dr', k, c.rowsRead || 0); this.mt('dw', k, c.rowsWritten || 0); return rows; }
   kput(k, v) { this.mt('dw', 'kv ' + k.slice(0, 1), 1); return this.ctx.storage.put(k, v); }
   kdel(k) { this.mt('dw', 'kv 刪除', Array.isArray(k) ? k.length : 1); return this.ctx.storage.delete(k); }
+  // 瀏覽人數：pv:頁面 → { t:總瀏覽, u:總人數, d:{YYYYMMDD:今日瀏覽} }（只留 40 天）
+  async viewsHit(p, hit, uniq) {
+    const k = 'pv:' + p, day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+    let v = (this.PV || (this.PV = new Map())).get(k);
+    if (!v) { v = (await this.ctx.storage.get(k)) || { t: 0, u: 0, d: {} }; this.PV.set(k, v); this.mt('dr', 'kv 瀏覽數', 1); }
+    if (hit) { v.t++; if (uniq) v.u++; v.d[day] = (v.d[day] || 0) + 1;
+      const ks = Object.keys(v.d).sort(); while (ks.length > 40) delete v.d[ks.shift()];
+      await this.kput(k, v); }
+    return { ok: true, total: v.t, people: v.u, today: v.d[day] || 0 };
+  }
   // 存用量：Worker 送來的＋自己的，合併進每小時一格（m:YYYYMMDDHH）
   async meterAdd(b) {
     const own = this.MT; this.MT = {}; this.mtAt = Date.now();

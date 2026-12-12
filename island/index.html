@@ -39,6 +39,7 @@ canvas{display:block;touch-action:none}
 #brand .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;line-height:.95;color:var(--pink);letter-spacing:1px}
 #brand .big small{display:block;font:500 10px "JetBrains Mono",monospace;color:var(--mute);letter-spacing:2px;margin-top:6px}
 #brand .sub{border-left:1px solid var(--line);padding-left:14px;font-weight:900;font-size:16px;line-height:1.35}
+#brand .sub em{display:block;font:500 11px "Noto Sans TC";color:var(--mute);margin-top:2px;font-style:normal}#brand .sub em b{color:var(--ink);font-weight:800}#brand .sub em i{font-style:normal}
 #brand .sub span{display:block;color:var(--pink);font-size:12px;font-weight:700}
 #tools{position:fixed;top:16px;right:calc(var(--panel) + 16px);display:flex;gap:8px;z-index:5}
 .btn{background:var(--card);backdrop-filter:blur(8px);border:none;border-radius:12px;padding:9px 13px;font:600 13px "Noto Sans TC";box-shadow:0 4px 14px #3a201814;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -214,7 +215,9 @@ html{background:#f6efe4}
 <body>
 <div id="splash"><div class="g-ttl"><h1>進香島</h1><p>BAISHATUN → BEIGANG · 2026</p></div><div class="g-board"><div class="g-pol" style="left:8%;top:6%;--r:-6deg;--bg:#fff3c4;animation-delay:0.30s"><img src="img/bearer.webp" alt=""><span>大轎班</span></div><div class="g-pol" style="left:36%;top:3%;--r:5deg;--bg:#e3e9f7;animation-delay:0.52s"><img src="img/traffic.webp" alt=""><span>交通組</span></div><div class="g-pol" style="left:64%;top:8%;--r:-3deg;--bg:#ffe0ec;animation-delay:0.74s"><img src="img/pink.webp" alt=""><span>粉紅超跑</span></div><div class="g-pol" style="left:12%;top:52%;--r:7deg;--bg:#ffe6d2;animation-delay:0.96s"><img src="img/medm.webp" alt=""><span>醫護團</span></div><div class="g-pol" style="left:40%;top:48%;--r:-5deg;--bg:#ffe3df;animation-delay:1.18s"><img src="img/sedan8.webp" alt=""><span>八人大轎</span></div><div class="g-pol" style="left:68%;top:53%;--r:4deg;--bg:#f2e8ff;animation-delay:1.40s"><img src="img/pilf.webp" alt=""><span>香燈腳</span></div></div><div class="g-bar">媽祖起駕中<div><i></i></div></div></div>
 <div id="stage"><div id="labels"></div></div>
-<div id="brand"><div class="big">進香島<small>BAISHATUN → BEIGANG</small></div><div class="sub">白沙屯 → 北港<span>2026 丙午年 · 8 天 7 夜</span></div></div>
+<div id="brand"><div class="big">進香島<small>BAISHATUN → BEIGANG</small></div><div class="sub">白沙屯 → 北港<span>2026 丙午年 · 8 天 7 夜</span><em id="vcount" hidden></em></div></div><script>(()=>{const el=document.getElementById('vcount');let n=0,u=0;try{if(!sessionStorage.getItem('pv_island')){n=1;sessionStorage.setItem('pv_island','1')}if(!localStorage.getItem('pu_island')){u=1;localStorage.setItem('pu_island','1')}}catch(e){n=1}
+const fmt=x=>x.toLocaleString('zh-TW');fetch('https://bst-auth.eurekateamstar.workers.dev/views',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({p:'island',n,u})}).then(r=>r.json()).then(d=>{if(!d||!d.ok)return;el.hidden=false;const T=d.total,t0=performance.now(),D=1200;
+const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='👀 <b>'+fmt(Math.round(T*e))+'</b> 人次瀏覽'+(d.today?'<i> · 今日 '+fmt(Math.round(d.today*e))+'</i>':'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}).catch(()=>{})})()</script>
 <div id="tools">
   <button class="btn" id="bAll">⤢ 全景</button>
   <button class="btn" id="bFollow">◎ 跟轎</button>
