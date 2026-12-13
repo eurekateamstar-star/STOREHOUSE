@@ -5187,28 +5187,45 @@
   }
 
   // 管理員手動加入：貼上整段說明 → 一鍵讀取每一行的人、出席狀態、午膳、團費、原因 → 檢查後一次加入
-  function parseManualText(txt) {
-    const rows = [];
+  function parseManualText(txt, rosterNames = []) {
+    const RN = rosterNames.filter(n => n.length >= 2).sort((a, b) => b.length - a.length);
+    const items = [];
     String(txt || '').split(/\n+/).forEach(line0 => {
-      let line = line0.replace(/^[\s　]*[0-9０-９]+[.．、)）]\s*/, '').trim(); if (!line) return;
+      let line = line0.replace(/[​-‏‪-‮⁠-⁯﻿]/g, '').replace(/^[\s　]*[0-9０-９]+[.．、)）]\s*/, '').trim(); if (!line) return;
       let names = [], desc = '';
       const pm = line.match(/^[（(]([^）)]+)[）)](.*)$/);
       if (pm) { names = pm[1].split(/[、,，\s]+/); desc = pm[2]; }
-      else { const i = line.search(/[：:]/); if (i > 0) { names = line.slice(0, i).split(/[、,，\s]+/); desc = line.slice(i + 1); } else { names = line.split(/[、,，\s]+/); } }
+      else { const ci = line.search(/[：:]/);
+        if (ci > 0 && ci <= 30) { names = line.slice(0, ci).split(/[、,，\s]+/); desc = line.slice(ci + 1); }
+        else { // 沒有冒號：從開頭一個一個抓名字（先比對名冊，抓不到就取前 3 個字）
+          let rest = line;
+          while (rest) { rest = rest.replace(/^[、,，\s]+/, ''); const k = normName(rest);
+            const hit = RN.find(n => k.startsWith(n));
+            if (hit) { names.push(rest.slice(0, hit.length)); rest = rest.slice(hit.length); continue; }
+            if (!names.length && /^[一-鿿]{2,4}([、,，\s]|$)/.test(rest)) { const m = rest.match(/^[一-鿿]{2,4}/)[0]; names.push(m); rest = rest.slice(m.length); continue; }
+            if (!names.length && /^[一-鿿]{3}/.test(rest)) { names.push(rest.slice(0, 3)); rest = rest.slice(3); }
+            break; }
+          desc = rest; } }
       names = names.map(n => n.trim()).filter(Boolean);
-      if (!names.length) return;
-      const d = desc.trim();
+      if (names.length) items.push({ names, d: desc.trim() });
+      else if (items.length) items[items.length - 1].d += (items[items.length - 1].d ? '，' : '') + line;   // 接在上一筆後面
+    });
+    // 只有名字、沒有說明 → 跟下一筆合併（例如「褚柏嘉」下一行「張晏英：家人過世…」）
+    for (let k = items.length - 2; k >= 0; k--) if (!items[k].d && items[k + 1]) { items[k + 1].names = [...items[k].names, ...items[k + 1].names]; items.splice(k, 1); }
+    return items.map(({ names, d }) => {
       const fee = /不會?繳|免繳|不用繳|不需繳/.test(d) ? 'free' : /已繳/.test(d) ? 'paid' : /會繳|要繳/.test(d) ? 'due' : '';
       const att = /(無法|不能|不會|不)(參加|參與)(團隊)?進香|亦不參與|無法參加.*及.*進香/.test(d) ? 'no'
         : /(無法|不能|不會)(參加|出席)|請假/.test(d) ? 'join' : 'yes';
       const lunch = att !== 'yes' ? '' : /葷/.test(d) ? '葷' : /素/.test(d) ? '素（方便素）' : /自行|不訂/.test(d) ? '自行處理' : '';
-      const note = d.replace(/[（(][^）)]*繳[^）)]*[）)]/g, '').replace(/^[\s，,、。皆]+|[\s，,、。]+$/g, '').replace(/[（(]/g, '（').replace(/[）)]/g, '）');
-      rows.push({ names, att, lunch, fee: att === 'yes' && fee === 'due' ? '' : fee, note });
+      const note = d.replace(/[（(][^）)]*繳[^）)]*[）)]/g, '').replace(/^[\s，,、。:：皆]+|[\s，,、。]+$/g, '').replace(/[（(]/g, '（').replace(/[）)]/g, '）');
+      return { names: [...new Set(names)], att, lunch, fee: att === 'yes' && fee === 'due' ? '' : fee, note };
     });
-    return rows;
   }
   function openManualAdd(e) {
-    const eid = e.id, rosterKeys = new Set((rosterCache || []).map(r => normName(r.name)));
+    const eid = e.id, rosterL = () => (rosterAll && rosterAll.length ? rosterAll : rosterCache) || [];
+    const rkOf = r => [r.name, r.nameRaw].filter(Boolean).map(normName);
+    const rosterKeys = new Set(), keyFix = () => { rosterKeys.clear(); rosterL().forEach(r => rkOf(r).forEach(k => rosterKeys.add(k))); };
+    const findRo = n => { const k = normName(n); return rosterL().find(r => !r.left && rkOf(r).includes(k)) || rosterL().find(r => rkOf(r).includes(k)); };
     const AT = [['yes', '✅ 出席'], ['join', '⚠️ 不出席但參與進香'], ['no', '❌ 不參與']];
     const FEE = [['', '照常'], ['free', '🆓 免繳'], ['due', '💰 要繳'], ['paid', '✅ 已繳']];
     const ATN = Object.fromEntries(AT), FEN = Object.fromEntries(FEE);
@@ -5233,13 +5250,13 @@
         return `<div class="ma-r ${bad ? 'bad' : ''}"><div class="ma-nm">${nm}<button data-del="${i}">✕ 移除</button></div>
           <div class="ma-g2">${sel(i, 'att', AT, r.att)}${r.att === 'yes' ? sel(i, 'lunch', [['', '午膳（不用）'], ...LUNCH.map(l => [l, '🍱 ' + l])], r.lunch) : `<div></div>`}${sel(i, 'fee', FEE.map(([v, n]) => [v, '團費：' + n]), r.fee)}</div>
           <input data-i="${i}" data-k="note" value="${esc(r.note)}" placeholder="${r.att === 'yes' ? '備註（可不填）' : '原因（必填）'}" maxlength="300"></div>`; }).join('');
-      $('ma-rows').innerHTML = rows.length ? `<div class="ma-sum">讀到 <b>${rows.length}</b> 筆、共 <b>${ppl}</b> 人${miss ? `　<span style="color:#b45309">⚠️ ${miss} 人名冊找不到（檢查名字有沒有打錯）</span>` : ''}${dup ? `　<span style="color:#1d4ed8">${dup} 人已有回覆，會改成這次的</span>` : ''}</div>${html}
+      $('ma-rows').innerHTML = rows.length ? `<div class="ma-sum">讀到 <b>${rows.length}</b> 筆、共 <b>${ppl}</b> 人${miss ? `　<span style="color:#b45309">⚠️ ${miss} 人名冊找不到（名冊目前 ${rosterKeys.size ? rosterL().length + ' 人' : '還沒載入'}，檢查名字有沒有打錯）</span>` : ''}${dup ? `　<span style="color:#1d4ed8">${dup} 人已有回覆，會改成這次的</span>` : ''}</div>${html}
         <button class="btn" id="ma-save" style="margin-top:6px;background:#0f766e">✅ 全部加入（${ppl} 人）</button>` : '';
       $('ma-rows').querySelectorAll('.ma-s,input[data-k]').forEach(el => el.oninput = el.onchange = () => { const r = rows[+el.dataset.i], k = el.dataset.k; r[k] = el.value; if (k === 'att') { if (r.att !== 'yes') r.lunch = ''; draw(); } });
       $('ma-rows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { rows.splice(+b.dataset.del, 1); draw(); });
       if ($('ma-save')) $('ma-save').onclick = save;
     };
-    $('ma-parse').onclick = () => { rows = parseManualText($('ma-txt').value); if (!rows.length) return toast('讀不到名字'); draw(); $('ma-rows').scrollIntoView({ behavior: 'smooth' }); };
+    $('ma-parse').onclick = () => { keyFix(); rows = parseManualText($('ma-txt').value, [...rosterKeys]); if (!rows.length) return toast('讀不到名字'); draw(); $('ma-rows').scrollIntoView({ behavior: 'smooth' }); };
     const save = async () => {
       if (rows.some(r => r.att !== 'yes' && !String(r.note).trim())) return toast('不出席的人請填原因（紅框那筆）');
       const ppl = rows.reduce((n, r) => n + r.names.length, 0);
@@ -5248,8 +5265,8 @@
       try {
         const bt = writeBatch(db), bt2 = writeBatch(db), by = user.realName || profile.displayName || '管理員', pd = { ...(evPaid[eid] || {}) };
         rows.forEach(r => { const note = String(r.note || '').trim(); r.names.forEach(n => {
-          const ro = (rosterCache || []).find(x => normName(x.name) === normName(n)), ref = doc(collection(db, 'events', eid, 'responses')), k = normName(n);
-          bt.set(ref, { name: (ro ? ro.name : n).slice(0, 20), lineName: '', attend: r.att, lunch: r.att === 'yes' ? r.lunch : '', reason: r.att === 'yes' ? '' : note, comment: '', createdAt: serverTimestamp(), src: 'admin' });
+          const ro = findRo(n), ref = doc(collection(db, 'events', eid, 'responses')), k = normName(n);
+          bt.set(ref, { name: (ro ? (ro.name || n) : n).slice(0, 20), lineName: '', attend: r.att, lunch: r.att === 'yes' ? r.lunch : '', reason: r.att === 'yes' ? '' : note, comment: '', createdAt: serverTimestamp(), src: 'admin' });
           bt2.update(ref, { note: r.att === 'yes' ? note : '', addedBy: by, ...(ro ? { rosterId: ro.id } : {}) });
           if (r.fee === 'free' || r.fee === 'due') pd[k] = r.fee; else if (r.fee === 'paid') pd[k] = isPaidV(pd[k]) ? pd[k] : Date.now(); else if (pd[k] === 'free' || pd[k] === 'due') delete pd[k];
         }); });
