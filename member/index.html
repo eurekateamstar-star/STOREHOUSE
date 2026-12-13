@@ -3134,7 +3134,7 @@
     const answeredRoster = new Set(rs.map(r => { const ro = rosterOf(r); return ro && ro.id; }).filter(Boolean));
     const notYet = rosterCache.filter(r => !answeredRoster.has(r.id)).sort(rosterOrder);
     const st = (k, t, n, c) => `<div class="ev-st ${evFilter === k ? 'on' : ''}" data-evf="${esc(k)}">${esc(t)}<b ${c ? `style="color:${c}"` : ''}>${n}</b></div>`;
-    const shown0 = evFilter === 'all' || evFilter === 'none' ? rs : evFilter.startsWith('l:') ? rs.filter(r => r.attend !== 'no' && r.lunch === evFilter.slice(2)) : rs.filter(r => r.attend === evFilter);
+    const shown0 = evFilter === 'all' || evFilter === 'none' ? rs : evFilter === 'unm' ? rs.filter(r => !rosterOf(r)) : evFilter.startsWith('l:') ? rs.filter(r => r.attend !== 'no' && r.lunch === evFilter.slice(2)) : rs.filter(r => r.attend === evFilter);
     // 排序：點表頭（姓名等文字用筆畫）；再點一次反過來
     const STROKE = new Intl.Collator('zh-Hant-TW', { numeric: true }), dm0 = evDraw[eid] || {}, pm0 = evPaid[eid] || {};
     const SK = { name: r => r.name || '', att: r => ({ yes: 1, join: 2, no: 3 })[r.attend] || 9, lot: r => r.attend === 'no' ? 9 : ({ 前: 1, 中: 2, 後: 3 })[dm0[normName(r.name)]] || 5,
@@ -3145,7 +3145,7 @@
       const c = typeof x === 'number' && typeof y === 'number' ? x - y : (x === '' ? 1 : 0) - (y === '' ? 1 : 0) || STROKE.compare(String(x), String(y));
       return (evSort.d === -1 ? -c : c) || STROKE.compare(a.name || '', b.name || ''); });
     const th = (k, t) => `<th class="ev-th ${evSort.k === k ? 'on' : ''}" data-sort="${k}">${t}<i>${evSort.k === k ? (evSort.d === -1 ? '▼' : '▲') : '⇅'}</i></th>`;
-    const fTitle = { all: '全部回覆', yes: '出席', join: '不出席但參與進香', no: '不參與', none: '名冊中未回覆' }[evFilter] || ('午膳・' + evFilter.slice(2));
+    const fTitle = { all: '全部回覆', yes: '出席', join: '不出席但參與進香', no: '不參與', none: '名冊中未回覆', unm: '未對應名冊' }[evFilter] || ('午膳・' + evFilter.slice(2));
     const dmap = evDraw[eid] || {}, pmap = evPaid[eid] || {};
     const avR = ro => { const u = ro && ro.boundUserId && userById(ro.boundUserId); return u && u.pictureUrl ? `<img class="ev-av" src="${esc(u.pictureUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
     const lotTag = r => { if (r.attend === 'no') return ''; const v = dmap[normName(r.name)]; return v ? `<span class="ev-tag lot">🎲 ${esc(v)}</span>` : '<span class="ev-tag none">未抽籤</span>'; };
@@ -3183,7 +3183,7 @@
             ${testN ? `<button class="sbtn" id="ev-test-clear" style="background:#fef2f2;color:#b91c1c;">🧹 清除測試回覆（${testN}）</button>` : ''}</div></div>
         <div class="ev-stats">
           ${e.uniformOnly ? st('all', '已登記', rs.length) + st('none', '名冊中未登記', notYet.length) : `${st('all', '已回覆', rs.length)}${st('yes', '出席', cnt('yes'), 'var(--green)')}${st('join', '不出席但參與進香', cnt('join'), '#b45309')}
-          ${st('no', '不參與', cnt('no'), 'var(--red)')}${st('none', '名冊中未回覆', notYet.length)}
+          ${st('no', '不參與', cnt('no'), 'var(--red)')}${st('none', '名冊中未回覆', notYet.length)}${(n => n ? st('unm', '未對應名冊', n, '#b45309') : '')(rs.filter(r => !rosterOf(r)).length)}
           ${e.askLunch === false ? '' : LUNCH.map(l => st('l:' + l, '午膳・' + l, lc(l))).join('')}`}
         </div>
         <div style="font-size:12px; color:var(--sub);">👆 點上面的數字，下方就只列出那一類的人</div>
