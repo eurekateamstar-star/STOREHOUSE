@@ -138,7 +138,7 @@
     </div>
 
     <div class="card" style="padding-bottom:4px;">
-      <label class="consent"><input type="checkbox" id="agree"><span>我同意白沙屯拱天宮醫護團蒐集並使用以上個人資料，僅用於團員管理、活動保險與緊急聯絡，不會提供給無關的第三方。</span></label>
+      <label class="consent"><input type="checkbox" id="agree"><span>我已閱讀並同意<a href="#" id="pv-open" style="color:#c2410c;font-weight:900;text-decoration:underline">《個人資料蒐集、處理及利用告知暨同意書》</a>，提供以上資料供醫護團入團審核、團員管理、活動保險與緊急聯絡使用。</span></label>
     </div>
 
     <button class="submit" id="btn-submit" type="submit">送出申請</button>
@@ -234,5 +234,7 @@
     }
   };
 </script>
+<script src="../privacy.js?v=1"></script>
+<script>document.getElementById('pv-open').onclick = async e => { e.preventDefault(); if (window.bstPrivacy && await bstPrivacy.sheet('full')) document.getElementById('agree').checked = true; };</script>
 </body>
 </html>

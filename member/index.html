@@ -467,6 +467,7 @@
 </style>
 <script src="/usage.js" data-page="member"></script>
 <script src="../gate.js?v=5"></script>
+<script src="../privacy.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -511,6 +512,7 @@
     <div class="field"><label>身分證字號</label><input id="reg-id" placeholder="請輸入身分證字號" maxlength="10" style="text-transform:uppercase" autocomplete="off"></div>
     <div class="field"><label>出生日期</label><input id="reg-bday" type="date" max="2030-12-31"><div class="hint">請選擇西元年月日</div></div>
     <div class="field"><label>證照類別</label><div class="certs" id="reg-certs"></div></div>
+    <label class="pv-cs" style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;padding:11px 12px;border:2px solid #f6c9a8;background:#fff7ed;border-radius:14px;text-align:left;font-size:13.5px;line-height:1.55;font-weight:700;color:#1f2937;cursor:pointer"><input type="checkbox" id="reg-agree" style="width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#16a34a"><span>我已閱讀並同意<a href="#" id="reg-pv" style="color:#c2410c;font-weight:900;text-decoration:underline">《個人資料蒐集、處理及利用告知暨同意書》</a>，提供上述資料供醫護團管理使用。</span></label>
     <button class="btn" id="btn-submit">送出驗證</button>
   </div>
 
@@ -947,13 +949,27 @@
     $('f-cert').textContent = cert || '未填寫';
     $('f-cat').textContent = cat || '未分類';
     { const al = meDev() ? [] : adminList(user); $('f-role').innerHTML = al.length === 3 ? '<b>管理員（全部系統）</b>' : al.length ? `<b>管理員：${esc(al.join('、'))}</b>` : '一般會員'; }
-    $('f-status').innerHTML = '<span class="ok">✅ 已核准</span>' + (user.verifiedBy === 'roster' ? '（名冊自動驗證）' : '');
+    $('f-status').innerHTML = '<span class="ok">✅ 已核准</span>' + (user.verifiedBy === 'roster' ? '（名冊自動驗證）' : '') + (user.privacyAt ? `<br><small style="color:#6b7280">📄 已同意個資使用（${(() => { const t = user.privacyAt.toDate ? user.privacyAt.toDate() : new Date(user.privacyAt); return `${t.getFullYear() - 1911}/${t.getMonth() + 1}/${t.getDate()}`; })()}）</small>` : '');
     $('f-line').textContent = user.lineDisplayName || profile.displayName || '—';
     $('confirm-card').classList.toggle('hidden', !!user.profileConfirmedAt);
     $('confirm-card').querySelector('.t').textContent = user.confirmRequestedBy ? `⚠️ 重要‼️ 管理員 ${user.confirmRequestedBy} 請你重新確認資料` : '⚠️ 重要‼️ 請確認你的團員資料';
-    setTimeout(maybeConfirmPopup, 0);
+    setTimeout(() => askPrivacy().then(ok => { if (ok) maybeConfirmPopup(); }), 0);
     show('v-member');
     checkLocate();
+  }
+  // 舊團員補同意個資（版本更新時也會再問一次）；不同意就擋住團員功能
+  let pvAsking = false;
+  async function askPrivacy() {
+    if (!window.bstPrivacy || !user || user.privacyVer === bstPrivacy.VER) return true;
+    if (pvAsking) return false; pvAsking = true;
+    try {
+      const ok = await bstPrivacy.sheet('update');
+      if (ok) { try { await updateDoc(doc(db, 'users', profile.userId), { privacyVer: bstPrivacy.VER, privacyAt: serverTimestamp() }); user.privacyVer = bstPrivacy.VER; } catch (e) { toast('沒有存到，下次開啟會再問一次'); } return true; }
+      $('st-title').textContent = '需要同意個資使用'; $('st-msg').innerHTML = '你還沒有同意個資使用，所以暫時無法使用團員功能。<br>想繼續使用的話，請按下面的按鈕重新閱讀並同意。';
+      $('st-reason').classList.add('hidden'); const b = $('btn-resubmit'); b.textContent = '📄 重新閱讀並同意'; b.classList.remove('hidden');
+      b.onclick = () => { b.textContent = '重新填寫並送出'; location.reload(); };
+      show('v-status'); return false;
+    } finally { pvAsking = false; }
   }
   // 團員定位：完整管理員、開發者、被加入查看名單或綁定定位裝置的人才顯示按鈕（地圖頁會再檢查一次權限）
   let locateChecked = false;
@@ -990,6 +1006,8 @@
   };
 
   // ---------- 送出：先跟名冊比對 ----------
+  document.addEventListener('click', async ev => { if (!ev.target || ev.target.id !== 'reg-pv') return; ev.preventDefault();
+    if (window.bstPrivacy && await bstPrivacy.sheet('full')) $('reg-agree').checked = true; });
   $('btn-submit').onclick = async () => {
     const realName = $('reg-name').value.trim();
     const idCard = normId($('reg-id').value);
@@ -998,6 +1016,7 @@
     if (!/^[A-Z][1289]\d{8}$/.test(idCard)) return toast('身分證字號格式不正確');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return toast('請選擇出生日期');
     if (!regCert) return toast('請選擇證照類別');
+    if (!$('reg-agree').checked) return toast('請先勾選同意個資使用');
     const btn = $('btn-submit'); btn.disabled = true; btn.textContent = '驗證中…';
     const ref = doc(db, 'users', profile.userId);
     try {
@@ -1011,7 +1030,7 @@
 
       const dupBound = !!(roster && roster.boundUserId && roster.boundUserId !== profile.userId);
       const wasLeft = !!(roster && roster.left);
-      const base = { lineDisplayName: profile.displayName || '', pictureUrl: profile.pictureUrl || '', realName, idCard, birthday,
+      const base = { privacyVer: window.bstPrivacy ? bstPrivacy.VER : '', privacyAt: serverTimestamp(), lineDisplayName: profile.displayName || '', pictureUrl: profile.pictureUrl || '', realName, idCard, birthday,
         certification: regCert, category: regCert, warehouseCategory: regCert, dupBound, wasLeft };
       const existed = (await getDoc(ref)).exists();
       if (existed) {
