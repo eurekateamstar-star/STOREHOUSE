@@ -3111,7 +3111,9 @@
     // 同一個人填很多次 → 以最後一次為準（姓名去空白比對）
     const latest = {};
     (evRespCache[eid] || []).forEach(r => { const k = normName(r.name); if (!latest[k] || tsMs(r.createdAt || r.updatedAt) >= tsMs(latest[k].createdAt || latest[k].updatedAt)) latest[k] = r; });
-    const rs = Object.values(latest);
+    // 免選組的人（顧問、組長、教官團等）就算之前有填志願也不算
+    const skipS = new Set(e.grpSkip || []);
+    const rs = Object.values(latest).map(r => skipS.has(normName(r.name)) && (r.groups || []).length ? { ...r, groups: [], grpSkipped: true } : r);
     // 同名填很多次：可能是本人改答案，也可能是別人冒名 → 標出來（LINE 名稱不同特別提醒）
     const dupInfo = {}; (evRespCache[eid] || []).forEach(r => { const k = normName(r.name), d = dupInfo[k] || (dupInfo[k] = { n: 0, ln: new Set(), at: new Set() }); d.n++; d.ln.add(String(r.lineName || '').trim()); d.at.add(r.attend); });
     const dupTag = r => { const d = dupInfo[normName(r.name)]; if (!d || d.n < 2) return '';
@@ -3150,7 +3152,7 @@
         + ` data-fg="|${esc((r.groups || []).join('|'))}|" data-ff="|${esc(fin.join('|'))}|"`; };
     const UO = !!e.uniformOnly;   // 獨立團服登記：不顯示出席、抽籤、團費、午膳
     const card = r => { const ro = rosterOf(r); return `<div class="ev-rc" ${fAttr(r)}><div class="n">${avR(ro)}<b>${esc(r.name || '')}</b>${dupTag(r)}${UO ? '' : ` <span class="a">${ATT_SHORT[r.attend] || ''}</span> ${lotTag(r)} ${payTag(r)}`}</div>
-        <div class="s">${ro ? esc(rv(ro, 'position')) + '・' + esc(ro.cert || '') : '<span style="color:#b45309">未對應名冊</span>'}${r.lunch ? '　🍱 ' + esc(r.lunch) : ''}${r.lineName ? '　LINE：' + esc(r.lineName) : ''}</div>${r.uniform ? `<div class="x">👕 ${esc(uniText(r.uniform))}</div>` : ''}${r.groups && r.groups.length ? `<div class="x">🧩 ${esc(r.groups.join('、'))}</div>` : ''}
+        <div class="s">${ro ? esc(rv(ro, 'position')) + '・' + esc(ro.cert || '') : '<span style="color:#b45309">未對應名冊</span>'}${r.lunch ? '　🍱 ' + esc(r.lunch) : ''}${r.lineName ? '　LINE：' + esc(r.lineName) : ''}</div>${r.uniform ? `<div class="x">👕 ${esc(uniText(r.uniform))}</div>` : ''}${r.groups && r.groups.length ? `<div class="x">🧩 ${esc(r.groups.join('、'))}</div>` : ''}${r.grpSkipped ? '<div class="x" style="color:var(--sub)">🧩 免選組（之前填的志願不採計）</div>' : ''}
         ${r.reason ? `<div class="x">原因：${esc(r.reason)}</div>` : ''}${r.comment ? `<div class="x">意見：${esc(r.comment)}</div>` : ''}
         <div class="t">${esc(fmtAt(tsMs(r.createdAt || r.updatedAt)))}<span style="float:right"><button class="sbtn" data-rede="${r.id}" style="padding:4px 10px;font-size:12px;">編輯</button> <button class="sbtn red" data-rdel="${r.id}" style="padding:4px 10px;font-size:12px;">刪除</button></span></div></div>`; };
     const row = r => { const ro = rosterOf(r); return `<tr ${fAttr(r)}><td><div style="display:flex;align-items:center;gap:8px;">${avR(ro)}<div><b>${esc(r.name || '')}</b>${ro ? `<div style="font-size:11px;color:var(--sub)">${esc(rv(ro, 'position'))}・${esc(ro.cert || '')}</div>` : '<div style="font-size:11px;color:#b45309">未對應名冊</div>'}</div></div></td>

@@ -1078,7 +1078,7 @@ async function mySchedRoute(req, env, json) {
       if (e.askGroups) {
         const fin = gd ? (fobj(gd.fields).final || {}) : {};
         const GP = parseGroups(e.groupsText), order = GP.gs.map(g => g.n);
-        const picks = ((latest[myKey] || {}).groups || []).filter(Boolean);
+        const picks = (e.grpSkip || []).includes(myKey) ? [] : ((latest[myKey] || {}).groups || []).filter(Boolean);
         const led = GP.gs.filter(g => g.lead.some(l => leadKey(l.n) === myKey)).map(g => g.n);   // 組長／副組長＝自己帶的組
         const final = [...new Set([...led, ...Object.keys(fin).filter(g => fin[g] && fin[g][myKey])])].sort((a, b) => order.indexOf(a) - order.indexOf(b));
         const role = [...GP.core.filter(c => leadKey(c.n) === myKey).map(c => c.t), ...GP.gs.flatMap(g => g.lead.filter(l => leadKey(l.n) === myKey).map(l => g.n + ' ' + l.t))];
@@ -1165,10 +1165,11 @@ async function groupsRoute(req, env, json) {
       const latest = {}; rsp.forEach(x => { const k = normName(x.name); if (k && (!latest[k] || (x.createdAt || 0) >= (latest[k].createdAt || 0))) latest[k] = x; });
       const fin = gd ? (fobj(gd.fields).final || {}) : {};
       const att = Object.keys(latest).filter(k => ['yes', 'join'].includes(latest[k].attend));
-      const person = k => { const r = latest[k] || {}, ro = (roster || {})[k] || {}; return { k, name: r.name || k, attend: r.attend || '', picks: r.groups || [], cert: ro.cert || '', pos: ro.position || '' }; };
+      const skip = new Set(e.grpSkip || []), pk = k => skip.has(k) ? [] : (latest[k].groups || []);   // 免選組的人志願不算
+      const person = k => { const r = latest[k] || {}, ro = (roster || {})[k] || {}; return { k, name: r.name || k, attend: r.attend || '', picks: skip.has(k) ? [] : (r.groups || []), cert: ro.cert || '', pos: ro.position || '' }; };
       const groups = mine.map(g => {
         const f = fin[g.n] || {};
-        const ks = [...new Set([...att.filter(k => (latest[k].groups || []).includes(g.n)), ...Object.keys(f)])];
+        const ks = [...new Set([...att.filter(k => pk(k).includes(g.n)), ...Object.keys(f)])];
         return eid ? { n: g.n, lead: g.lead, people: ks.map(k => ({ ...person(k), ok: f[k] || '' })) }
           : { n: g.n, picked: ks.length, ok: Object.keys(f).length };
       });
