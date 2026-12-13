@@ -3149,10 +3149,10 @@
     const dmap = evDraw[eid] || {}, pmap = evPaid[eid] || {};
     const avR = ro => { const u = ro && ro.boundUserId && userById(ro.boundUserId); return u && u.pictureUrl ? `<img class="ev-av" src="${esc(u.pictureUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
     const lotTag = r => { if (r.attend === 'no') return ''; const v = dmap[normName(r.name)]; return v ? `<span class="ev-tag lot">🎲 ${esc(v)}</span>` : '<span class="ev-tag none">未抽籤</span>'; };
-    const payTag = r => { const v = pmap[normName(r.name)];
-      if (v === 'free') return '<span class="ev-tag" style="background:#eef2f7;color:#475569">🆓 免繳</span>';
+    const payTag = r => { const k = normName(r.name), v = pmap[k], at = `data-pay="${esc(k)}" data-pno="${r.attend === 'no' ? 1 : ''}" style="cursor:pointer;`;
+      if (v === 'free') return `<span class="ev-tag" ${at}background:#eef2f7;color:#475569" title="點一下改回要繳">🆓 免繳</span>`;
       if (r.attend === 'no' && v !== 'due' && !isPaidV(v)) return '';
-      return isPaidV(v) ? '<span class="ev-tag paid">✅ 已繳</span>' : '<span class="ev-tag unpaid">未繳</span>'; };
+      return isPaidV(v) ? `<span class="ev-tag paid" ${at}" title="點一下改回未繳">✅ 已繳</span>` : `<span class="ev-tag unpaid" ${at}" title="點一下改成已繳">${r.attend === 'no' ? '💰 要繳・' : ''}未繳</span>`; };
     const fin0 = evGrpFin[eid] || {};
     const certCat = ro => { if (!ro) return '未對應'; const c = certKey(ro.cert); return c.includes('EMTP') ? 'EMT-P' : c.includes('EMT2') ? 'EMT-2' : c.includes('EMT1') ? 'EMT-1' : c.includes('護理') ? '護理師' : c.includes('醫師') ? '醫師' : '其他'; };
     const fAttr = r => { const ro = rosterOf(r), k = normName(r.name), u = r.uniform;
@@ -3229,6 +3229,15 @@
     if ($('ev-grpb')) $('ev-grpb').onclick = () => openGroupBoard(e.id);
     document.querySelectorAll('[data-rede]').forEach(b => b.onclick = () => openRespForm(e, (evRespCache[eid] || []).find(x => x.id === b.dataset.rede)));
     if ($('ev-madd')) $('ev-madd').onclick = () => openManualAdd(e);
+    // 點團費標籤：未繳 → 已繳；已繳／免繳 → 未繳（不參與的人改回「要繳・未繳」）
+    document.querySelectorAll('[data-pay]').forEach(b => b.onclick = async ev0 => {
+      ev0.stopPropagation(); const k = b.dataset.pay, pd = { ...(evPaid[eid] || {}) }, v = pd[k], nm = b.closest('.ev-rc,tr')?.querySelector('b')?.textContent || '';
+      const toPaid = !isPaidV(v) && v !== 'free';
+      if (!(await dialog({ title: toPaid ? `${nm} 已繳團費？` : `${nm} 改回未繳？`, msg: toPaid ? '標記成「✅ 已繳」。' : '團費狀態改回「未繳」。', okText: toPaid ? '已繳' : '改回未繳' }))) return;
+      if (toPaid) pd[k] = Date.now(); else if (b.dataset.pno) pd[k] = 'due'; else delete pd[k];
+      evPaid[eid] = pd;
+      try { await saveDraw(eid, { ...(evDraw[eid] || {}) }, { ...(evDrawBy[eid] || {}) }, { ...(evOver[eid] || {}) }); toast(toPaid ? '✅ 已繳' : '已改回未繳'); renderEventDetail(eid); } catch (err) { console.error(err); toast('❌ 儲存失敗'); }
+    });
     document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = async () => {
       const r0 = (evRespCache[eid] || []).find(x => x.id === b.dataset.rdel); if (!r0) return;
       const same = (evRespCache[eid] || []).filter(x => normName(x.name) === normName(r0.name));
