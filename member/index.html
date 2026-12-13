@@ -5115,7 +5115,7 @@
       const ppl = groups[g]; if (!ppl.length) return;
       // 每組一個工作表：先簽到表、再繳費紀錄。每頁 20 人，換頁時標題和表頭會重印一次；一張表印完才換下一張
       const PER = 20;
-      const nHun = ppl.filter(p => p.r.attend !== 'join' && (p.r.lunch || '').startsWith('葷')).length, nVeg = ppl.filter(p => p.r.attend !== 'join' && (p.r.lunch || '').startsWith('素')).length, nFee = 2500 * ppl.length;
+      const nHun = ppl.filter(p => p.r.attend !== 'join' && (p.r.lunch || '').startsWith('葷')).length, nVeg = ppl.filter(p => p.r.attend !== 'join' && (p.r.lunch || '').startsWith('素')).length, nFee = 2500 * ppl.filter(p => (evPaid[eid] || {})[p.key] !== 'free').length;
       const ws = wb.addWorksheet(g.replace(/[\\/?*[\]:]/g, '').slice(0, 31), { pageSetup: { orientation: 'portrait', paperSize: 9, fitToPage: false, scale: 100, horizontalCentered: true,
         margins: { left: .35, right: .35, top: .45, bottom: .5, header: .2, footer: .25 } }, headerFooter: { oddFooter: '&C第 &P 頁，共 &N 頁' } });
       ws.columns = [8, 18, 26, 15, 15, 16].map(w => ({ width: w }));
@@ -5146,7 +5146,7 @@
         return [i + 1, p.name, '', lunch.startsWith('葷') ? 1 : lunch === '自行處理' ? '不訂餐' : null, lunch.startsWith('素') ? 1 : null, ''];
       }, (a, z) => [null, '合計', null, { formula: `SUM(D${a}:D${z})`, result: nHun }, { formula: `SUM(E${a}:E${z})`, result: nVeg }, null]);
       block('繳費紀錄表', ['序 號', '姓名', '團費', '服裝', '合計', '收費確認'],
-        (p, i, rn) => { const u = uniAmt(p.r); return [i + 1, p.name, 2500, u || null, { formula: `SUM(C${rn}:D${rn})`, result: 2500 + u }, (evPaid[eid] || {})[p.key] ? '✔ 已繳' : '']; },
+        (p, i, rn) => { const u = uniAmt(p.r), v = (evPaid[eid] || {})[p.key], fr = v === 'free', fee = fr ? 0 : 2500; return [i + 1, p.name, fee, u || null, { formula: `SUM(C${rn}:D${rn})`, result: fee + u }, fr ? '免繳' : isPaidV(v) ? '✔ 已繳' : '']; },
         (a, z) => { const uT = ppl.reduce((x, p) => x + uniAmt(p.r), 0); return [null, '合計', { formula: `SUM(C${a}:C${z})`, result: nFee }, { formula: `SUM(D${a}:D${z})`, result: uT }, { formula: `SUM(E${a}:E${z})`, result: nFee + uT }, null]; });
       ws.pageSetup.printArea = `A1:F${cur}`;
       totals.push([g, ws.name, tr, ppl.length, nHun, nVeg]);
