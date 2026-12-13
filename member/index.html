@@ -3881,7 +3881,7 @@
       const r2 = ppl.map((p, i) => { const u = uniAmt(p.r), it = p.r.uniform ? uniItems(p.r.uniform) : { shirts: [], pants: [] }; uSum += u;
         const sz = [it.shirts.length ? '衣 ' + cntTxt(it.shirts) : '', it.pants.length ? '褲 ' + cntTxt(it.pants) : ''].filter(Boolean).join('<br>');
         const fr = paid[p.key] === 'free', fee = fr ? 0 : 2500; feeSum += fee;
-        return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${fr ? '免繳' : 2500}</td><td>${u ? u : ''}</td><td>${fee + u}</td><td>${fr ? '免繳' : isPaidV(paid[p.key]) ? '✔ 已繳' : ''}</td></tr>`; });
+        return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${fr ? '' : 2500}</td><td>${u ? u : ''}</td><td>${fr && !u ? '' : fee + u}</td><td>${fr ? '' : isPaidV(paid[p.key]) ? '✔ 已繳' : ''}</td></tr>`; });
       paged('繳費紀錄表', g, [['序號', 9], ['姓名', 19], ['團費', 16], ['服裝', 16], ['合計', 18], ['收費確認', 22]], r2, ['', '合計', feeSum, uSum || '', feeSum + uSum, `已繳 ${ppl.filter(p => isPaidV(paid[p.key])).length}`]);
       sum.push([g, hun, veg, ppl.length]);
     });
@@ -5155,7 +5155,7 @@
         return [i + 1, p.name, '', lunch.startsWith('葷') ? 1 : lunch === '自行處理' ? '不訂餐' : null, lunch.startsWith('素') ? 1 : null, ''];
       }, (a, z) => [null, '合計', null, { formula: `SUM(D${a}:D${z})`, result: nHun }, { formula: `SUM(E${a}:E${z})`, result: nVeg }, null]);
       block('繳費紀錄表', ['序 號', '姓名', '團費', '服裝', '合計', '收費確認'],
-        (p, i, rn) => { const u = uniAmt(p.r), v = (evPaid[eid] || {})[p.key], fr = v === 'free', fee = fr ? 0 : 2500; return [i + 1, p.name, fee, u || null, { formula: `SUM(C${rn}:D${rn})`, result: fee + u }, fr ? '免繳' : isPaidV(v) ? '✔ 已繳' : '']; },
+        (p, i, rn) => { const u = uniAmt(p.r), v = (evPaid[eid] || {})[p.key], fr = v === 'free', fee = fr ? 0 : 2500; return [i + 1, p.name, fr ? null : fee, u || null, fr && !u ? null : { formula: `SUM(C${rn}:D${rn})`, result: fee + u }, fr ? '' : isPaidV(v) ? '✔ 已繳' : '']; },
         (a, z) => { const uT = ppl.reduce((x, p) => x + uniAmt(p.r), 0); return [null, '合計', { formula: `SUM(C${a}:C${z})`, result: nFee }, { formula: `SUM(D${a}:D${z})`, result: uT }, { formula: `SUM(E${a}:E${z})`, result: nFee + uT }, null]; });
       ws.pageSetup.printArea = `A1:F${cur}`;
       totals.push([g, ws.name, tr, ppl.length, nHun, nVeg]);
