@@ -34,6 +34,24 @@
       .sos119:active { transform: scale(.94); }
       .sos119-ic { width: 21px; height: 21px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
       @keyframes sos119p { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.5), 0 3px 8px rgba(220,38,38,.35); } 70% { box-shadow: 0 0 0 9px rgba(220,38,38,0), 0 3px 8px rgba(220,38,38,.35); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0), 0 3px 8px rgba(220,38,38,.35); } }
+      #sosSheet { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+      #sosSheet.on { opacity: 1; pointer-events: auto; }
+      #sosSheet .sos-card { width: 100%; max-width: 430px; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s; box-sizing: border-box; }
+      #sosSheet.on .sos-card { transform: none; }
+      .sos-tt { font-size: 19px; font-weight: 900; color: #111; text-align: center; }
+      .sos-st { font-size: 13px; color: #888; text-align: center; margin: 2px 0 14px; }
+      .sos-opt { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; padding: 14px; margin-bottom: 10px; text-align: left; font-family: inherit; cursor: pointer; }
+      .sos-opt.r { background: #fef2f2; border: 2px solid #fecaca; }
+      .sos-opt.b { background: #eff6ff; border: 2px solid #bfdbfe; }
+      .sos-opt:active { transform: scale(.98); }
+      .sos-ic { font-size: 26px; flex: none; }
+      .sos-tx { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+      .sos-tx b { font-size: 17px; color: #111; }
+      .sos-tx small { font-size: 12.5px; color: #666; }
+      .sos-go { flex: none; color: #fff; font-weight: 900; font-size: 15px; padding: 9px 16px; border-radius: 12px; }
+      .sos-opt.r .sos-go { background: #dc2626; }
+      .sos-opt.b .sos-go { background: #2563eb; }
+      .sos-cancel { width: 100%; border: 0; background: #f3f4f6; color: #374151; font-weight: 800; font-size: 15px; padding: 13px; border-radius: 14px; font-family: inherit; }
       .header-sub { font-size: 14px; font-weight: 600; color: #888; text-align: right; }
       .header-org-name { font-size: 10px; font-weight: 600; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
       
@@ -3549,10 +3567,30 @@
       document.getElementById('confirmOverlay').style.display = 'none';
       if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(ok); }
     };
-    window.call119 = async function() {
-      if (!(await window.showConfirm('📞 撥打 119？', '確定要撥打 119 緊急電話嗎？', '撥打'))) return;
-      try { if (window.liff && liff.isInClient && liff.isInClient()) { liff.openWindow({ url: 'tel:119', external: true }); return; } } catch (e) {}
-      location.href = 'tel:119';
+    // 緊急撥號：119／童綜合救護車
+    const SOS_LINES = [
+      { tel: '119', name: '119 消防救護', sub: '危及生命・最快派車', cls: 'r' },
+      { tel: '0800557995', name: '童綜合 救護車', sub: '0800-557-995（24 小時免費）', cls: 'b' }
+    ];
+    const sosDial = tel => {
+      try { if (window.liff && liff.isInClient && liff.isInClient()) { liff.openWindow({ url: 'tel:' + tel, external: true }); return; } } catch (e) {}
+      location.href = 'tel:' + tel;
+    };
+    window.call119 = function() {
+      let m = document.getElementById('sosSheet');
+      if (!m) {
+        m = document.createElement('div'); m.id = 'sosSheet';
+        m.innerHTML = '<div class="sos-card"><div class="sos-tt">📞 緊急撥號</div><div class="sos-st">選擇要撥打的電話</div>' +
+          SOS_LINES.map(l => `<button type="button" class="sos-opt ${l.cls}" data-tel="${l.tel}"><span class="sos-ic">${l.cls === 'r' ? '🚨' : '🚑'}</span><span class="sos-tx"><b>${l.name}</b><small>${l.sub}</small></span><span class="sos-go">撥打</span></button>`).join('') +
+          '<button type="button" class="sos-cancel">取消</button></div>';
+        m.addEventListener('click', e => {
+          const b = e.target.closest('.sos-opt');
+          if (b) { m.classList.remove('on'); sosDial(b.dataset.tel); return; }
+          if (e.target === m || e.target.closest('.sos-cancel')) m.classList.remove('on');
+        });
+        document.body.appendChild(m);
+      }
+      requestAnimationFrame(() => m.classList.add('on'));
     };
     window.showConfirm = function(title, msg, okText) {
       return new Promise(resolve => {
