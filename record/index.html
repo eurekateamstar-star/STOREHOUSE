@@ -123,10 +123,15 @@
       .ho-card { padding: 14px 16px 16px; }
       .ho-lb { font-size: 14px; font-weight: 900; color: #5a504c; margin: 14px 0 7px; display: flex; align-items: baseline; gap: 6px; }
       .ho-lb:first-child { margin-top: 0; }
+      #hoMore .ho-lb:first-child { margin-top: 16px; }
       .ho-lb small { font-size: 11.5px; font-weight: 700; color: #a8a09c; }
       .ho-card .ho-in, .ho-card input.ho-in[type=text] { width: 100%; text-align: left; margin: 0; box-sizing: border-box; border: 1.5px solid #f0d9c8; border-radius: 12px; padding: 11px 13px; font-size: 15px; font-family: inherit; color: #333; background: #fff; outline: none; }
       .ho-in:focus { border-color: #ee8a4c; }
       .ho-ta { height: 64px; resize: none; line-height: 1.5; }
+      .ho-tg { display: flex; gap: 8px; }
+      .ho-t { flex: 1; border: 1.5px solid #ead9cf; background: #fff; color: #4b4340; border-radius: 12px; padding: 11px 8px; font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .ho-t.on { background: #5a504c; border-color: #5a504c; color: #fff; }
+      .ho-t.on[data-ht="1"] { background: #c9504f; border-color: #c9504f; }
       .ho-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
       .ho-c { border: 1.5px solid #ead9cf; background: #fff; color: #4b4340; border-radius: 12px; padding: 9px 12px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; text-align: left; line-height: 1.3; -webkit-tap-highlight-color: transparent; }
       .ho-c.on { background: #c9504f; border-color: #c9504f; color: #fff; box-shadow: 0 3px 8px rgba(201,80,79,.3); }
@@ -963,12 +968,16 @@
           <div class="card ho-card">
             <div class="ho-lb">處理團員<i class="req">*</i></div>
             <textarea name="handoverInfo" class="ho-in ho-ta" placeholder="例：楊小馬、王大明"></textarea>
-            <div class="ho-lb">後送車輛<small>選填，沒有後送就不用點</small></div>
+            <div class="ho-lb">有沒有後送？</div>
+            <div class="ho-tg"><button type="button" class="ho-t" data-ht="0">沒有後送</button><button type="button" class="ho-t" data-ht="1">🚑 有後送</button></div>
+            <div id="hoMore" style="display:none">
+            <div class="ho-lb">後送車輛<small>點一個，或在下面打字</small></div>
             <div class="ho-chips" data-ho="transportCar"><button type="button" class="ho-c">慈昕醫護 1 號車（進香專用救護）</button><button type="button" class="ho-c">通霄 91 分隊救護車</button><button type="button" class="ho-c">苑裡 91 分隊救護車</button><button type="button" class="ho-c">現場醫護站處置／無須後送</button></div>
             <input type="hidden" name="transportCar"><input type="text" class="ho-in ho-oth" data-for="transportCar" maxlength="40" placeholder="其他車輛，直接打字（例：大甲91救護車）">
             <div class="ho-lb">送往醫院<small>選填</small></div>
             <div class="ho-chips" data-ho="transportHosp"><button type="button" class="ho-c">童綜合醫院（梧棲院區－重度級）</button><button type="button" class="ho-c">光田綜合醫院（通霄分院）</button><button type="button" class="ho-c">苑裡李綜合醫院</button><button type="button" class="ho-c">現場醫護站留觀／自行調適</button></div>
             <input type="hidden" name="transportHosp"><input type="text" class="ho-in ho-oth" data-for="transportHosp" maxlength="40" placeholder="其他醫院，直接打字">
+            </div>
           </div>
 
           <div class="section-header stp-head" data-step="photos"><span class="stp">13</span><span>現場照片</span><small>選填，最多 2 張</small></div>
@@ -3430,13 +3439,21 @@
     }
 
     // ★ 後送車輛／送往醫院：點選（再點一次取消），選單沒有的打在下面那格
+    let hoOpen = null;   // null＝還沒選、false＝沒有後送、true＝有後送
     window.hoSync = function() {
       const f = document.getElementById('ambulanceForm'); if (!f) return;
+      if (f.elements.transportCar.value || f.elements.transportHosp.value) hoOpen = true;
+      const more = document.getElementById('hoMore'); if (more) more.style.display = hoOpen ? '' : 'none';
+      document.querySelectorAll('.ho-t').forEach(b => b.classList.toggle('on', hoOpen !== null && (b.dataset.ht === '1') === hoOpen));
       document.querySelectorAll('.ho-chips').forEach(box => { const v = (f.elements[box.dataset.ho] || {}).value || '', chips = [...box.querySelectorAll('.ho-c')];
         chips.forEach(b => b.classList.toggle('on', b.textContent === v));
         const oth = document.querySelector(`.ho-oth[data-for="${box.dataset.ho}"]`); if (oth && document.activeElement !== oth) oth.value = chips.some(b => b.textContent === v) ? '' : v; });
     };
     document.addEventListener('click', ev => {
+      const t = ev.target.closest('.ho-t');
+      if (t) { const f = document.getElementById('ambulanceForm'); hoOpen = t.dataset.ht === '1';
+        if (!hoOpen) { f.elements.transportCar.value = ''; f.elements.transportHosp.value = ''; document.querySelectorAll('.ho-oth').forEach(o => o.value = ''); }
+        window.hoSync(); try { f.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} return; }
       const b = ev.target.closest('.ho-c'); if (!b) return;
       const box = b.closest('.ho-chips'), f = document.getElementById('ambulanceForm'), inp = f.elements[box.dataset.ho];
       inp.value = inp.value === b.textContent ? '' : b.textContent;
@@ -3451,7 +3468,7 @@
       document.querySelectorAll('.field-error').forEach(e => e.classList.remove('field-error'));
       document.getElementById('ambulanceForm').reset();
       try { window.pvUpdate(); } catch (e) {}
-      try { window.hoSync(); } catch (e) {}
+      try { hoOpen = null; window.hoSync(); } catch (e) {}
       
       // 保留已經帶入的人員姓名
       const cachedUserStr = localStorage.getItem('sfc_user_cache');
@@ -3521,7 +3538,7 @@
       setv('armband', P.armband === '無' ? '' : P.armband);
       setv('pPhone', P.phone === '無' ? '' : P.phone);
       setv('mainComplaint', S.mainComplaint);
-      setv('handoverInfo', F.handoverInfo); setv('transportCar', F.transportCar); setv('transportHosp', F.transportHosp); try { window.hoSync(); } catch (e) {}
+      setv('handoverInfo', F.handoverInfo); setv('transportCar', F.transportCar); setv('transportHosp', F.transportHosp); try { hoOpen = (F.transportCar || F.transportHosp) ? true : (F.handoverInfo ? false : null); window.hoSync(); } catch (e) {}
 
       applyCheckGroup('problems', S.problems, 'problemOtherCheckbox', 'problemOtherLabel', 'problemOtherValue');
       applyCheckGroup('treatment', T.actions, 'treatmentOtherCheckbox', 'treatmentOtherLabel', 'treatmentOtherValue');
