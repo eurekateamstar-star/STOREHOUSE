@@ -2510,6 +2510,8 @@
   const ATT = [['yes', '✅ 出席', ''], ['join', '⚠️ 無法出席，但要參與團隊進香', '有不可抗力原因，請在下方說明，交由幹部團決議通融方案'], ['no', '❌ 不出席，也不參與團隊進香', '']];
   const ATT_SHORT = { yes: '✅ 出席', join: '⚠️ 不出席但參與進香', no: '❌ 不參與' };
   const LUNCH = ['葷', '素（方便素）', '自行處理'];
+  // 團費狀態：時間戳＝已繳、'free'＝免繳、'due'＝不參與但要繳
+  const isPaidV = v => !!v && v !== 'free' && v !== 'due';
   const eventLink = id => `https://tsushin-buishatun.pages.dev/attend/?e=${encodeURIComponent(id)}`;   // 公開表單：不用先綁團員專區
   let evPaid = {}, drPayMode = false, evSched = {}, schedOpen = false, schSel = null, schPk = null, attOpen = false, attBrush = null, schFold = (() => { try { return JSON.parse(localStorage.getItem('schFold') || '{}'); } catch (e) { return {}; } })(), carOpen = false, mealOpen = false, evSelf = {};
   let evDraw = {}, evDrawBy = {}, evOver = {}, evGrpFin = {}, evLead = {}, drawSheetEid = null, drSel = null;
@@ -3136,7 +3138,7 @@
     // 排序：點表頭（姓名等文字用筆畫）；再點一次反過來
     const STROKE = new Intl.Collator('zh-Hant-TW', { numeric: true }), dm0 = evDraw[eid] || {}, pm0 = evPaid[eid] || {};
     const SK = { name: r => r.name || '', att: r => ({ yes: 1, join: 2, no: 3 })[r.attend] || 9, lot: r => r.attend === 'no' ? 9 : ({ 前: 1, 中: 2, 後: 3 })[dm0[normName(r.name)]] || 5,
-      pay: r => r.attend === 'no' ? 9 : pm0[normName(r.name)] ? 2 : 1, lunch: r => r.lunch || '', uni: r => -((r.uniform || {}).total || 0), grp: r => (r.groups || []).join('、'),
+      pay: r => pm0[normName(r.name)] === 'free' ? 3 : r.attend === 'no' ? 9 : isPaidV(pm0[normName(r.name)]) ? 2 : 1, lunch: r => r.lunch || '', uni: r => -((r.uniform || {}).total || 0), grp: r => (r.groups || []).join('、'),
       reason: r => r.reason || '', comment: r => r.comment || '', line: r => r.lineName || '', time: r => -tsMs(r.createdAt || r.updatedAt),
       cert: r => { const ro = rosterOf(r); return ro ? (ro.cert || '') : '~'; } };
     const shown = shown0.slice().sort((a, b) => { const f = SK[evSort.k] || SK.time, x = f(a), y = f(b);
@@ -3147,18 +3149,21 @@
     const dmap = evDraw[eid] || {}, pmap = evPaid[eid] || {};
     const avR = ro => { const u = ro && ro.boundUserId && userById(ro.boundUserId); return u && u.pictureUrl ? `<img class="ev-av" src="${esc(u.pictureUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
     const lotTag = r => { if (r.attend === 'no') return ''; const v = dmap[normName(r.name)]; return v ? `<span class="ev-tag lot">🎲 ${esc(v)}</span>` : '<span class="ev-tag none">未抽籤</span>'; };
-    const payTag = r => r.attend === 'no' ? '' : pmap[normName(r.name)] ? '<span class="ev-tag paid">✅ 已繳</span>' : '<span class="ev-tag unpaid">未繳</span>';
+    const payTag = r => { const v = pmap[normName(r.name)];
+      if (v === 'free') return '<span class="ev-tag" style="background:#eef2f7;color:#475569">🆓 免繳</span>';
+      if (r.attend === 'no' && v !== 'due' && !isPaidV(v)) return '';
+      return isPaidV(v) ? '<span class="ev-tag paid">✅ 已繳</span>' : '<span class="ev-tag unpaid">未繳</span>'; };
     const fin0 = evGrpFin[eid] || {};
     const certCat = ro => { if (!ro) return '未對應'; const c = certKey(ro.cert); return c.includes('EMTP') ? 'EMT-P' : c.includes('EMT2') ? 'EMT-2' : c.includes('EMT1') ? 'EMT-1' : c.includes('護理') ? '護理師' : c.includes('醫師') ? '醫師' : '其他'; };
     const fAttr = r => { const ro = rosterOf(r), k = normName(r.name), u = r.uniform;
       const fin = Object.keys(fin0).filter(g => fin0[g] && fin0[g][k]);
       return `data-fs="${esc([r.name, r.lineName, r.comment, r.reason, ro && ro.cert, ro && rv(ro, 'position'), (r.groups || []).join(' '), r.lunch].filter(Boolean).join(' ').toLowerCase())}" data-fc="${esc(certCat(ro))}"`
-        + ` data-fl="${r.attend === 'no' ? '' : dmap[k] ? 'y' : 'n'}" data-fp="${r.attend === 'no' ? '' : pmap[k] ? 'y' : 'n'}" data-fu="${!u ? 'none' : u.member === 'new' ? 'new' : u.buy ? 'buy' : 'none'}"`
+        + ` data-fl="${r.attend === 'no' ? '' : dmap[k] ? 'y' : 'n'}" data-fp="${pmap[k] === 'free' ? 'f' : r.attend === 'no' && pmap[k] !== 'due' && !isPaidV(pmap[k]) ? '' : isPaidV(pmap[k]) ? 'y' : 'n'}" data-fu="${!u ? 'none' : u.member === 'new' ? 'new' : u.buy ? 'buy' : 'none'}"`
         + ` data-fg="|${esc((r.groups || []).join('|'))}|" data-ff="|${esc(fin.join('|'))}|"`; };
     const UO = !!e.uniformOnly;   // 獨立團服登記：不顯示出席、抽籤、團費、午膳
     const card = r => { const ro = rosterOf(r); return `<div class="ev-rc" ${fAttr(r)}><div class="n">${avR(ro)}<b>${esc(r.name || '')}</b>${dupTag(r)}${UO ? '' : ` <span class="a">${ATT_SHORT[r.attend] || ''}</span> ${lotTag(r)} ${payTag(r)}`}</div>
         <div class="s">${ro ? esc(rv(ro, 'position')) + '・' + esc(ro.cert || '') : '<span style="color:#b45309">未對應名冊</span>'}${r.lunch ? '　🍱 ' + esc(r.lunch) : ''}${r.lineName ? '　LINE：' + esc(r.lineName) : ''}</div>${r.uniform ? `<div class="x">👕 ${esc(uniText(r.uniform))}</div>` : ''}${r.groups && r.groups.length ? `<div class="x">🧩 ${esc(r.groups.join('、'))}</div>` : ''}${r.grpSkipped ? '<div class="x" style="color:var(--sub)">🧩 免選組（之前填的志願不採計）</div>' : ''}
-        ${r.reason ? `<div class="x">原因：${esc(r.reason)}</div>` : ''}${r.comment ? `<div class="x">意見：${esc(r.comment)}</div>` : ''}
+        ${r.reason ? `<div class="x">原因：${esc(r.reason)}</div>` : ''}${r.note ? `<div class="x" style="color:#7c2d12">📝 ${esc(r.note)}</div>` : ''}${r.comment ? `<div class="x">意見：${esc(r.comment)}</div>` : ''}
         <div class="t">${esc(fmtAt(tsMs(r.createdAt || r.updatedAt)))}<span style="float:right"><button class="sbtn" data-rede="${r.id}" style="padding:4px 10px;font-size:12px;">編輯</button> <button class="sbtn red" data-rdel="${r.id}" style="padding:4px 10px;font-size:12px;">刪除</button></span></div></div>`; };
     const row = r => { const ro = rosterOf(r); return `<tr ${fAttr(r)}><td><div style="display:flex;align-items:center;gap:8px;">${avR(ro)}<div><b>${esc(r.name || '')}</b>${ro ? `<div style="font-size:11px;color:var(--sub)">${esc(rv(ro, 'position'))}・${esc(ro.cert || '')}</div>` : '<div style="font-size:11px;color:#b45309">未對應名冊</div>'}</div></div></td>
         ${UO ? '' : `<td>${ATT_SHORT[r.attend] || ''}</td><td>${lotTag(r)}</td><td>${payTag(r)}</td><td>${esc(r.lunch || '')}</td>`}<td style="font-size:12px;min-width:120px">${r.uniform ? uniCell(r.uniform) : ''}</td>${e.askGroups && !UO ? `<td style="font-size:12px;min-width:90px">${esc((r.groups || []).join('、'))}</td>` : ''}${UO ? '' : `<td>${esc(r.reason || '')}</td><td>${esc(r.comment || '')}</td>`}<td style="font-size:12px">${esc(r.lineName || '')}</td><td style="font-size:11px;color:var(--sub);white-space:nowrap">${esc(fmtAt(tsMs(r.createdAt || r.updatedAt)))}</td>
@@ -3171,7 +3176,7 @@
         <div class="join-link" style="margin-top:10px;"><div><b>🔗 回覆連結（傳到 LINE 群組）</b><div class="u">${esc(eventLink(e.id))}</div></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="sbtn" id="ev-share" style="background:#06c755;color:#fff">📤 分享連結</button><button class="sbtn" id="ev-copy">複製連結</button>
           <button class="sbtn ${e.open ? 'red' : 'green'}" id="ev-toggle">${e.open ? '截止回覆' : '重新開放'}</button>
-          <button class="sbtn violet" id="ev-edit">編輯</button><button class="sbtn" id="ev-csv">⬇ 匯出</button></div>
+          <button class="sbtn violet" id="ev-edit">編輯</button><button class="sbtn" id="ev-csv">⬇ 匯出</button>${UO ? '' : '<button class="sbtn" id="ev-madd" style="background:#0f766e;color:#fff">➕ 手動加入</button>'}</div>
           <div style="display:${UO ? 'none' : 'flex'}; gap:6px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(0,0,0,.12);">
             <button class="sbtn" id="ev-draw" style="background:linear-gradient(90deg,#D65A68,#F08339);color:#fff;">👥 分組名單・抽籤・簽到表</button>
             ${e.askGroups ? '<button class="sbtn" id="ev-grpb" style="background:#ea580c;color:#fff;">🧩 選組確認</button>' : ''}
@@ -3189,7 +3194,7 @@
         return `<div class="ev-fbar"><input id="ev-fq" type="search" placeholder="🔍 搜尋姓名、LINE、意見、組別…">
           ${sel('ev-fc', '證照：全部', ['EMT-1', 'EMT-2', 'EMT-P', '護理師', '醫師', '其他', '未對應'].map(x => [x, x]))}
           <span style="display:${UO ? 'none' : 'contents'}">${sel('ev-fl', '抽籤：全部', [['n', '未抽籤'], ['y', '已抽籤']])}
-          ${sel('ev-fp', '團費：全部', [['n', '未繳'], ['y', '已繳']])}</span>
+          ${sel('ev-fp', '團費：全部', [['n', '未繳'], ['y', '已繳'], ['f', '免繳']])}</span>
           ${e.askUniform ? sel('ev-fu', '團服：全部', [['new', '新團員'], ['buy', '舊團員加購'], ['none', '沒訂']]) : ''}
           ${G.length ? sel('ev-fg', '選組：全部', [['_none', '沒選組'], ...G.map(g => ['p:' + g, '選了 ' + g]), ['_nofin', '還沒確認組別'], ...G.map(g => ['f:' + g, '確認在 ' + g])]) : ''}
           <select id="ev-fs" class="ev-fsel">${[['time', '排序：回覆時間（新→舊）'], ['name', '排序：姓名筆畫'], ['cert', '排序：證照'], ['att', '排序：出席'], ['lot', '排序：抽籤'], ['pay', '排序：團費'], ['uni', '排序：團服金額'], ...(e.askGroups ? [['grp', '排序：選組']] : []), ['line', '排序：LINE 名稱']].map(([v, t]) => `<option value="${v}" ${evSort.k === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -3223,6 +3228,7 @@
     $('ev-draw').onclick = () => openDrawSheet(e.id);
     if ($('ev-grpb')) $('ev-grpb').onclick = () => openGroupBoard(e.id);
     document.querySelectorAll('[data-rede]').forEach(b => b.onclick = () => openRespForm(e, (evRespCache[eid] || []).find(x => x.id === b.dataset.rede)));
+    if ($('ev-madd')) $('ev-madd').onclick = () => openManualAdd(e);
     document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = async () => {
       const r0 = (evRespCache[eid] || []).find(x => x.id === b.dataset.rdel); if (!r0) return;
       const same = (evRespCache[eid] || []).filter(x => normName(x.name) === normName(r0.name));
@@ -3715,7 +3721,7 @@
     const missing = DRAW_GROUPS.reduce((n, g) => n + groups[g].filter(p => !map[p.key]).length, 0);
     const done = total - missing;
     const avOf = p => { const u = p.ro && p.ro.boundUserId && userById(p.ro.boundUserId); return u && u.pictureUrl ? `<img class="dr-av" src="${esc(u.pictureUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
-    const nm = p => `<button class="dr-n ${drSel === p.key ? 'sel' : ''} ${(evPaid[eid] || {})[p.key] ? 'paid' : ''}" data-dk="${esc(p.key)}">${avOf(p)}${esc(p.name)}${p.r.attend === 'join' ? '<i>請假</i>' : ''}${by2[p.key] === 'admin' ? '<i class="ad">代抽</i>' : ''}${over[p.key] ? '<i class="mv">手動</i>' : ''}</button>`;
+    const nm = p => `<button class="dr-n ${drSel === p.key ? 'sel' : ''} ${isPaidV((evPaid[eid] || {})[p.key]) ? 'paid' : ''}" data-dk="${esc(p.key)}">${avOf(p)}${esc(p.name)}${p.r.attend === 'join' ? '<i>請假</i>' : ''}${by2[p.key] === 'admin' ? '<i class="ad">代抽</i>' : ''}${over[p.key] ? '<i class="mv">手動</i>' : ''}</button>`;
     const editor = (p, g) => `<div class="dr-ed">
         <div class="dr-ed-t">✏️ ${esc(p.name)}　<span>${esc(p.ro ? rv(p.ro, 'position') + '・' + (p.ro.cert || '') : '未對應名冊')}</span></div>
         <div class="dr-ed-l">換到哪一組</div>
@@ -3726,13 +3732,13 @@
           <button class="dr-c" data-sl="__rand" style="background:linear-gradient(90deg,#D65A68,#F08339);color:#fff;border:none;">🎲 代抽籤</button>
           ${map[p.key] ? '<button class="dr-c" data-sl="__clear">清除</button>' : ''}</div>
         <div class="dr-ed-l">團費</div>
-        <div class="dr-chips"><button class="dr-c ${(evPaid[eid] || {})[p.key] ? 'on' : ''}" data-paid="1" style="${(evPaid[eid] || {})[p.key] ? 'background:#16a34a;border-color:#16a34a;' : ''}">${(evPaid[eid] || {})[p.key] ? '✅ 已繳團費' : '☐ 未繳團費（點一下改成已繳）'}</button></div>
+        <div class="dr-chips">${(evPaid[eid] || {})[p.key] === 'free' ? '<button class="dr-c" data-paid="1" style="background:#64748b;border-color:#64748b;color:#fff">🆓 免繳團費（點一下改回未繳）</button>' : `<button class="dr-c ${isPaidV((evPaid[eid] || {})[p.key]) ? 'on' : ''}" data-paid="1" style="${isPaidV((evPaid[eid] || {})[p.key]) ? 'background:#16a34a;border-color:#16a34a;' : ''}">${isPaidV((evPaid[eid] || {})[p.key]) ? '✅ 已繳團費' : '☐ 未繳團費（點一下改成已繳）'}</button>`}</div>
         <button class="dr-c" data-close="1" style="margin-top:8px;">完成</button></div>`;
     const grp = g => { const ppl = groups[g]; if (!ppl.length) return '';
       const tg = slotTargets(ppl.length), sel = ppl.find(p => p.key === drSel);
       const col = sl => `<div class="dr-col"><div class="dr-h">${sl}<span>${ppl.filter(p => map[p.key] === sl).length}/${tg[sl]}</span></div>${ppl.filter(p => map[p.key] === sl).map(nm).join('')}</div>`;
       const un = ppl.filter(p => !map[p.key]);
-      return `<div class="dr-g"><div class="dr-t">${esc(g)}<span>${ppl.length} 人　前 ${tg['前']}・中 ${tg['中']}・後 ${tg['後']}　<b style="color:#16a34a">已繳 ${ppl.filter(p => (evPaid[eid] || {})[p.key]).length}</b></span></div>
+      return `<div class="dr-g"><div class="dr-t">${esc(g)}<span>${ppl.length} 人　前 ${tg['前']}・中 ${tg['中']}・後 ${tg['後']}　<b style="color:#16a34a">已繳 ${ppl.filter(p => isPaidV((evPaid[eid] || {})[p.key])).length}</b></span></div>
         ${sel ? editor(sel, g) : ''}
         ${un.length ? `<div class="dr-ul">還沒抽籤（${un.length}）</div><div class="dr-un">${un.map(nm).join('')}</div>` : ''}
         ${done ? `<div class="dr-cols">${SLOTS.map(col).join('')}</div>` : ''}</div>`; };
@@ -3757,7 +3763,7 @@
       </style>
       <h3>🎲 分組與抽籤（前／中／後）</h3>
       <div style="font-size:13px;color:var(--sub);line-height:1.7;margin-top:4px;">${esc(e.title || '')}<br>
-        出席＋不出席但參與進香 共 <b>${total}</b> 人，已抽 <b>${done}</b>、還沒抽 <b>${missing}</b>；團費已繳 <b style="color:#16a34a">${DRAW_GROUPS.reduce((n, g) => n + groups[g].filter(p => (evPaid[eid] || {})[p.key]).length, 0)}</b> 人。每組平分成三份，多的放後面（10 人 → 3、3、4）。<br>
+        出席＋不出席但參與進香 共 <b>${total}</b> 人，已抽 <b>${done}</b>、還沒抽 <b>${missing}</b>；團費已繳 <b style="color:#16a34a">${DRAW_GROUPS.reduce((n, g) => n + groups[g].filter(p => isPaidV((evPaid[eid] || {})[p.key])).length, 0)}</b> 人。每組平分成三份，多的放後面（10 人 → 3、3、4）。<br>
         👆 <b>點名字</b>可以換組、指定時段、代抽籤或勾選繳費。<span style="background:#dcfce7;color:#166534;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;">綠底＝已繳團費</span></div>
       <div class="dr-top"><div>
       <div class="dr-ed" style="margin-top:10px;background:${e.selfDraw ? '#ecfdf5' : '#f8fafc'};border-color:${e.selfDraw ? '#86efac' : '#e2e8f0'};">
@@ -3778,8 +3784,9 @@
     document.querySelectorAll('[data-dk]').forEach(b => b.onclick = async () => {
       if (drPayMode) {
         const k = b.dataset.dk, pd = { ...(evPaid[eid] || {}) };
-        if (pd[k]) delete pd[k]; else pd[k] = Date.now();
-        evPaid[eid] = pd; b.classList.toggle('paid', !!pd[k]);
+        if (pd[k] === 'free') return toast('這個人免繳團費');
+        if (isPaidV(pd[k])) delete pd[k]; else pd[k] = Date.now();
+        evPaid[eid] = pd; b.classList.toggle('paid', isPaidV(pd[k]));
         try { await saveDraw(eid, { ...(evDraw[eid] || {}) }, { ...(evDrawBy[eid] || {}) }, { ...(evOver[eid] || {}) }); } catch (err) { console.error(err); toast('❌ 儲存失敗'); }
         return;
       }
@@ -3790,9 +3797,9 @@
     document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { drSel = null; renderDrawSheet(eid); });
     document.querySelectorAll('[data-paid]').forEach(b => b.onclick = async () => {
       const k = drSel, pd = { ...(evPaid[eid] || {}) };
-      if (pd[k]) delete pd[k]; else pd[k] = Date.now();
+      if (pd[k] && (isPaidV(pd[k]) || pd[k] === 'free')) delete pd[k]; else pd[k] = Date.now();
       evPaid[eid] = pd;
-      try { await saveDraw(eid, { ...map }, { ...by2 }, { ...over }); toast(pd[k] ? '✅ 已繳團費' : '已改回未繳'); renderDrawSheet(eid); } catch (err) { console.error(err); toast('❌ 儲存失敗'); }
+      try { await saveDraw(eid, { ...map }, { ...by2 }, { ...over }); toast(isPaidV(pd[k]) ? '✅ 已繳團費' : '已改回未繳'); renderDrawSheet(eid); } catch (err) { console.error(err); toast('❌ 儲存失敗'); }
     });
     document.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
       const k = drSel, to = b.dataset.mv;
@@ -3861,11 +3868,12 @@
         if (lv) return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td colspan="3" style="color:#b91c1c;font-weight:900;letter-spacing:6px">請假</td><td></td></tr>`;
         return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${p.r.attend === 'join' ? '請假' : ''}</td>${l === '自行處理' ? '<td colspan="2">不訂餐</td>' : `<td>${h ? 1 : ''}</td><td>${v ? 1 : ''}</td>`}<td></td></tr>`; });
       paged('行前教育訓練簽到表', g, [['序號', 9], ['姓名', 19], ['簽　　到', 32], ['葷食', 11], ['素食', 11], ['領年曆', 18]], r1, ['', '合計', '', hun, veg, '']);
-      let uSum = 0;
+      let uSum = 0, feeSum = 0;
       const r2 = ppl.map((p, i) => { const u = uniAmt(p.r), it = p.r.uniform ? uniItems(p.r.uniform) : { shirts: [], pants: [] }; uSum += u;
         const sz = [it.shirts.length ? '衣 ' + cntTxt(it.shirts) : '', it.pants.length ? '褲 ' + cntTxt(it.pants) : ''].filter(Boolean).join('<br>');
-        return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>2500</td><td>${u ? u : ''}</td><td>${2500 + u}</td><td>${paid[p.key] ? '✔ 已繳' : ''}</td></tr>`; });
-      paged('繳費紀錄表', g, [['序號', 9], ['姓名', 19], ['團費', 16], ['服裝', 16], ['合計', 18], ['收費確認', 22]], r2, ['', '合計', 2500 * ppl.length, uSum || '', 2500 * ppl.length + uSum, `已繳 ${ppl.filter(p => paid[p.key]).length}`]);
+        const fr = paid[p.key] === 'free', fee = fr ? 0 : 2500; feeSum += fee;
+        return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${fr ? '免繳' : 2500}</td><td>${u ? u : ''}</td><td>${fee + u}</td><td>${fr ? '免繳' : isPaidV(paid[p.key]) ? '✔ 已繳' : ''}</td></tr>`; });
+      paged('繳費紀錄表', g, [['序號', 9], ['姓名', 19], ['團費', 16], ['服裝', 16], ['合計', 18], ['收費確認', 22]], r2, ['', '合計', feeSum, uSum || '', feeSum + uSum, `已繳 ${ppl.filter(p => isPaidV(paid[p.key])).length}`]);
       sum.push([g, hun, veg, ppl.length]);
     });
     if (!pages.length) return toast('還沒有人回覆出席');
@@ -5178,6 +5186,57 @@
     toast('⬇ 已下載 Excel');
   }
 
+  // 管理員手動加入回覆：一次可以填好幾個名字（「、」或空白分開），同一種狀態
+  function openManualAdd(e) {
+    const eid = e.id, rosterKeys = new Set((rosterCache || []).map(r => normName(r.name)));
+    const AT = [['yes', '✅ 出席'], ['join', '⚠️ 不出席但參與進香'], ['no', '❌ 不參與']];
+    const FEE = [['', '照常（出席才要繳）'], ['free', '🆓 不用繳（免繳）'], ['due', '💰 要繳（就算不參與）'], ['paid', '✅ 已繳']];
+    const chip = (n, v, cur) => `<button type="button" class="ma-c ${cur === v ? 'on' : ''}" data-v="${esc(v)}">${n}</button>`;
+    const st = { att: 'no', lunch: '', fee: '' };
+    $('sheet-body').innerHTML = `<style>.ma-g{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.ma-c{border:1.5px solid #e7d8d0;background:#fff;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:800;color:#3f3a37}
+      .ma-c.on{background:#0f766e;border-color:#0f766e;color:#fff}.ma-pv{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ma-pv span{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;background:#ecfdf5;color:#065f46}
+      .ma-pv span.x{background:#fff7ed;color:#b45309}.ma-pv span.d{background:#fef2f2;color:#b91c1c}</style>
+      <h3>➕ 手動加入人員</h3><div style="font-size:12.5px;color:var(--sub);margin-top:2px">幫沒填表、或已經另外說明的人登記。多個名字用「、」或空白分開，會套用同一個狀態。已經有回覆的人會被覆蓋成這次填的。</div>
+      <div class="edit-form" style="margin-top:10px;">
+        <div class="field"><label>姓名</label><textarea id="ma-names" rows="2" placeholder="例如：馮士偉、林建宏、李憲賓" style="width:100%;box-sizing:border-box;border:1.5px solid #e7d8d0;border-radius:12px;padding:10px;font:inherit;font-size:15px"></textarea><div class="ma-pv" id="ma-pv"></div></div>
+        <div class="field"><label>是否出席</label><div class="ma-g" id="ma-att">${AT.map(([v, n]) => chip(n, v, st.att)).join('')}</div></div>
+        ${e.askLunch === false ? '' : `<div class="field" id="ma-lunch-f"><label>午膳</label><div class="ma-g" id="ma-lunch">${chip('（不用）', '', st.lunch)}${LUNCH.map(l => chip(l, l, st.lunch)).join('')}</div></div>`}
+        <div class="field"><label>團費</label><div class="ma-g" id="ma-fee">${FEE.map(([v, n]) => chip(n, v, st.fee)).join('')}</div></div>
+        <div class="field"><label>原因／說明</label><input id="ma-note" maxlength="300" placeholder="例如：家人過世、醫生（進香期間在大群指導）"></div>
+      </div>
+      <button class="btn" id="ma-save" style="margin-top:12px;background:#0f766e">加入</button>`;
+    $('sheet-bg').style.display = 'block'; $('sheet').style.display = 'block'; document.body.classList.add('sheet-open'); $('sheet').scrollTop = 0;
+    const names = () => [...new Set($('ma-names').value.split(/[、,，;；\s]+/).map(x => x.replace(/[()（）]/g, '').trim()).filter(Boolean))];
+    const had = () => new Set((evRespCache[eid] || []).map(r => normName(r.name)));
+    const pv = () => { const h = had(); $('ma-pv').innerHTML = names().map(n => { const k = normName(n); return `<span class="${h.has(k) ? 'd' : rosterKeys.has(k) ? '' : 'x'}">${esc(n)}${h.has(k) ? '・已有回覆' : rosterKeys.has(k) ? '' : '・名冊找不到'}</span>`; }).join(''); };
+    $('ma-names').oninput = pv;
+    const bind = (id, key) => { const box = $(id); if (!box) return; box.querySelectorAll('.ma-c').forEach(b => b.onclick = () => { st[key] = b.dataset.v; box.querySelectorAll('.ma-c').forEach(x => x.classList.toggle('on', x === b)); if (key === 'att' && $('ma-lunch-f')) $('ma-lunch-f').style.display = st.att === 'yes' ? '' : 'none'; }); };
+    bind('ma-att', 'att'); bind('ma-lunch', 'lunch'); bind('ma-fee', 'fee');
+    if ($('ma-lunch-f')) $('ma-lunch-f').style.display = 'none';
+    $('ma-save').onclick = async () => {
+      const ns = names(); if (!ns.length) return toast('請填姓名');
+      const note = $('ma-note').value.trim();
+      if (st.att !== 'yes' && !note) return toast('不出席請填原因／說明');
+      const h = had(), dup = ns.filter(n => h.has(normName(n))), miss = ns.filter(n => !rosterKeys.has(normName(n)));
+      const ATN = Object.fromEntries(AT), FEN = Object.fromEntries(FEE);
+      if (!(await dialog({ title: `加入 ${ns.length} 人？`, msg: `${ns.join('、')}\n狀態：${ATN[st.att]}${st.att === 'yes' && st.lunch ? '・' + st.lunch : ''}\n團費：${FEN[st.fee]}${note ? '\n說明：' + note : ''}${dup.length ? `\n\n⚠️ ${dup.join('、')} 已經有回覆，會改成這次的狀態。` : ''}${miss.length ? `\n\n⚠️ 名冊找不到：${miss.join('、')}（請確認名字有沒有打錯）` : ''}`, okText: '加入' }))) return;
+      const btn = $('ma-save'); btn.disabled = true;
+      try {
+        const bt = writeBatch(db), bt2 = writeBatch(db), by = user.realName || profile.displayName || '管理員';
+        ns.forEach(n => {
+          const ro = (rosterCache || []).find(r => normName(r.name) === normName(n)), ref = doc(collection(db, 'events', eid, 'responses'));
+          bt.set(ref, { name: (ro ? ro.name : n).slice(0, 20), lineName: '', attend: st.att, lunch: st.att === 'yes' ? st.lunch : '', reason: st.att === 'yes' ? '' : note, comment: '', createdAt: serverTimestamp(), src: 'admin' });
+          bt2.update(ref, { note: st.att === 'yes' ? note : '', addedBy: by, ...(ro ? { rosterId: ro.id } : {}) });
+        });
+        try { await bt.commit(); } catch (err) { if (!e.open) throw new Error('出席調查已截止，請先按「重新開放」再加入（或發布新版 Firestore 規則）'); throw err; }
+        await bt2.commit().catch(() => {});
+        const pd = { ...(evPaid[eid] || {}) };
+        ns.forEach(n => { const k = normName(n); if (st.fee === 'free' || st.fee === 'due') pd[k] = st.fee; else if (st.fee === 'paid') pd[k] = isPaidV(pd[k]) ? pd[k] : Date.now(); else if (pd[k] === 'free' || pd[k] === 'due') delete pd[k]; });
+        if (JSON.stringify(pd) !== JSON.stringify(evPaid[eid] || {})) { evPaid[eid] = pd; await saveDraw(eid, { ...(evDraw[eid] || {}) }, { ...(evDrawBy[eid] || {}) }, { ...(evOver[eid] || {}) }); }
+        closeSheet(); toast(`✅ 已加入 ${ns.length} 人`);
+      } catch (err) { console.error(err); btn.disabled = false; toast('❌ 加入失敗：' + (err.code || err.message || '')); }
+    };
+  }
   function openRespForm(e, r0) {
     if (!r0) return;
     const UOe = !!e.uniformOnly, UNe = UOe || (e.askUniform && !!r0.uniform), U0 = r0.uniform || {};
@@ -5205,6 +5264,7 @@
             <option value="none" ${U0.member !== 'new' && U0.buy === false ? 'selected' : ''}>舊團員・不加購</option></select></div>
           <div id="rf-uqty"></div>` : ''}
         <div class="field"><label>意見</label><input id="rf-comment" value="${esc(r0.comment || '')}" maxlength="500"></div>
+        <div class="field"><label>📝 管理員備註</label><input id="rf-note" value="${esc(r0.note || '')}" maxlength="300"></div>
       </div>
       <button class="btn" id="rf-save" style="margin-top:12px;">儲存</button>`;
     $('sheet-bg').style.display = 'block'; $('sheet').style.display = 'block'; document.body.classList.add('sheet-open'); $('sheet').scrollTop = 0;
@@ -5212,7 +5272,7 @@
     $('rf-save').onclick = async () => {
       const name = $('rf-name').value.trim(); if (!name) return toast('請填姓名');
       const attend = UOe ? (r0.attend || 'yes') : $('rf-att').value;
-      const upd = { name, lineName: $('rf-line').value.trim(), comment: $('rf-comment').value.trim() };
+      const upd = { name, lineName: $('rf-line').value.trim(), comment: $('rf-comment').value.trim(), note: $('rf-note').value.trim() };
       if (!UOe) Object.assign(upd, { attend, lunch: attend === 'no' ? '' : $('rf-lunch').value, reason: $('rf-reason').value.trim() });
       if (UNe) { const m = uMem(), off = m === 'none', sh = off ? [] : uList('shirts'), pa = off ? [] : uList('pants');
         if (m === 'new' && pa.length < 2 && !confirm('新團員褲子至少要 2 件，現在只有 ' + pa.length + ' 件，確定這樣存？')) return;
