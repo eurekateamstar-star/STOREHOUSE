@@ -29,6 +29,11 @@
       .fixed-header { position: absolute; top: 0; left: 0; right: 0; width: 100%; flex-shrink: 0; z-index: 2000; background: rgba(255, 255, 255, 0.85); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 20px rgba(0,0,0,0.03); padding-top: env(safe-area-inset-top); border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
       .header-bar { padding: 16px 20px 8px 20px; display: flex; justify-content: space-between; align-items: flex-end; min-height: 70px; position: relative; }
       .header-title { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(135deg, #D65A68, #F08339); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+      .header-title-row { display: flex; align-items: center; gap: 10px; }
+      .sos119 { display: inline-flex; align-items: center; gap: 4px; border: 0; background: #dc2626; color: #fff; border-radius: 999px; padding: 4px 11px 4px 5px; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; animation: sos119p 2s infinite; -webkit-tap-highlight-color: transparent; }
+      .sos119:active { transform: scale(.94); }
+      .sos119-ic { width: 21px; height: 21px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+      @keyframes sos119p { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.5), 0 3px 8px rgba(220,38,38,.35); } 70% { box-shadow: 0 0 0 9px rgba(220,38,38,0), 0 3px 8px rgba(220,38,38,.35); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0), 0 3px 8px rgba(220,38,38,.35); } }
       .header-sub { font-size: 14px; font-weight: 600; color: #888; text-align: right; }
       .header-org-name { font-size: 10px; font-weight: 600; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
       
@@ -766,7 +771,7 @@
         <button type="button" class="admin-top-btn" onclick="window.toggleAdminMode()">⚙️ 管理員調整</button>
         <div>
           <div class="header-org-name">白沙屯拱天宮醫護團</div>
-          <div class="header-title">救護紀錄表</div>
+          <div class="header-title-row"><div class="header-title">救護紀錄表</div><button type="button" class="sos119" onclick="window.call119()" aria-label="撥打119"><span class="sos119-ic">📞</span>119</button></div>
         </div>
         <div class="header-sub" id="headerTime">--:--</div>
       </div>
@@ -3543,6 +3548,11 @@
     window.resolveConfirm = function(ok) {
       document.getElementById('confirmOverlay').style.display = 'none';
       if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(ok); }
+    };
+    window.call119 = async function() {
+      if (!(await window.showConfirm('📞 撥打 119？', '確定要撥打 119 緊急電話嗎？', '撥打'))) return;
+      try { if (window.liff && liff.isInClient && liff.isInClient()) { liff.openWindow({ url: 'tel:119', external: true }); return; } } catch (e) {}
+      location.href = 'tel:119';
     };
     window.showConfirm = function(title, msg, okText) {
       return new Promise(resolve => {
