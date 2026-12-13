@@ -283,7 +283,7 @@
   let GP = { gs: [], core: [] };
   const picks = [];   // 依志願順序
   const MAXP = () => Math.min(3, GP.gs.length);
-  const nk = x => String(x || '').replace(/[（(].*$/, '').replace(/[\s　]+/g, '');
+  const nk = x => String(x || '').normalize('NFKC').replace(/[（(].*$/, '').replace(/[\s　]+/g, '');
   const gBase = () => !!(ev && ev.askGroups) && GP.gs.length > 0 && attend !== 'no';
   const gSkip = () => { const k = nk(f.elements.name.value); return !!k && (ev.grpSkip || []).includes(k); };   // 幹部、組長、教官團不用選組
   const gOn = () => gBase() && !gSkip();

@@ -3113,6 +3113,11 @@
     (evRespCache[eid] || []).forEach(r => { const k = normName(r.name); if (!latest[k] || tsMs(r.createdAt || r.updatedAt) >= tsMs(latest[k].createdAt || latest[k].updatedAt)) latest[k] = r; });
     // 免選組的人（顧問、組長、教官團等）就算之前有填志願也不算
     const skipS = new Set([...(e.grpSkip || []), ...(e.askGroups ? grpSkipList(e.groupsText, e.grpSkipAdd || [], e.grpSkipOff || []) : [])]);
+    // 名冊職位改過 → 自動更新活動存的免選組名單（公開表單靠這份名單決定要不要問選組）
+    if (e.askGroups && adminOn && (rosterCache || []).length) {
+      const live = grpSkipList(e.groupsText, e.grpSkipAdd || [], e.grpSkipOff || []), old = e.grpSkip || [];
+      if (live.length !== old.length || live.some(k => !old.includes(k))) { e.grpSkip = live; updateDoc(doc(db, 'events', eid), { grpSkip: live }).catch(() => {}); }
+    }
     const rs = Object.values(latest).map(r => skipS.has(normName(r.name)) && (r.groups || []).length ? { ...r, groups: [], grpSkipped: true } : r);
     // 同名填很多次：可能是本人改答案，也可能是別人冒名 → 標出來（LINE 名稱不同特別提醒）
     const dupInfo = {}; (evRespCache[eid] || []).forEach(r => { const k = normName(r.name), d = dupInfo[k] || (dupInfo[k] = { n: 0, ln: new Set(), at: new Set() }); d.n++; d.ln.add(String(r.lineName || '').trim()); d.at.add(r.attend); });
