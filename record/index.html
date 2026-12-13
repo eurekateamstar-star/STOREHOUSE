@@ -120,6 +120,16 @@
       .col-gender { flex: 2; }
       .col-age { flex: 2; }
       select.clean-select { font-size: 17px; color: var(--ssc-primary); border: none; background: transparent; outline: none; width: 100%; text-align: center; appearance: none; font-weight: 600; }
+      .ho-card { padding: 14px 16px 16px; }
+      .ho-lb { font-size: 14px; font-weight: 900; color: #5a504c; margin: 14px 0 7px; display: flex; align-items: baseline; gap: 6px; }
+      .ho-lb:first-child { margin-top: 0; }
+      .ho-lb small { font-size: 11.5px; font-weight: 700; color: #a8a09c; }
+      .ho-card .ho-in, .ho-card input.ho-in[type=text] { width: 100%; text-align: left; margin: 0; box-sizing: border-box; border: 1.5px solid #f0d9c8; border-radius: 12px; padding: 11px 13px; font-size: 15px; font-family: inherit; color: #333; background: #fff; outline: none; }
+      .ho-in:focus { border-color: #ee8a4c; }
+      .ho-ta { height: 64px; resize: none; line-height: 1.5; }
+      .ho-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+      .ho-c { border: 1.5px solid #ead9cf; background: #fff; color: #4b4340; border-radius: 12px; padding: 9px 12px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; text-align: left; line-height: 1.3; -webkit-tap-highlight-color: transparent; }
+      .ho-c.on { background: #c9504f; border-color: #c9504f; color: #fff; box-shadow: 0 3px 8px rgba(201,80,79,.3); }
       textarea.main-complaint { width: 100%; border: none; font-size: 16px; color: #333; font-family: inherit; padding: 20px; resize: none; height: 120px; outline: none; box-sizing: border-box; background: transparent; line-height: 1.5; }
       
 
@@ -949,9 +959,16 @@
           <input type="hidden" name="postVitals" id="postVitalsHidden" value="">
           <input type="hidden" id="postVitalsOtherText" value="">
 
-          <div class="section-header stp-head" data-step="handoverInfo"><span class="stp">12</span><span>處理團員 / 接手單位<i class="req">*</i></span></div>
-          <div class="card">
-            <textarea name="handoverInfo" class="main-complaint" style="height:90px;" placeholder="例：由團員楊小馬處理完成 / 或 XX醫院91接手"></textarea>
+          <div class="section-header stp-head" data-step="handoverInfo"><span class="stp">12</span><span>處理團員 / 後送<i class="req">*</i></span></div>
+          <div class="card ho-card">
+            <div class="ho-lb">處理團員<i class="req">*</i></div>
+            <textarea name="handoverInfo" class="ho-in ho-ta" placeholder="例：楊小馬、王大明"></textarea>
+            <div class="ho-lb">後送車輛<small>選填，沒有後送就不用點</small></div>
+            <div class="ho-chips" data-ho="transportCar"><button type="button" class="ho-c">慈昕醫護 1 號車（進香專用救護）</button><button type="button" class="ho-c">通霄 91 分隊救護車</button><button type="button" class="ho-c">苑裡 91 分隊救護車</button><button type="button" class="ho-c">現場醫護站處置／無須後送</button></div>
+            <input type="hidden" name="transportCar"><input type="text" class="ho-in ho-oth" data-for="transportCar" maxlength="40" placeholder="其他車輛，直接打字（例：大甲91救護車）">
+            <div class="ho-lb">送往醫院<small>選填</small></div>
+            <div class="ho-chips" data-ho="transportHosp"><button type="button" class="ho-c">童綜合醫院（梧棲院區－重度級）</button><button type="button" class="ho-c">光田綜合醫院（通霄分院）</button><button type="button" class="ho-c">苑裡李綜合醫院</button><button type="button" class="ho-c">現場醫護站留觀／自行調適</button></div>
+            <input type="hidden" name="transportHosp"><input type="text" class="ho-in ho-oth" data-for="transportHosp" maxlength="40" placeholder="其他醫院，直接打字">
           </div>
 
           <div class="section-header stp-head" data-step="photos"><span class="stp">13</span><span>現場照片</span><small>選填，最多 2 張</small></div>
@@ -2439,7 +2456,7 @@
       if (actions === '無' || actions.includes('其他: 未註明')) add(2, '處置項目（含「其他」內容）', document.querySelector('#tab-treatment .scene-grid-container'));
 
       { const d = window.pvData(); if (!d.consc || !d.critical) add(3, '處置後生命徵象（意識、是否危急個案）', document.getElementById('pvCard')); }
-      if (!filled(fd.get('handoverInfo'))) add(3, '處理團員 / 接手單位資訊', boxOf('handoverInfo'));
+      if (!filled(fd.get('handoverInfo'))) add(3, '處理團員', boxOf('handoverInfo'));
       return missing;
     }
 
@@ -2566,7 +2583,8 @@
           <tr><th>處置</th><td colspan="5" class="nck">${rpChecks('treatment', r.actions)}</td></tr>
           ${v && v.Note ? `<tr><th>備註</th><td colspan="5">${rpE(v.Note)}</td></tr>` : ''}
           <tr><th>危急</th><td colspan="5" class="nck"><span class="nk${crit ? ' on' : ''}">是</span><span class="nk${v && !crit ? ' on' : ''}">否</span></td></tr>
-          <tr><th>交班</th><td colspan="5">${rpV(r.handover)}</td></tr>
+          <tr><th>處理團員</th><td colspan="5">${rpV(r.handover)}</td></tr>
+          ${r.car || r.hosp ? `<tr><th>後送</th><td colspan="5">${r.car ? '🚑 ' + rpE(r.car) : ''}${r.car && r.hosp ? '　→　' : ''}${r.hosp ? '🏥 ' + rpE(r.hosp) : ''}</td></tr>` : ''}
           <tr><th>簽章</th><td colspan="3">救護人員：${rpV(r.personnel)}</td><td colspan="2">接手單位：</td></tr>
         </table>
         <div class="n-sub">現場照片</div><div class="preview-photos-grid">${r.photosHtml}</div>
@@ -2608,7 +2626,7 @@
         name: fd.get('pName') || '不詳', gender: fd.get('gender'), age: String(fd.get('age') || '').trim(), phone: fd.get('pPhone'), armband: fd.get('armband'), address: effLoc(fd),
         problems: getCheckedValuesWithHidden('problems', 'problemOtherValue'), complaint: fd.get('mainComplaint'),
         injured: selectedPartsData, dotsHtml, actions: getCheckedValuesWithHidden('treatment', 'treatmentOtherValue'),
-        vitals: window.pvData(), vitalsText: window.pvText(), handover: fd.get('handoverInfo'), photosHtml,
+        vitals: window.pvData(), vitalsText: window.pvText(), handover: fd.get('handoverInfo'), car: fd.get('transportCar'), hosp: fd.get('transportHosp'), photosHtml,
         mapHtml: (fd.get('gps_lat') || effLoc(fd)) ? mapEmbedHtml(fd.get('gps_lat'), fd.get('gps_lng'), effLoc(fd), 150) : ''
       });
 
@@ -3362,7 +3380,7 @@
         caseTime: d.caseTime, personnel: d.personnel, id: d.id,
         name: d.patient.name, gender: d.patient.gender, age: d.patient.age, phone: d.patient.phone, armband: d.patient.armband, address: d.location && (typeof d.location === 'string' ? d.location : d.location.address),
         problems: d.scene.problems, complaint: d.scene.mainComplaint, injured: injuredParts, dotsHtml, actions: d.treatment.actions,
-        vitals: d.followUp.vitals || null, vitalsText: d.followUp.postVitals, handover: d.followUp.handoverInfo, photosHtml,
+        vitals: d.followUp.vitals || null, vitalsText: d.followUp.postVitals, handover: d.followUp.handoverInfo, car: d.followUp.transportCar, hosp: d.followUp.transportHosp, photosHtml,
         mapHtml: mapEmbedHtml(d.location && d.location.lat, d.location && d.location.lng, typeof d.location === 'string' ? d.location : (d.location && d.location.address), 180)
       });
 
@@ -3411,10 +3429,29 @@
       if(other !== null) setOtherField(otherCbId, otherLabelId, otherHiddenId, other);
     }
 
+    // ★ 後送車輛／送往醫院：點選（再點一次取消），選單沒有的打在下面那格
+    window.hoSync = function() {
+      const f = document.getElementById('ambulanceForm'); if (!f) return;
+      document.querySelectorAll('.ho-chips').forEach(box => { const v = (f.elements[box.dataset.ho] || {}).value || '', chips = [...box.querySelectorAll('.ho-c')];
+        chips.forEach(b => b.classList.toggle('on', b.textContent === v));
+        const oth = document.querySelector(`.ho-oth[data-for="${box.dataset.ho}"]`); if (oth && document.activeElement !== oth) oth.value = chips.some(b => b.textContent === v) ? '' : v; });
+    };
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('.ho-c'); if (!b) return;
+      const box = b.closest('.ho-chips'), f = document.getElementById('ambulanceForm'), inp = f.elements[box.dataset.ho];
+      inp.value = inp.value === b.textContent ? '' : b.textContent;
+      if (box.dataset.ho === 'transportCar' && inp.value.startsWith('現場醫護站') && !f.elements.transportHosp.value) f.elements.transportHosp.value = '現場醫護站留觀／自行調適';
+      window.hoSync();
+      try { f.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    });
+    document.addEventListener('input', ev => { const o = ev.target; if (!o || !o.classList || !o.classList.contains('ho-oth')) return;
+      const f = document.getElementById('ambulanceForm'); f.elements[o.dataset.for].value = o.value.trim(); window.hoSync(); });
+
     function resetFormUI() {
       document.querySelectorAll('.field-error').forEach(e => e.classList.remove('field-error'));
       document.getElementById('ambulanceForm').reset();
       try { window.pvUpdate(); } catch (e) {}
+      try { window.hoSync(); } catch (e) {}
       
       // 保留已經帶入的人員姓名
       const cachedUserStr = localStorage.getItem('sfc_user_cache');
@@ -3484,7 +3521,7 @@
       setv('armband', P.armband === '無' ? '' : P.armband);
       setv('pPhone', P.phone === '無' ? '' : P.phone);
       setv('mainComplaint', S.mainComplaint);
-      setv('handoverInfo', F.handoverInfo);
+      setv('handoverInfo', F.handoverInfo); setv('transportCar', F.transportCar); setv('transportHosp', F.transportHosp); try { window.hoSync(); } catch (e) {}
 
       applyCheckGroup('problems', S.problems, 'problemOtherCheckbox', 'problemOtherLabel', 'problemOtherValue');
       applyCheckGroup('treatment', T.actions, 'treatmentOtherCheckbox', 'treatmentOtherLabel', 'treatmentOtherValue');
@@ -3690,7 +3727,9 @@
           postVitals: finalVitals,
           vitals: pvD,
           critical: pvD.critical === '是',
-          handoverInfo: fd.get('handoverInfo') || ''
+          handoverInfo: fd.get('handoverInfo') || '',
+          transportCar: String(fd.get('transportCar') || '').trim(),
+          transportHosp: String(fd.get('transportHosp') || '').trim()
         },
         photos: window.compressedImagesArray || []
       };
