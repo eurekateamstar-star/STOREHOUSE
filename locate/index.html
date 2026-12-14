@@ -326,7 +326,7 @@
 <div id="map"></div>
 
 <div class="top hidden" id="top"><h1>團員定位</h1><span class="s" id="status">載入中…</span></div>
-<div class="fbtns hidden" id="fbtns"><button class="fb" id="b-fit" title="顯示全部" aria-label="顯示全部">⤢</button><button class="fb" id="b-me" title="我的位置" aria-label="我的位置">🧭</button></div>
+<div class="fbtns hidden" id="fbtns"><button class="fb" id="b-fit" title="顯示全部" aria-label="顯示全部">⤢</button><button class="fb" id="b-me" title="我的位置" aria-label="我的位置">🧭</button><button class="fb" id="b-lyr" title="切換衛星／地圖" aria-label="切換衛星或地圖">🛰️</button></div>
 <div class="peek hidden" id="peek"></div>
 <div class="pcard hidden" id="pcard"></div>
 <nav class="nav hidden" id="nav">
@@ -388,7 +388,14 @@
 
   // ---------- 地圖 ----------
   const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([24.5640, 120.7055], 14);   // 預設：白沙屯拱天宮附近
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  // 底圖：內政部國土測繪中心（跟救護主控台一樣）；右邊 🛰️ 切換正射影像（衛星）
+  const emap = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, attribution: '© 內政部國土測繪中心' });
+  const photo = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 19, attribution: '© 內政部國土測繪中心' });
+  let sat = false; try { sat = localStorage.getItem('locSat') === '1'; } catch (e) {}
+  (sat ? photo : emap).addTo(map);
+  const lyrBtn = () => { const b = document.getElementById('b-lyr'); if (b) { b.textContent = sat ? '🗺️' : '🛰️'; b.title = sat ? '切換成地圖' : '切換成衛星'; } };
+  setTimeout(() => { const b = document.getElementById('b-lyr'); if (!b) return; lyrBtn();
+    b.onclick = () => { sat = !sat; map.removeLayer(sat ? emap : photo); (sat ? photo : emap).addTo(map); try { localStorage.setItem('locSat', sat ? '1' : '0'); } catch (e) {} lyrBtn(); }; }, 0);
   const marks = new Map(), circles = new Map();
   let items = [], mgr = false, sess = '', now = Date.now(), firstFit = true, filter = '全部', selId = '';
 
