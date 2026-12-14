@@ -1290,7 +1290,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
-    import { initializeFirestore, persistentLocalCache, collection, addDoc, getDocs as __fsGDs, doc, getDoc as __fsGD, setDoc, deleteDoc, updateDoc, query, orderBy, limit, serverTimestamp, onSnapshot as __fsOS, deleteField } 
+    import { initializeFirestore, persistentLocalCache, collection, addDoc, getDocs as __fsGDs, doc, getDoc as __fsGD, setDoc, deleteDoc, updateDoc, query, orderBy, limit, serverTimestamp, onSnapshot as __fsOS, deleteField, writeBatch } 
     from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   const { getDocs, getDoc, onSnapshot } = (window.bstUsage && bstUsage.fsWrap) ? bstUsage.fsWrap({ getDocs: __fsGDs, getDoc: __fsGD, onSnapshot: __fsOS }) : { getDocs: __fsGDs, getDoc: __fsGD, onSnapshot: __fsOS };   // 算瀏覽器讀了幾筆資料庫（使用分析）
@@ -2952,6 +2952,9 @@
         const l = locOf(d);
         const lat = parseFloat(l.lat), lng = parseFloat(l.lng);
         if (isFinite(lat) && isFinite(lng)) addMarker(d, lat, lng, false);
+        else if (l.address && d.geo && d.geo.a === String(l.address).trim()) {   // 之前轉換過、存在紀錄裡
+          if (isFinite(d.geo.lat) && isFinite(d.geo.lng)) addMarker(d, d.geo.lat, d.geo.lng, true); else fail++;
+        }
         else if (l.address && String(l.address).trim()) {
           const a = String(l.address).trim();
           if (!byAddr.has(a)) byAddr.set(a, []);
@@ -2974,6 +2977,18 @@
 
       const cache = loadGeoCache();
       let done = 0, sinceFit = 0;
+      // 轉換好的座標存回每一筆紀錄（geo），以後所有人打開都不用再轉換（唯讀的人存不了就算了）
+      const geoQ = [];
+      const flushGeo = async () => {
+        if (!geoQ.length || window.__geoNoWrite) return;
+        const items = geoQ.splice(0, geoQ.length);
+        for (let i = 0; i < items.length; i += 400) {
+          const bt = writeBatch(db);
+          items.slice(i, i + 400).forEach(([id, g]) => bt.update(doc(db, 'medical_records', id), { geo: g }));
+          try { await bt.commit(); } catch (e) { if (e && e.code === 'permission-denied') { window.__geoNoWrite = true; return; } console.warn('geo save', e); }
+        }
+      };
+      const queueGeo = (list, addr, pt) => list.forEach(d => { d.geo = pt ? { a: addr, lat: pt[0], lng: pt[1] } : { a: addr, lat: null, lng: null }; geoQ.push([d.id, d.geo]); });
       // 先處理有快取的（不用等網路），再處理要上網查的
       const entries = Array.from(byAddr.entries());
       const cached = entries.filter(([a]) => cache[a] !== undefined);
@@ -2981,10 +2996,12 @@
       for (const [addr, list] of cached) {
         const pt = cache[addr];
         list.forEach(d => { if (pt) addMarker(d, pt[0], pt[1], true); else fail++; });
+        queueGeo(list, addr, pt);
         done += list.length;
       }
       refreshStatus(done);
       fit();
+      flushGeo();
 
       for (const [addr, list] of todo) {
         if (runId !== geoRunId) return;
@@ -2993,6 +3010,8 @@
           pt = await geocodeAddress(addr);
           cache[addr] = pt;
           saveGeoCache(cache);
+          queueGeo(list, addr, pt);
+          if (geoQ.length >= 20) flushGeo();
         } catch (e) { pt = null; await sleep(1100); }
         if (runId !== geoRunId) return;
         list.forEach(d => { if (pt) addMarker(d, pt[0], pt[1], true); else fail++; });
@@ -3003,6 +3022,7 @@
       }
       fit();
       refreshStatus(done);
+      flushGeo();
     }
 
     // ===== 現場照片另外存（medical_photos/{id}），主控台清單不用下載照片，開啟比較快 =====
