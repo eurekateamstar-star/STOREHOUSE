@@ -2931,6 +2931,7 @@
 
       let shown = 0, noGeo = 0, fail = 0;
       const addMarker = (d, lat, lng, approx) => {
+        if (!Number.isFinite(+lat) || !Number.isFinite(+lng) || lat === null || lng === null) { fail++; return; }
         const l = locOf(d);
         const pName = d.patient ? d.patient.name : '不詳';
         const armband = (d.patient && d.patient.armband && d.patient.armband !== '無') ? `(臂章:${d.patient.armband})` : '';
@@ -2953,7 +2954,7 @@
         const lat = parseFloat(l.lat), lng = parseFloat(l.lng);
         if (isFinite(lat) && isFinite(lng)) addMarker(d, lat, lng, false);
         else if (l.address && d.geo && d.geo.a === String(l.address).trim()) {   // 之前轉換過、存在紀錄裡
-          if (isFinite(d.geo.lat) && isFinite(d.geo.lng)) addMarker(d, d.geo.lat, d.geo.lng, true); else fail++;
+          if (typeof d.geo.lat === 'number' && Number.isFinite(d.geo.lat) && Number.isFinite(d.geo.lng)) addMarker(d, d.geo.lat, d.geo.lng, true); else fail++;
         }
         else if (l.address && String(l.address).trim()) {
           const a = String(l.address).trim();
