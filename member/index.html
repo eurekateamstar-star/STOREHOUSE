@@ -7,6 +7,7 @@
 <title>白沙屯拱天宮醫護團 - 團員專區</title>
 <script>/* 分享卡片頁：不顯示「團員專區」標題 */try{if(/[?&]share=|share%3D/.test(location.search)){document.title='白沙屯拱天宮醫護團';document.documentElement.classList.add('share-mode');}}catch(e){}</script>
 <style>html.share-mode .top{display:none!important}  .bad-in{border-color:#ef4444!important;background:#fef2f2!important}.tel-tip{display:none;color:#dc2626;font-size:12px;font-weight:800;margin-top:4px}
+.mb-list{margin-top:8px;display:flex;flex-direction:column;gap:6px}.mb-h{font-size:12.5px;font-weight:900;color:#0f766e}.mb-e{font-size:12.5px;color:#9ca3af}.mb-b{display:flex;align-items:center;gap:10px;border:1.5px solid #99f6e4;background:#f0fdfa;border-radius:12px;padding:6px 10px;font:inherit;text-align:left;cursor:pointer}.mb-b img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}.mb-b span{font-size:24px}.mb-b b{flex:1;font-size:14.5px;color:#134e4a}.mb-b small{display:block;font-size:11.5px;color:#0f766e;font-weight:700}.mb-b i{font-style:normal;font-size:20px;color:#0f766e;font-weight:900}
 </style>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
@@ -2831,7 +2832,7 @@
     const eqLine = myT && myT.eq ? (() => { const [a, ...b] = String(myT.eq).split('　'); return (a ? a.split('、').map(z => `<span style="color:${/AMBU/.test(z) ? '#2563eb' : '#dc2626'}">${esc(z)}</span>`).join('、') : '') + (b.join('') ? `<span style="display:block;color:#6b7280;font-weight:600;font-size:12px">${esc(b.join(' '))}</span>` : ''); })() : '';
     const node = (t, ic, title, body) => `<div class="tl-n"><b class="tl-t">${t}</b><i class="tl-d"><img src="/member/ic/${ic}.png" alt=""></i><div><div class="tl-h">${title}</div>${body ? `<div class="tl-c">${body}</div>` : ''}</div></div>`;
     const reg = !pl ? '' : `<div class="tl-hd">🕒 我的一天 <small>點一下就登記，管理員會看到</small></div><div class="tl">
-        ${eqLine ? node('集合', 'pack', '先檢查裝備<button class="tl-scan" data-kit="1">📷 掃包包</button>', `<span style="font-size:13px;font-weight:800;line-height:1.5">${eqLine}</span>`) : ''}
+        ${node('集合', 'pack', '先檢查裝備', `${eqLine ? `<span style="font-size:13px;font-weight:800;line-height:1.5">${eqLine}</span>` : ''}<div id="my-bags" class="mb-list"><span class="mb-e">⏳ 讀取我領的包…</span></div>`)}
         ${x.team ? `${node('出發', 'bus_out', '出門坐中巴', car('o'))}
         ${node('中午', 'lunch', '中餐', meal('l'))}
         ${node('白天', 'bus_day', '白天坐中巴', car('y'))}
@@ -2875,6 +2876,18 @@
     { const dt = ov.querySelector('.tl-all'); if (dt) dt.ontoggle = () => { mdAllOpen = dt.open; }; }
     ov.onclick = ev => { if (ev.target === ov || ev.target.id === 'md-x') ov.remove(); };
     { const k = ov.querySelector('[data-kit]'); if (k) k.onclick = ev => { ev.stopPropagation(); openKitScan(); }; }
+    // 我手上的包（倉庫出庫給我的）：點一下看包內容，不用掃 QR
+    (async () => { const box = ov.querySelector('#my-bags'); if (!box) return;
+      try { whBoxesP = null; const bx = await loadWhBoxes(), me = normName(user.realName || ''), mine = [];
+        (bx || []).forEach(b => (b.items || []).forEach(it => { if (it.itemType === 'consumable' || !Array.isArray(it.units)) return;
+          it.units.forEach((u, i) => { if (u.status === 'out' && me && normName(targetName(u.borrower)) === me) mine.push({ b, it, no: i + 1 }); }); }));
+        if (!document.body.contains(box)) return;
+        box.innerHTML = mine.length ? '<div class="mb-h">🎒 我領的包・點一下看裡面有什麼</div>' + mine.map((m, j) => `<button class="mb-b" data-mb="${j}">${m.it.imageUrl ? `<img src="${esc(m.it.imageUrl)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.it.name || '')}<small>${esc((m.it.stockCode ? m.it.stockCode + '・' : '') + '第 ' + m.no + ' 件')}</small></b><i>›</i></button>`).join('')
+          : '<span class="mb-e">還沒有包領到你名下（管理員出庫給你之後就會出現）</span><button class="tl-scan" data-kit2="1" style="margin-left:6px">📷 掃包包</button>';
+        box.querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const m = mine[+b.dataset.mb]; kqSheet(m.it, m.no, m.b.name || ''); });
+        const k2 = box.querySelector('[data-kit2]'); if (k2) k2.onclick = ev => { ev.stopPropagation(); openKitScan(); };
+      } catch (e) { box.innerHTML = `<span class="mb-e">讀不到倉庫資料</span><button class="tl-scan" data-kit2="1" style="margin-left:6px">📷 掃包包</button>`; const k2 = box.querySelector('[data-kit2]'); if (k2) k2.onclick = ev => { ev.stopPropagation(); openKitScan(); }; }
+    })();
     ov.querySelectorAll('[data-pa]').forEach(b => b.onclick = ev => { ev.stopPropagation();
       if (b.dataset.lock) { msFlash('管理員已確認，請洽管理員更改', true); return; }
       const [f, v] = b.dataset.pa.split(':');
