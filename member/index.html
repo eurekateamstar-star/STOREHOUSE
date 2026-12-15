@@ -974,14 +974,18 @@
   }
   // 「我的排班」右上角：我的定位（我綁的手機最後回報時間）
   let locStat = null, locStatAt = 0;
-  const locStatTxt = () => { if (!locStat) return '<span>讀取中…</span>'; if (!locStat.dev) return '<span>還沒設定手機</span>';
+  const iAmLead = () => (mySchedData || []).some(e => (e.days || []).some(x => x.members && x.members[0] === e.name));   // 有排到組長才需要設定手機
+  const locStatTxt = () => { if (!locStat) return '<span>讀取中…</span>';
+    if (!locStat.dev) return iAmLead() ? '<span class="off">組長要設定手機・點我</span>' : '<span>看大家在哪</span>';
     const m = locStat.last ? Math.floor((Date.now() - locStat.last) / 60000) : -1, ago = m < 0 ? '' : m < 1 ? '剛剛' : m < 60 ? `${m} 分前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`;
     return m >= 0 && m <= 15 ? `<span class="on">● 回報中・${ago}</span>` : `<span class="off">● 沒有回報${ago ? '・' + ago : ''}</span>`; };
   const paintLocStat = () => document.querySelectorAll('.ms-lst').forEach(el => { el.innerHTML = locStatTxt(); const sp = el.firstElementChild; el.className = 'ms-lst ' + (sp && sp.className || ''); });
   async function loadLocStat() { if (Date.now() - locStatAt < 60000 || !auth.currentUser) return; locStatAt = Date.now();
     try { const idToken = await auth.currentUser.getIdToken(); const j = await (await fetch(AUTH_URL + '/loc-can', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).json();
       locStat = { dev: +j.dev || 0, last: +j.last || 0 }; } catch (e) { locStat = locStat || { dev: 0, last: 0 }; } paintLocStat(); }
-  document.addEventListener('click', ev => { const b = ev.target.closest('[data-myloc]'); if (!b) return; ev.stopPropagation(); location.href = '../locate/?v=' + Date.now(); });
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-myloc]'); if (!b) return; ev.stopPropagation();
+    if (locStat && !locStat.dev && iAmLead() && typeof openOwnTracks === 'function') { openOwnTracks(); return; }   // 組長還沒設定 → 直接帶去設定
+    location.href = '../locate/?v=' + Date.now(); });
   setInterval(paintLocStat, 60000);
   // 團員定位：完整管理員、開發者、被加入查看名單或綁定定位裝置的人才顯示按鈕（地圖頁會再檢查一次權限）
   let locateChecked = false;
