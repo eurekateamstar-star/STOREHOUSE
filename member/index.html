@@ -4061,6 +4061,7 @@
     DRAW_GROUPS.forEach(g => groups[g].forEach(p => {
       const slot = SLOTS.includes(map[p.key]) ? map[p.key] : '', m = pm[p.key] || {};
       let mode = m.mode || (NO_SCHED_GROUPS.includes(g) || !slot ? 'off' : 'slot'), range = null;
+      if (mode === 'slot' && !slot) mode = 'off';   // 設成「時段」但籤被清掉 → 先算不排班，不然哪一格都看不到
       if (mode === 'all') range = days.length ? [days[0], days[days.length - 1]] : null;
       else if (mode === 'range') { const ds = Array.isArray(m.days) && m.days.length ? m.days.slice().sort() : null; range = ds ? [ds[0], ds[ds.length - 1]] : m.a && m.b ? [m.a, m.b] : null; if (ds) out.__days = ds; }
       else if (mode === 'slot') range = slot && rg[slot] ? rg[slot] : null;
