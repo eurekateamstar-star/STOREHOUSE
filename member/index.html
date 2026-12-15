@@ -2570,6 +2570,7 @@
       clearTimeout(to);
       const j = await r.json(); if (j.error) throw new Error(j.error);
       mySchedData = j.events || []; mySchedAt = Date.now(); UT('sched');
+      if (mySchedData.length && !whBoxes) setTimeout(() => { if (!whBoxes) loadWhBoxes().catch(() => {}); }, 2000);   // 先在背景讀倉庫，打開「我的一天」就不用等
       try { localStorage.setItem(ck, JSON.stringify({ at: Date.now(), events: mySchedData })); } catch (e) {}
     } catch (e) { mySchedKey = null; setTimeout(loadMySched, 3000); if (!mySchedData) return; }
     renderMySched();
@@ -2877,16 +2878,20 @@
     ov.onclick = ev => { if (ev.target === ov || ev.target.id === 'md-x') ov.remove(); };
     { const k = ov.querySelector('[data-kit]'); if (k) k.onclick = ev => { ev.stopPropagation(); openKitScan(); }; }
     // 我手上的包（倉庫出庫給我的）：點一下看包內容，不用掃 QR
-    (async () => { const box = ov.querySelector('#my-bags'); if (!box) return;
-      try { whBoxesP = null; const bx = await loadWhBoxes(), me = normName(user.realName || ''), mine = [];
-        (bx || []).forEach(b => (b.items || []).forEach(it => { if (it.itemType === 'consumable' || !Array.isArray(it.units)) return;
-          it.units.forEach((u, i) => { if (u.status === 'out' && me && normName(targetName(u.borrower)) === me) mine.push({ b, it, no: i + 1 }); }); }));
-        if (!document.body.contains(box)) return;
-        if (!mine.length) return;   // 沒領到包：整格不顯示
-        box.innerHTML = '<div class="mb-h">🎒 我領的包・點一下看裡面有什麼</div>' + mine.map((m, j) => `<button class="mb-b" data-mb="${j}">${m.it.imageUrl ? `<img src="${esc(m.it.imageUrl)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.it.name || '')}<small>${esc((m.it.stockCode ? m.it.stockCode + '・' : '') + '第 ' + m.no + ' 件')}</small></b><i>›</i></button>`).join('');
-        const nd = ov.querySelector('#my-bags-n'); if (nd) nd.style.display = '';
-        box.querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const m = mine[+b.dataset.mb]; kqSheet(m.it, m.no, m.b.name || ''); });
-      } catch (e) {}
+    // 我手上的包：先用上次存的／已讀過的倉庫資料「馬上」顯示，再背景更新
+    (() => { const box = ov.querySelector('#my-bags'); if (!box) return;
+      const me = normName(user.realName || ''), LS = 'myBagsV1:' + me;
+      const pick = bx => { const mine = []; (bx || []).forEach(b => (b.items || []).forEach((it, idx) => { if (it.itemType === 'consumable' || !Array.isArray(it.units)) return;
+        it.units.forEach((u, i) => { if (u.status === 'out' && me && normName(targetName(u.borrower)) === me) mine.push({ bid: b.id, bname: b.name || '', idx, no: i + 1, name: it.name || '', code: (it.stockCode ? it.stockCode + '・' : '') + '第 ' + (i + 1) + ' 件', img: it.imageUrl || '' }); }); })); return mine; };
+      const draw = mine => { if (!document.body.contains(box)) return; const nd = ov.querySelector('#my-bags-n');
+        if (!mine.length) { if (nd) nd.style.display = 'none'; return; }   // 沒領到包：整格不顯示
+        box.innerHTML = '<div class="mb-h">🎒 我領的包・點一下看裡面有什麼</div>' + mine.map((m, j) => `<button class="mb-b" data-mb="${j}">${m.img ? `<img src="${esc(m.img)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.name)}<small>${esc(m.code)}</small></b><i>›</i></button>`).join('');
+        if (nd) nd.style.display = '';
+        box.querySelectorAll('[data-mb]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const m = mine[+b.dataset.mb];
+          try { const bx = whBoxes || await loadWhBoxes(), bb = bx.find(x => x.id === m.bid), it = bb && bb.items && bb.items[m.idx]; if (it) kqSheet(it, m.no, m.bname); else toast('這個包的資料更新了，請重新打開'); } catch (e) { toast('讀不到倉庫資料'); } }); };
+      try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (whBoxes) draw(pick(whBoxes)); else if (c) draw(c); } catch (e) {}
+      whBoxesP = null;
+      loadWhBoxes().then(bx => { const mine = pick(bx); try { localStorage.setItem(LS, JSON.stringify(mine)); } catch (e) {} draw(mine); }).catch(() => {});
     })();
     ov.querySelectorAll('[data-pa]').forEach(b => b.onclick = ev => { ev.stopPropagation();
       if (b.dataset.lock) { msFlash('管理員已確認，請洽管理員更改', true); return; }
