@@ -2941,7 +2941,7 @@
       (bx || []).forEach(b => (b.items || []).forEach(it => { if (it.itemType === 'consumable' || !Array.isArray(it.units)) return;
         it.units.forEach((u, i) => { if (u.status !== 'out') return; const t = String(u.borrower || ''), j = t.indexOf(' - '), k = byName[normName(j === -1 ? t : t.slice(j + 3))]; if (!k) return;
           (byM[k] = byM[k] || []).push({ kind: whKind(it.name || ''), name: it.name || '', code: (it.stockCode ? it.stockCode + '・' : '') + `第 ${i + 1} 件` }); }); }));
-      WH = { byM }; EQ.forEach(([k, n, c]) => { const have = M.filter(m => (byM[m.k] || []).some(h => h.kind === k || (!h.kind && h.name.includes(n)))).length; if (have && have >= (c || 1) && eqc[k] === undefined) eqc[k] = true; });
+      WH = { byM };   // 只顯示誰領了；打勾要小組長每天早上自己清點
       if (tab === 'eq') paint();
     }).catch(e => { WH = { byM: {}, err: e.message || String(e) }; if (tab === 'eq') paint(); }); };
     const whHolders = (k, n) => !WH ? [] : M.map(m => ({ m, h: (WH.byM[m.k] || []).filter(h => h.kind === k || (!h.kind && h.name.includes(n))) })).filter(x => x.h.length);
