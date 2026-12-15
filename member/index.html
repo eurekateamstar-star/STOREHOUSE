@@ -3001,7 +3001,7 @@
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
     let J; try { J = await call({}); } catch (err) { shell(`<div style="text-align:center;padding:30px 0;color:#b91c1c">❌ ${esc(err.message)}</div><button class="btn ghost" onclick="document.getElementById('lead-ov').remove()">關閉</button>`); return; }
     const M = J.members, C = J.check || {}, eq = J.eq || {};
-    const att = { ...(C.att || {}) }; M.forEach(m => { if (att[m.k] === undefined) att[m.k] = 1; });
+    const att = { ...(C.att || {}) };   // 預設空白，組長一個一個點
     const meal = {}; M.forEach(m => meal[m.k] = { l: m.l, n: m.n }); let mf = 'l';
     // 配備：只列排班「＋裝備」寫的（救護包／儀器包／AMBU包幾個、其他自己填的）
     const E0 = eq && ['kit', 'inst', 'ambu'].some(k => eq[k] > 0) || (eq && eq.text) ? eq : eqParse(J.note || '');
@@ -3043,7 +3043,7 @@
         att: `${M.filter(m => att[m.k]).length}/${M.length} 到`, meal: `中 ${M.filter(m => meal[m.k].l).length}/${M.length}・晚 ${M.filter(m => meal[m.k].n).length}/${M.length}`,
         eq: EQ.length ? `${EQ.filter(x => eqc[x[0]]).length}/${EQ.length}` : '這組沒有配備', dress: `${M.filter(m => DR.every(([k]) => ok(m, k))).length}/${M.length} 人 OK`, bff: BFF.me ? '已開值勤' : '還沒開', charge: `${CH.filter(x => chg[x[0]]).length}/${CH.length}` }[tab];
       let body = '';
-      if (tab === 'att') body = `<div class="lc-tip2">點名字切換「到／未到」</div><div class="lc-g2">${M.map(m => `<button class="lc-card ${att[m.k] ? 'y' : 'n'}" data-at="${m.k}"><b>${esc(m.name)}</b><small>${esc(m.cert)}</small><i>${att[m.k] ? '✓ 到勤' : '✗ 未到'}</i></button>`).join('')}</div>`;
+      if (tab === 'att') body = `<div class="lc-tip2">點名字報到（再點一次改成「未到」）</div><div class="lc-g2">${M.map(m => `<button class="lc-card ${att[m.k] === undefined ? 'e' : att[m.k] ? 'y' : 'n'}" data-at="${m.k}"><b>${esc(m.name)}</b><small>${esc(m.cert)}</small><i>${att[m.k] === undefined ? '點一下報到' : att[m.k] ? '✓ 到勤' : '✗ 未到'}</i></button>`).join('')}</div>`;
       if (tab === 'bff') body = `<button class="lc-bff ${BFF.me ? 'on' : ''}" data-otopen="1"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">📱</span><span><b>📲 用這支手機定位</b><small>${BFF.me ? '✓ 已開始回報位置' : '跳出設定按「Continue」→ 上方選 Move，開了就算確認'}</small></span></button>
           ${BFF.me ? `<button class="lc-mini" data-bfme="1" style="margin:0 0 8px auto;display:block">還沒開？改回未開</button>` : ''}
           <button class="lc-bff" data-locmap="1" style="background:linear-gradient(135deg,#D65A68,#F08339)"><span style="width:64px;height:64px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">🗺️</span><span><b>看團員定位地圖</b><small>確認自己有出現，順便看其他組</small></span></button>
@@ -3067,7 +3067,7 @@
         .lc-src{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:8px 12px;margin:0 0 10px;font-size:15px;font-weight:900;color:#9a3412;line-height:1.5}.lc-src small{display:block;font-size:11.5px;color:#c2410c;font-weight:800}.lc-src.emp{background:#f8fafc;border-color:#e5e7eb;color:#6b7280;font-weight:700;font-size:13px}.lc-ok{color:#15803d}.lc-no{color:#b45309}.lc-tip2{font-size:13px;color:#6b7280;margin:0 2px 8px}
         .lc-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lc-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
         .lc-card{border:2px solid;border-radius:16px;padding:10px 8px;font:inherit;text-align:center;background:#fff}.lc-card b{display:block;font-size:17px;color:#1f2430}.lc-card small{display:block;font-size:11px;color:#9ca3af}.lc-card i{display:inline-block;margin-top:5px;font-style:normal;font-size:13px;font-weight:900;border-radius:999px;padding:2px 10px}
-        .lc-card.y{border-color:#86efac;background:#f0fdf4}.lc-card.y i{background:#16a34a;color:#fff}.lc-card.n{border-color:#fca5a5;background:#fef2f2}.lc-card.n i{background:#dc2626;color:#fff}
+        .lc-card.e{border-color:#e5e7eb}.lc-card.e i{background:#f3f4f6;color:#9ca3af}.lc-card.y{border-color:#86efac;background:#f0fdf4}.lc-card.y i{background:#16a34a;color:#fff}.lc-card.n{border-color:#fca5a5;background:#fef2f2}.lc-card.n i{background:#dc2626;color:#fff}
         .lc-tile{position:relative;border:2px solid #e5e7eb;border-radius:16px;padding:12px 4px 10px;font:inherit;background:#fff;text-align:center}.lc-tile>span{display:block;font-size:28px}.lc-tile b{display:block;font-size:14px;color:#1f2430;margin-top:2px}.lc-tile small{display:block;font-size:11px;color:#9ca3af}
         .lc-wt{color:#c2410c}.lc-wait{display:inline-block;margin-left:4px;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:99px;padding:0 6px;font-size:10.5px;font-style:normal;font-weight:900}.lc-okt{font-style:normal;font-weight:900;color:#16a34a;font-size:12px}.lc-who{display:block;font-style:normal;font-size:11.5px;font-weight:900;color:#166534;margin-top:3px;line-height:1.3}.lc-wh{margin-top:12px;border:1.5px solid #e5e7eb;border-radius:14px;padding:10px 12px;background:#fafafa}.lc-wh-h{font-weight:900;font-size:14px;margin-bottom:6px}.lc-wh-e{font-size:13px;color:#6b7280}.lc-wh-r{display:flex;gap:10px;padding:6px 0;border-top:1px dashed #e5e7eb;font-size:13.5px}.lc-wh-r:first-of-type{border-top:0}.lc-wh-r b{flex:none;width:64px}.lc-wh-r small{color:#9ca3af}
         .lc-tile i{position:absolute;top:6px;right:8px;font-style:normal;font-size:15px;font-weight:900;color:#16a34a}.lc-tile.y{border-color:#86efac;background:#f0fdf4}
@@ -3088,7 +3088,7 @@
         <div class="lc-bot"><button class="lc-sv" data-sv="${tab}">確認${TABS[T][2]}（${stat}）${T < TABS.length - 1 ? '・下一項 ›' : ''}</button></div>`);
       const q = (a, f) => document.querySelectorAll(`#lead-ov [${a}]`).forEach(b => b.onclick = () => { f(b.getAttribute(a)); paint(); });
       q('data-tab', f => { tab = f; });
-      q('data-at', k => { att[k] = att[k] ? 0 : 1; });
+      q('data-at', k => { att[k] = att[k] === undefined ? 1 : att[k] ? 0 : 1; });
       q('data-mf', f => { mf = f; });
       q('data-mall', v => M.forEach(m => { if (!(mf === 'l' ? m.lockL : m.lockN)) meal[m.k][mf] = v; }));
       q('data-ml', v => { const [k, f, x] = v.split('|'); if (document.querySelector(`[data-ml="${v}"]`).dataset.lk) return toast('管理員已設定，請洽管理員'); meal[k][f] = meal[k][f] === x ? '' : x; });
@@ -3101,6 +3101,7 @@
       document.querySelectorAll('#lead-ov [data-locmap]').forEach(b => b.onclick = () => { location.href = '../locate/?v=' + Date.now(); });
       document.querySelectorAll('#lead-ov [data-sv]').forEach(b => b.onclick = async () => {
         const f = b.dataset.sv, val = { att, bff: BFF, meal, eq: eqc, dress, charge: chg }[f];
+        if (f === 'att') { const bl = M.filter(m => att[m.k] === undefined); if (bl.length) { toast(`還有 ${bl.length} 人沒點：${bl.map(m => m.name).join('、')}`); return; } }
         b.disabled = true; b.textContent = '儲存中…';
         try { const r = await call({ save: { [f]: val } }); Object.assign(C, r.check || {}); toast('✅ 已確認'); if (f === 'meal') loadMySched(true);
           const i = TABS.findIndex(x => x[0] === f); if (i < TABS.length - 1) tab = TABS[i + 1][0]; }
