@@ -2301,7 +2301,7 @@
             const lt = _el('locate-title'), ld = _el('locate-desc'), li = _el('menu-card-locate'), ic = li && li.querySelector('.menu-card-icon');
             if (lt) lt.textContent = canScan() ? '掃 QR 找位置' : '掃包包內容';
             if (ld) ld.textContent = canScan() ? '尋找箱子與借出狀態' : '掃包包上的 QR，看裡面裝什麼';
-            if (ic) ic.textContent = canScan() ? '🔍' : '🎒';
+            if (ic) ic.innerHTML = `<img src="img/wh/${canScan() ? 'locate' : 'lookup'}.webp" alt="" decoding="async">`;
         }
         const loc = _el('menu-card-locate'); if (loc) loc.style.gridColumn = '';
         const tk = _el('menu-card-take'); if (tk) tk.style.gridColumn = canScan() ? 'span 2' : '';
