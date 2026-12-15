@@ -2719,7 +2719,8 @@
             ${kitNote(k)}</div>`).join('');
     }
     const kitNote = k => k.note ? `<div style="margin-top:8px;padding:9px 12px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b42318;font-weight:900;font-size:15px;text-align:center">⚠️ ${escapeHtml(k.note)}</div>` : '';
-    function kqSheet(it, unitNo, boxName) {
+    function kqSheet(it, unitNo, boxName, opt) {
+        opt = opt || {}; let doneFired = false;
         const old = document.getElementById('contents-ov'); if (old) old.remove();
         const ov = document.createElement('div'); ov.className = 'exp-ov'; ov.id = 'contents-ov'; ov.style.zIndex = 9600;
         const co = Number(it.checkedOutCount) || 0;
@@ -2738,7 +2739,8 @@
             <div class="ks-body"></div></div>`;
         const body = ov.querySelector('.ks-body');
         const paintTabs = () => ov.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.style.background = on ? '#fff' : 'transparent'; b.style.color = on ? '#c2410c' : '#8a7f7a'; b.style.boxShadow = on ? '0 1px 4px rgba(0,0,0,.08)' : 'none'; });
-        const drawView = () => { body.innerHTML = kitsHtml(it, unitNo, true) + `<button type="button" class="exp-ok" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:13px;border-radius:14px;background:#f3efed;font-weight:800;margin-top:12px;cursor:pointer">知道了</button>`; };
+        const remind = opt.onDone && list.length ? `<button type="button" class="ks-go" style="all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(22,163,74,.3)"><span style="font-size:26px">✅</span><span style="flex:1;line-height:1.35"><b style="font-size:16px;display:block">今天還沒做補包核對</b><small style="font-size:12.5px;opacity:.92">一樣一樣核對完，才算檢查好</small></span><b style="font-size:15px;background:rgba(255,255,255,.22);border-radius:10px;padding:7px 11px;white-space:nowrap">開始核對 ›</b></button>` : '';
+        const drawView = () => { body.innerHTML = remind + kitsHtml(it, unitNo, true) + `<button type="button" class="exp-ok" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:13px;border-radius:14px;background:#f3efed;font-weight:800;margin-top:12px;cursor:pointer">知道了</button>`; };
         let pos = 0;
         const drawCheck = () => {   // 一樣一樣來：大照片、大字，按「缺」或「有，下一樣」
             const ok = res.filter(x => x === 'y').length, no = res.filter(x => x === 'n').length;
@@ -2746,6 +2748,7 @@
             const head = `<div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:0 2px 8px"><span style="color:#1f2937">${pos < list.length ? `第 ${pos + 1} / ${list.length} 樣` : '核對完成'}</span><span style="color:#15803d">✓${ok}</span><span style="color:#b42318">缺 ${no}</span><i style="flex:1;height:9px;border-radius:5px;background:#e5e7eb;overflow:hidden;display:flex"><b style="width:${ok / list.length * 100}%;background:#22c55e"></b><b style="width:${no / list.length * 100}%;background:#ef4444"></b></i></div>`;
             if (pos >= list.length) {
                 const miss = list.filter((_, i) => res[i] === 'n');
+                if (opt.onDone && !doneFired && list.every((_, i) => res[i])) { doneFired = true; try { opt.onDone(miss.length); } catch (e) {} }
                 body.innerHTML = head + (miss.length
                     ? `<div style="text-align:center;font-size:21px;font-weight:900;color:#b42318;margin:6px 0 8px">📝 缺 ${miss.length} 樣，要補：</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px;border-top:1px solid #f0e6e3">${miss.map(r => kitRowB(it, r)).join('')}</div>`
                     : '<div style="text-align:center;padding:16px 0"><div style="font-size:56px">🎉</div><div style="font-size:22px;font-weight:900;color:#15803d;margin-top:4px">全部齊了！</div></div>')
@@ -2772,9 +2775,11 @@
             if (e.target === ov || e.target.closest('.exp-x') || e.target.closest('.exp-ok')) { ov.remove(); return; }
             const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; draw(); return; }
             if (e.target.closest('.ks-redo')) { res = []; pos = 0; drawCheck(); }
+            if (e.target.closest('.ks-go')) { tab = 'check'; draw(); }
         };
         if (!list.length) ov.querySelector('.ks-tabs').style.display = 'none';
         document.body.appendChild(ov); draw();
+        if (opt.onDone && !list.length) { doneFired = true; try { opt.onDone(0); } catch (e) {} }   // 沒設定包內清單：看過就算
     }
 
   let kqLib = null;
@@ -2886,12 +2891,12 @@
       const draw = mine => { if (!document.body.contains(box)) return; const nd = ov.querySelector('#my-bags-n');
         if (!mine.length) { if (nd) nd.style.display = 'none'; return; }   // 沒領到包：整格不顯示
         const ck = m => 'bagChk:' + d + ':' + m.bid + ':' + m.idx + ':' + m.no, isOk = m => { try { return !!localStorage.getItem(ck(m)); } catch (e) { return false; } };
-        box.innerHTML = '<div class="mb-h">🎒 我領的包・點一下看裡面有什麼</div>' + mine.map((m, j) => `<button class="mb-b ${isOk(m) ? 'ok' : ''}" data-mb="${j}">${m.img ? `<img src="${esc(m.img)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.name)}<small>${esc(m.code)}</small></b>${isOk(m) ? '<em class="mb-st">已檢查 ✓</em>' : ''}<i>›</i></button>`).join('');
+        box.innerHTML = '<div class="mb-h">🎒 我領的包・點進去做補包核對</div>' + mine.map((m, j) => `<button class="mb-b ${isOk(m) ? 'ok' : ''}" data-mb="${j}">${m.img ? `<img src="${esc(m.img)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.name)}<small>${esc(m.code)}${isOk(m) ? '' : '<span style="color:#c2410c">・今天還沒核對</span>'}</small></b>${isOk(m) ? '<em class="mb-st">已檢查 ✓</em>' : ''}<i>›</i></button>`).join('');
         const allOk = mine.every(isOk), ic = ov.querySelector('#my-bags-n .tl-d'); if (ic) ic.classList.toggle('mb-ic-ok', allOk);
         if (nd) nd.style.display = '';
         box.querySelectorAll('[data-mb]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const m = mine[+b.dataset.mb];
           try { const bx = whBoxes || await loadWhBoxes(), bb = bx.find(x => x.id === m.bid), it = bb && bb.items && bb.items[m.idx]; if (!it) { toast('這個包的資料更新了，請重新打開'); return; }
-            kqSheet(it, m.no, m.bname); try { localStorage.setItem(ck(m), String(Date.now())); } catch (e) {} draw(mine);   // 點進去看過＝今天檢查好了
+            kqSheet(it, m.no, m.bname, { onDone: miss => { try { localStorage.setItem(ck(m), String(Date.now())); } catch (e) {} draw(mine); } });   // 補包核對做完才蓋「已檢查」
           } catch (e) { toast('讀不到倉庫資料'); } }); };
       try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (whBoxes) draw(pick(whBoxes)); else if (c) draw(c); } catch (e) {}
       whBoxesP = null;
