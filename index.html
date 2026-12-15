@@ -545,6 +545,7 @@
         #menu-card-me{background:linear-gradient(135deg,#D65A68 0%,#E97452 55%,#F08339 100%) !important;border:none !important;box-shadow:0 16px 34px rgba(214,90,104,.30);}
         #menu-card-me .menu-card-title,#menu-card-me .menu-card-desc{color:#fff !important;}
         #menu-card-me .menu-card-icon{background:rgba(255,255,255,.22);box-shadow:none;}
+        .menu-card-icon.pic{width:78px;height:78px;background:none!important;box-shadow:none!important;border-radius:0;margin-bottom:4px}.menu-card-icon.pic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(120,60,40,.18))}#menu-card-me .menu-card-icon.pic img{filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
         .grid-item-card.empty-slot{background:rgba(255,255,255,.5) !important;border:1.5px dashed #d8d2cf !important;color:var(--sub);}
         .grid-item-card img{background:var(--soft);}
         .grid-item-name,.borrower-card-name,.ov-box-title{color:var(--ink) !important;}
@@ -883,37 +884,37 @@
 
             <div class="menu-grid">
                 <div class="menu-card" id="menu-card-me" onclick="openMyView()" style="grid-column: span 2;">
-                    <div class="menu-card-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div>
+                    <div class="menu-card-icon pic"><img src="img/wh/me.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">我的 QR 與持有物品</div>
                     <div class="menu-card-desc">個人 QR（給管理員掃）、目前身上有什麼</div>
                 </div>
                 <div class="menu-card" id="menu-card-take" onclick="openScanner('take')">
-                    <div class="menu-card-icon">📲</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/take.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">掃 QR 接收物品</div>
                     <div class="menu-card-desc">救護包等，掃一下就在你名下；交接時對方再掃</div>
                 </div>
                 <div class="menu-card" id="menu-card-locate" onclick="openScanner('locate')">
-                    <div class="menu-card-icon">🔍</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/locate.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title" id="locate-title">掃 QR 找位置</div>
                     <div class="menu-card-desc" id="locate-desc">尋找箱子與借出狀態</div>
                 </div>
                 <div class="menu-card" id="menu-card-in" onclick="openScanner('in')">
-                    <div class="menu-card-icon">📥</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/in.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">快速進貨 (還回)</div>
                     <div class="menu-card-desc">掃碼入庫、紀錄時間</div>
                 </div>
                 <div class="menu-card" id="menu-card-out" onclick="openBorrowerModal()">
-                    <div class="menu-card-icon">📤</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/out.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">快速出貨 (領用)</div>
                     <div class="menu-card-desc">選擇群組/細項、連掃出庫</div>
                 </div>
                 <div class="menu-card" id="menu-card-logs" onclick="openLogsView()">
-                    <div class="menu-card-icon">📜</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/logs.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">進出貨紀錄</div>
                     <div class="menu-card-desc">檢視時間與對象</div>
                 </div>
                 <div class="menu-card" id="menu-card-lookup" onclick="openLookupView()">
-                    <div class="menu-card-icon">🔎</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/lookup.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">物品／去處查詢</div>
                     <div class="menu-card-desc">搜尋物品在哪、查某去處手上有什麼</div>
                 </div>
@@ -924,12 +925,12 @@
                     <div class="menu-card-desc">審核新成員、設定管理員</div>
                 </div>
                 <div class="menu-card" id="menu-card-helpers" onclick="openHelperAdmin()" style="display:none;">
-                    <div class="menu-card-icon">🧰</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/helpers.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">進出庫小幫手</div>
                     <div class="menu-card-desc">選團員幫忙掃碼進出庫</div>
                 </div>
                 <div class="menu-card" id="menu-card-map" onclick="openMapQuery()" style="grid-column: span 2;">
-                    <div class="menu-card-icon">🗺️</div>
+                    <div class="menu-card-icon pic"><img src="img/wh/map.webp" alt="" decoding="async"></div>
                     <div class="menu-card-title">平面圖與全庫存總覽</div>
                     <div class="menu-card-desc">極速載入、檢視與編輯</div>
                 </div>
