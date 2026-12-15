@@ -5213,13 +5213,50 @@
     document.body.appendChild(wrap);
     try { return await html2canvas(wrap, { scale, backgroundColor: '#ffffff', logging: false, windowWidth: 430 }); } catch (err) { console.error(err); return null; } finally { wrap.remove(); }
   }
+  // 全部存圖：每一天一張，可以全部下載，或在 LINE 裡選人／群組直接傳
   async function shotAll() {
     const box = document.querySelector('.sc-days'); if (!box) return;
     try { if (!window.html2canvas) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'); } catch (err) { return toast('❌ 無法載入截圖元件'); }
-    toast('產生圖片中…', 4000);
-    const els = [...box.querySelectorAll('.xd')];
-    const c = await capXd(els, els.length > 10 ? 2 : 2.5); if (!c) return toast('❌ 截圖失敗');
-    showShot(c.toDataURL('image/jpeg', 0.9), '值班表_全部.jpg', '全部日期 值班表');
+    const els = [...box.querySelectorAll('.xd')]; if (!els.length) return;
+    const ov = document.createElement('div'); ov.className = 'eq-ov';
+    ov.innerHTML = `<div class="eq-box" style="max-width:760px"><div class="eq-t">值班表・每天一張</div><div id="sa-st" style="font-size:13px;color:var(--sub);margin:4px 0 10px">產生圖片中…</div>
+      <div id="sa-g" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:58vh;overflow:auto"></div>
+      <div class="eq-btn" style="flex-wrap:wrap;margin-top:12px"><button id="sa-no">關閉</button><button id="sa-dl" disabled style="background:#475569;color:#fff">⬇ 全部下載</button><button id="sa-ln" disabled style="background:#06c755;color:#fff">📤 LINE 傳給…</button></div></div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove(); ov.querySelector('#sa-no').onclick = close; ov.onclick = e2 => { if (e2.target === ov) close(); };
+    const shots = [];
+    for (let k = 0; k < els.length; k++) {
+      if (!document.body.contains(ov)) return;
+      ov.querySelector('#sa-st').textContent = `產生圖片中…（${k + 1}/${els.length}）`;
+      const c = await capXd([els[k]], 2); if (!c) continue;
+      const dd0 = new Date((els[k].dataset.day || '') + 'T12:00:00'), t = isNaN(dd0) ? `第${k + 1}天` : `${dd0.getMonth() + 1}月${dd0.getDate()}日（${'日一二三四五六'[dd0.getDay()]}）`, url = c.toDataURL('image/jpeg', 0.85);
+      shots.push({ url, name: `值班表_${(els[k].dataset.day || k + 1)}.jpg`, t });
+      ov.querySelector('#sa-g').insertAdjacentHTML('beforeend', `<a href="${url}" download="${shots[shots.length - 1].name}" style="display:block;border:1px solid #eee;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit"><img src="${url}" style="width:100%;display:block"><div style="font-size:12px;font-weight:800;padding:5px 8px">${esc(t)}　⬇</div></a>`);
+    }
+    if (!document.body.contains(ov)) return;
+    ov.querySelector('#sa-st').textContent = `共 ${shots.length} 張。點一張可以單獨下載；手機也可以長按圖片儲存。`;
+    const dl = ov.querySelector('#sa-dl'), ln = ov.querySelector('#sa-ln'); dl.disabled = ln.disabled = false;
+    dl.onclick = async () => { for (const x of shots) { const a = document.createElement('a'); a.href = x.url; a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 400)); } toast(`✅ 已下載 ${shots.length} 張`); };
+    ln.onclick = async () => {
+      if (!window.liff || !liff.isApiAvailable || !liff.isApiAvailable('shareTargetPicker')) return dialog({ title: '要在 LINE 裡才能傳', msg: '請用手機在 LINE 裡打開團員專區，再按「全部存圖 → LINE 傳給…」。\n電腦可以先按「全部下載」。', okText: '知道了' });
+      ln.disabled = true; const urls = [];
+      try {
+        const idToken = await auth.currentUser.getIdToken();
+        for (let k = 0; k < shots.length; k++) {
+          ln.textContent = `上傳中 ${k + 1}/${shots.length}…`;
+          const r = await fetch(AUTH_URL + '/sharecard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, action: 'img', data: shots[k].url.split(',')[1] }) });
+          const j = await r.json(); if (!j.ok) throw new Error(j.error || 'upload'); urls.push(j.url);
+        }
+        // LINE 一次最多 5 則：超過就分批選人傳
+        for (let k = 0; k < urls.length; k += 5) {
+          const part = urls.slice(k, k + 5).map(u => ({ type: 'image', originalContentUrl: u, previewImageUrl: u }));
+          if (k) { const go = await dialog({ title: '還有下一批', msg: `第 ${k + 1}～${Math.min(k + 5, urls.length)} 張（LINE 一次最多傳 5 張）`, okText: '繼續選人傳' }); if (!go) break; }
+          const res = await liff.shareTargetPicker(part, { isMultiple: true }); if (!res) break;
+        }
+        toast('✅ 已傳送');
+      } catch (e) { console.error(e); toast('❌ 傳送失敗：' + (e.message || e)); }
+      ln.disabled = false; ln.textContent = '📤 LINE 傳給…';
+    };
   }
   function showShot(url, name, title) {
     const ov = document.createElement('div'); ov.className = 'eq-ov';

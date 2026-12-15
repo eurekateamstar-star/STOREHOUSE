@@ -1020,7 +1020,8 @@ async function shareCardRoute(req, env, json) {
     const body = await req.json(), { idToken, action } = body;
     if (!idToken) return json({ error: 'missing' }, 400);
     const me = await fsUser(idToken, uidOfToken(idToken));
-    if (!(await fullAdmin(me, idToken, env))) return json({ error: '只有完整管理員可以管理分享卡片' }, 403);
+    const imgOnly = action === 'img' && me && me.status === 'approved';   // 值班表圖片：已核准的團員（管理員、唯讀幹部）都可以上傳
+    if (!imgOnly && !(await fullAdmin(me, idToken, env))) return json({ error: '只有完整管理員可以管理分享卡片' }, 403);
     const tok = await saToken(env), H = { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
     const patch = (path, fields) => fetch(`${FS}/${path}?${Object.keys(fields).map(k => 'updateMask.fieldPaths=' + k).join('&')}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, tv(v)])) }) });
     const clean = b => ({ title: String(b.title || '').slice(0, 60), text: String(b.text || '').slice(0, 300), btn: String(b.btn || '').slice(0, 30),
@@ -1033,6 +1034,13 @@ async function shareCardRoute(req, env, json) {
       const w1 = await patch(`share_img/${id}`, { data }); if (!w1.ok) return json({ error: 'save failed ' + w1.status }, 500);
       await patch(`share/${id}`, { ...clean(body), w: Math.max(1, +body.w || 1), h: Math.max(1, +body.h || 1), at: Date.now() });
       return json({ ok: true, id });
+    }
+    if (action === 'img' && (imgOnly || await fullAdmin(me, idToken, env))) {   // 值班表圖片：只存圖、回傳網址，給 LINE 分享用（不會出現在分享卡片清單）
+      const data = String(body.data || '');
+      if (!/^[A-Za-z0-9+/=]+$/.test(data) || data.length > 1000000) return json({ error: '圖片太大或格式不對' }, 400);
+      const rnd = new Uint8Array(12); crypto.getRandomValues(rnd); const id = b64url(rnd);
+      const w1 = await patch(`share_img/${id}`, { data, tmp: 1, at: Date.now() }); if (!w1.ok) return json({ error: 'save failed ' + w1.status }, 500);
+      return json({ ok: true, id, url: `${new URL(req.url).origin}/c/${id}.jpg` });
     }
     const id = String(body.id || '');
     if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return json({ error: 'bad id' }, 400);
