@@ -358,6 +358,8 @@
   .ev-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
   .ev-tbl th, .ev-tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
   .ev-tbl th { font-size: 12px; color: var(--sub); }
+  .ev-tbl th:first-child, .ev-tbl td:first-child { min-width: 150px; }   /* 姓名欄寬一點：名字、職位證照不要擠成三行 */
+  .ev-tbl td:first-child div div { white-space: nowrap; }
   .adm-box { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: #f5f3ff; border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 700; }
   .adm-box label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .adm-box input { width: 18px; height: 18px; accent-color: var(--violet); }
