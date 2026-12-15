@@ -2038,6 +2038,8 @@ export class LocHub extends DurableObject {
   }
   async setSex(uid, sex) { if (!['m', 'f'].includes(sex)) return; for (const [id, t] of this.T) if (t.uid === uid && t.sex !== sex) { t.sex = sex; await this.kput('t:' + id, t); } }
   hasSelf(uid) { return [...this.T.values()].some(t => t.uid === uid && t.self); }
+  // 團員專區「我的定位」：我綁的裝置最後回報時間（毫秒）
+  mine(uid) { let last = 0, dev = 0; for (const [id, t] of this.T.entries()) { if (t.uid !== uid) continue; dev++; const l = this.L.get(id), p = this.P.get(id); last = Math.max(last, l && l.tst ? l.tst * 1000 : 0, p || 0); } return { dev, last }; }
   canView(uid) { return !!uid && (this.V.has(uid) || [...this.T.values()].some(t => t.uid === uid)); }
   list(uid, mgr, who) {
     if (!mgr && !(who && who.sc) && !LOC_OPEN && !this.canView(uid)) return null;
@@ -2248,8 +2250,9 @@ async function locRoute(req, env, json) {
 // 團員專區用：要不要顯示「定位」按鈕（只回 true/false，不含任何位置）
 async function locCanRoute(req, env, json) {
   try { const { idToken } = await req.json(); if (!idToken || !env.LOC) return json({ can: false });
-    if (LOC_OPEN || await locHub(env).canView(uidOfToken(idToken))) return json({ can: true });
-    const R = await locRole(idToken, env); return json({ can: R.sc || R.ld }); } catch (e) { return json({ can: false }); }
+    const hub = locHub(env), uid = uidOfToken(idToken); let st = {}; try { st = await hub.mine(uid); } catch (e) {}
+    if (LOC_OPEN || await hub.canView(uid)) return json({ can: true, viewer: true, ...st });
+    const R = await locRole(idToken, env); return json({ can: R.sc || R.ld, ...st }); } catch (e) { return json({ can: false }); }
 }
 // 小組長自己產生 OwnTracks 設定（今天排班是小組長的人；完整管理員也可以；綁定裝置的人拿綁定那台）
 async function locSelfRoute(req, env, json) {

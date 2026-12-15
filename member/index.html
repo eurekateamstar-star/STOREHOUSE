@@ -972,6 +972,17 @@
       show('v-status'); return false;
     } finally { pvAsking = false; }
   }
+  // 「我的排班」右上角：我的定位（我綁的手機最後回報時間）
+  let locStat = null, locStatAt = 0;
+  const locStatTxt = () => { if (!locStat) return '<span>讀取中…</span>'; if (!locStat.dev) return '<span>還沒設定手機</span>';
+    const m = locStat.last ? Math.floor((Date.now() - locStat.last) / 60000) : -1, ago = m < 0 ? '' : m < 1 ? '剛剛' : m < 60 ? `${m} 分前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`;
+    return m >= 0 && m <= 15 ? `<span class="on">● 回報中・${ago}</span>` : `<span class="off">● 沒有回報${ago ? '・' + ago : ''}</span>`; };
+  const paintLocStat = () => document.querySelectorAll('.ms-lst').forEach(el => { el.innerHTML = locStatTxt(); const sp = el.firstElementChild; el.className = 'ms-lst ' + (sp && sp.className || ''); });
+  async function loadLocStat() { if (Date.now() - locStatAt < 60000 || !auth.currentUser) return; locStatAt = Date.now();
+    try { const idToken = await auth.currentUser.getIdToken(); const j = await (await fetch(AUTH_URL + '/loc-can', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).json();
+      locStat = { dev: +j.dev || 0, last: +j.last || 0 }; } catch (e) { locStat = locStat || { dev: 0, last: 0 }; } paintLocStat(); }
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-myloc]'); if (!b) return; ev.stopPropagation(); location.href = '../locate/?v=' + Date.now(); });
+  setInterval(paintLocStat, 60000);
   // 團員定位：完整管理員、開發者、被加入查看名單或綁定定位裝置的人才顯示按鈕（地圖頁會再檢查一次權限）
   let locateChecked = false;
   async function checkLocate() {
@@ -983,7 +994,8 @@
     if (can || locateChecked || !auth.currentUser) return; locateChecked = true;
     try { const idToken = await auth.currentUser.getIdToken();
       const j = await (await fetch(AUTH_URL + '/loc-can', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).json();
-      if (j.can) { btn.classList.remove('hidden'); if (pendingLocate) go(); } } catch (e) {}
+      if (j.can) { if (j.viewer) btn.classList.remove('hidden'); if (pendingLocate) go(); }   // 下面的按鈕只給管理員／查看名單；有排班的人用「我的排班」右上角
+      if (j.dev !== undefined) { locStat = { dev: +j.dev || 0, last: +j.last || 0 }; locStatAt = Date.now(); paintLocStat(); } } catch (e) {}
   }
 
   $('btn-eye').onclick = () => { showId = !showId; render(); };
@@ -2578,6 +2590,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && user && user.status === 'approved' && Date.now() - mySchedAt > 60e3) loadMySched(true); });   // 回到畫面：超過 1 分鐘才重抓
   setInterval(() => { if (user && user.status === 'approved' && eventsCache.some(e => e.schedPublic) && mySchedData === null) { mySchedKey = null; loadMySched(); } }, 4000);
   function renderMySched() {
+    setTimeout(() => { paintLocStat(); loadLocStat(); }, 0);
     let box = $('my-sched');
     if (!box) { box = document.createElement('div'); box.id = 'my-sched'; ($('lot-cards') || $('attend-cards')).after(box); }
     const evs = (mySchedData || []).filter(e => e.days.length || e.grp);
@@ -2592,6 +2605,9 @@
       return `<div class="ms-grp"${has ? ` data-myg="${e.id}" style="cursor:pointer"` : ''}>${body}${has ? '<span class="ms-ar" style="float:right">看組員 ›</span>' : ''}</div>`; };
     box.innerHTML = `<style>
       .ms-card{background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(120,60,50,.07);border:1px solid #f1e8e4;overflow:hidden;margin:12px 0}
+      .ms-loc{flex:none;display:inline-flex;align-items:center;gap:7px;border:none;background:#fff;border-radius:999px;padding:3px 12px 3px 3px;box-shadow:0 4px 12px rgba(0,0,0,.14);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}.ms-loc:active{transform:scale(.96)}.ms-loc span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.ms-loc b{font-size:14px;color:#1d4ed8}.ms-loc small{font-size:10.5px;font-weight:800;color:#9ca3af}.ms-loc small.on{color:#16a34a}.ms-loc small.off{color:#dc2626}
+      .ms-h:has(.ms-loc){align-items:center;padding-top:8px;padding-bottom:8px}
+      .ms-lmap{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 68%,#fde68a 0 3px,transparent 4px),radial-gradient(circle at 72% 38%,#ef4444 0 4px,transparent 5px),radial-gradient(circle at 42% 30%,#3b82f6 0 3.5px,transparent 4.5px),linear-gradient(115deg,transparent 46%,#fff 46% 53%,transparent 53%),linear-gradient(25deg,transparent 58%,#fcd9a8 58% 64%,transparent 64%),#dcefd5;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
       .ms-h{padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:#fdf6f4;font-weight:900;font-size:19px;color:var(--ink);white-space:nowrap}.ms-h small{min-width:0;font-size:11px;color:var(--sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .ms-row{display:flex;align-items:center;gap:5px;padding:7px 8px;border-top:1px solid #f3ece9;cursor:pointer;-webkit-tap-highlight-color:transparent}.ms-row:active{background:#fff7f5}
       .ms-dt{width:38px;flex:none;text-align:center;line-height:1.05;background:#fdf2ee;border:1px solid #f6d9cd;border-radius:9px;padding:3px 0}.ms-dt b{display:block;font-size:12.5px;color:var(--ink)}.ms-dt span{font-size:9px;color:var(--sub)}
@@ -2615,7 +2631,7 @@
       .mc-mb{font-size:16px;line-height:1.65;color:#374151;margin-top:6px}.mc-mb b{color:#b91c1c}.mc-mb i{font-style:normal;color:#cbbdb8}.mc-eq{font-size:14px;font-weight:800;color:#b91c1c;margin-top:3px}.mc-eq span{color:#9ca3af;font-weight:600}.mc-mo{font-size:13px;color:#6b7280;margin-top:3px}
       .mc-bt{display:flex;gap:8px;margin-top:10px}.mc-bt .mc-ld{height:36px;padding:0 14px;font-size:14px}.mc-go{flex:1;height:36px;border:none;border-radius:999px;background:#fdeee8;color:#c2410c;font:inherit;font-size:14px;font-weight:900}
       .ms-ld{flex:none;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 7px;border:none;border-radius:999px;background:linear-gradient(135deg,#D65A68,#F08339);font:inherit;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(214,90,104,.3)}</style>
-      ${evs.map(e => `<div class="ms-card"><div class="ms-h">📅 我的排班</div>
+      ${evs.map(e => `<div class="ms-card"><div class="ms-h">📅 我的排班<button type="button" class="ms-loc" data-myloc="1"><i class="ms-lmap"></i><span><b>我的定位</b><small class="ms-lst">${locStatTxt()}</small></span></button></div>
         ${msCal(e)}${grpLine(e)}</div>`).join('')}`;
     function msCal(e) {
       const ds = [...new Set([...e.days.map(x => x.d), ...(e.plan || []).map(x => x.d)])].sort(); if (!ds.length) return '';
