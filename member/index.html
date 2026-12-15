@@ -2923,7 +2923,8 @@
 
   // ===== 管理員：小組長檢查・全部組別總表（組別 × 六項），點一組看清單 =====
   const LCI = [['att', '到勤', 'att'], ['bff', '定位', ''], ['meal', '用餐', 'meal'], ['eq', '配備', 'kit'], ['dress', '服裝', 'dress'], ['charge', '充電', 'charge']];
-  function openLeadOverview(eid, d, teams, focus) {
+  function openLeadOverview(eid, d, teams, focus, leads) {
+    leads = leads || {};
     let ov = document.getElementById('lov-ov'); if (ov) ov.remove();
     ov = document.createElement('div'); ov.id = 'lov-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(31,36,48,.55);display:flex;align-items:flex-end;justify-content:center';
@@ -2940,7 +2941,7 @@
       shell(`<div style="display:flex;align-items:center;gap:8px"><b style="font-size:19px;flex:1">📋 小組長檢查・全部組別</b><button class="lov-x" style="border:0;background:#eef2f7;color:#2563eb;width:34px;height:34px;border-radius:50%;font-weight:900">✕</button></div>
         <div style="color:#6b7280;font-size:13px;margin:3px 0 10px">${dl}・${teams.length} 組・<b style="color:#c2414f">${full} 組全部完成</b></div>
         <table style="width:100%;border-collapse:separate;border-spacing:3px"><tr><th></th>${LCI.map(([, n, k]) => `<th style="font-size:11px;color:#6b7280;font-weight:800">${ic(k)}${n}</th>`).join('')}</tr>
-        ${teams.map(t => `<tr data-lt="${esc(t)}" style="cursor:pointer"><td style="font-weight:900;font-size:13.5px;padding-left:4px;white-space:nowrap${t === focus ? ';color:#c2414f' : ''}">${esc(t)} <small style="color:#9ca3af;font-weight:700">${nOf(t)}/6</small></td>${LCI.map(([f]) => { const v = C(t)[f + 'At'], soon = !v && f === 'charge' && night;
+        ${teams.map(t => `<tr data-lt="${esc(t)}" style="cursor:pointer"><td style="font-weight:900;font-size:13.5px;padding-left:4px;white-space:nowrap${t === focus ? ';color:#c2414f' : ''}">${esc(t)} <small style="color:#9ca3af;font-weight:700">${nOf(t)}/6</small>${leads[t] ? `<small style="display:block;color:#6b7280;font-weight:700;font-size:11.5px">組長 ${esc(leads[t])}</small>` : ''}</td>${LCI.map(([f]) => { const v = C(t)[f + 'At'], soon = !v && f === 'charge' && night;
           return `<td style="text-align:center;border-radius:8px;height:34px;font-weight:900;font-size:13px;background:${v ? '#dcfce7' : soon ? '#f3f4f6' : '#ffedd5'};color:${v ? '#15803d' : soon ? '#cbd5e1' : '#c2410c'}">${v ? '✓' : soon ? '·' : '✗'}</td>`; }).join('')}</tr>`).join('')}</table>
         <div style="font-size:12px;color:#6b7280;margin-top:8px;line-height:1.6">綠＝完成　橘＝還沒　灰＝還不到時間（充電晚上才做）<br>點一組看那組的細節</div>`);
       ov.querySelectorAll('[data-lt]').forEach(r => r.onclick = () => one(r.dataset.lt));
@@ -2952,7 +2953,7 @@
       const info = { att: c.att ? `${cnt(c.att)} 到` : '', bff: c.bff && c.bff.me ? '已開值勤' : '', meal: '', eq: c.eq ? `${cnt(c.eq)} 項` : '', dress: dressN ? `${dressOk}/${dressN} 人 OK` : '', charge: c.charge ? `${cnt(c.charge)} 項` : '就寢前確認' };
       const miss = LCI.filter(([f]) => !c[f + 'At']).map(([, nm]) => nm);
       shell(`<div style="display:flex;align-items:center;gap:8px"><button class="lov-b" style="border:0;background:#f3f4f6;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">‹ 全部</button><b style="font-size:19px;flex:1">📋 ${esc(t)}</b><button class="lov-x" style="border:0;background:#eef2f7;color:#2563eb;width:34px;height:34px;border-radius:50%;font-weight:900">✕</button></div>
-        <div style="color:#6b7280;font-size:13px;margin:3px 0 10px">${dl}${c.by ? '・組長 ' + esc(c.by) : ''}</div>
+        <div style="color:#6b7280;font-size:13px;margin:3px 0 10px">${dl}${leads[t] || c.by ? '・組長 ' + esc(leads[t] || c.by) : ''}</div>
         <div style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff7ed,#fef2f2);border-radius:16px;padding:10px 14px;margin-bottom:8px"><b style="font-size:32px;color:${n === 6 ? '#16a34a' : '#c2414f'}">${n}/6</b><span><b>${n === 6 ? '全部完成' : `已完成 ${n} 項`}</b><small style="display:block;color:#6b7280;font-size:12.5px">${miss.length ? '還沒：' + miss.join('、') : '✓'}</small></span></div>
         ${LCI.map(([f, nm, k]) => { const at = c[f + 'At'], by = c[f + 'By'] || '';
           return `<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed #eee">${k ? `<img src="/member/ic/${k}.png" alt="" style="width:38px;height:38px;object-fit:contain">` : '<span style="width:38px;text-align:center;font-size:26px">📍</span>'}
@@ -4128,7 +4129,7 @@
         <tbody>${rows || `<tr><td colspan="${NC + 2}" class="sc-empty">按「自動排班」</td></tr>`}
         ${dutyHtml(info[d]).map(h => `<tr><td colspan="${NC + 2}" class="xf" data-duty="${d}">${h}</td></tr>`).join('')}
         ${ts.length ? `<tr><td colspan="${NC + 2}" class="xf xlead">📋 小組長檢查：${ts.map(t => { const c = ((evLead[eid] || {})[d] || {})[t.l] || {}, n = ['attAt', 'bffAt', 'mealAt', 'eqAt', 'dressAt', 'chargeAt'].filter(f => c[f]).length;
-          return `<button type="button" data-ldv="${d}|${esc(t.l)}" style="border:1.5px solid ${n === 6 ? '#86efac' : n ? '#fdba74' : '#e5e7eb'};background:${n === 6 ? '#f0fdf4' : n ? '#fff7ed' : '#fff'};color:${n === 6 ? '#15803d' : n ? '#c2410c' : '#9ca3af'};border-radius:999px;padding:1px 8px;margin:1px 2px;font:inherit;font-size:11px;font-weight:800;cursor:pointer">${esc(t.l)} ${n}/6</button>`; }).join('')}</td></tr>` : ''}</tbody></table>
+          return `<button type="button" data-ldv="${d}|${esc(t.l)}" data-ldl="${esc((ppl[(t.m || [])[0]] || {}).name || (t.m || [])[0] || '')}" style="border:1.5px solid ${n === 6 ? '#86efac' : n ? '#fdba74' : '#e5e7eb'};background:${n === 6 ? '#f0fdf4' : n ? '#fff7ed' : '#fff'};color:${n === 6 ? '#15803d' : n ? '#c2410c' : '#9ca3af'};border-radius:999px;padding:1px 8px;margin:1px 2px;font:inherit;font-size:11px;font-weight:800;cursor:pointer">${esc(t.l)} ${n}/6</button>`; }).join('')}</td></tr>` : ''}</tbody></table>
         <div class="xsbar"><button class="xshot" data-shot="${d}">📷 存圖</button></div>
         ${miss.length && ts.length ? `<div class="sc-miss">未排入：${miss.map(k => chip(k, false, d)).join('')}</div>` : ''}</div>`; };
     $('sheet-body').innerHTML = `
@@ -4333,7 +4334,7 @@
       save({ size, days: out }, '🔀 已自動排班');
     };
     document.querySelectorAll('[data-ldv]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [d, l] = b.dataset.ldv.split('|');
-      const teams = [...document.querySelectorAll(`[data-ldv^="${d}|"]`)].map(x => x.dataset.ldv.split('|')[1]); openLeadOverview(eid, d, teams, l); });
+      const bs = [...document.querySelectorAll(`[data-ldv^="${d}|"]`)], teams = bs.map(x => x.dataset.ldv.split('|')[1]), leads = {}; bs.forEach(x => leads[x.dataset.ldv.split('|')[1]] = x.dataset.ldl || ''); openLeadOverview(eid, d, teams, l, leads); });
     document.querySelectorAll('[data-sd][data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk, d = b.dataset.sd; schSel = schSel && schSel.k === k && schSel.d === d ? null : { k, d }; renderSched(eid); });
     // 選了某人 → 下方工具列：點組別換組／加備註（幾點到、駐駕退…）
     document.querySelectorAll('.sc-bar').forEach(x => x.remove());
