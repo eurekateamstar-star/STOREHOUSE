@@ -1111,6 +1111,7 @@ async function mySchedRoute(req, env, json) {
         const st = { ...(self[d] || {}), ...((car[d]) || {}) }, o = { d, w, s: S(d), adminS: (att.s || {})[d] !== undefined, adminCar: {} };
         ['o', 'y', 'h'].forEach(f => { const v = st[f]; o[f] = v === undefined ? au[f] : (v === 'x' ? '' : v); o.adminCar[f] = (car[d] || {})[f] !== undefined; });
         o.adminMeal = {}; ['l', 'n'].forEach(f => { const ex = (meal[d] || {})[f], sv = (self[d] || {})[f], m = ex !== undefined ? ex : sv; o[f] = !m || m === 'x' ? '' : m; o.adminMeal[f] = ex !== undefined; });
+        o.bk = (self[d] || {}).bk || {};
         return o; };
       // 每一段連續排班的前一天都要問住宿（分開來的也是）；起駕第一天就不問前一天
       const ds = mine.map(x => x.d), pres = ds.filter(d => !ds.includes(isoAddW(d, -1)) && !/起駕/.test((info[d] || {}).tag || '')).map(d => isoAddW(d, -1)).filter(p => p >= (sc.start || Object.keys(days).sort()[0] || p));
@@ -1268,7 +1269,7 @@ async function leadRoute(req, env, json) {
     }
     const ck = await fsGet(tok, path), adm = sc.meal || {};
     const members = await Promise.all((t.m || []).map(async k => { const S = await selfOf(k), A = (adm[k] || {})[d] || {}, sd = S ? (S.days[d] || {}) : {};
-      const pick = f => A[f] !== undefined ? A[f] : sd[f]; return { k, name: (byName[k] || {}).name || k, cert: (byName[k] || {}).cert || '', l: pick('l') || '', n: pick('n') || '', lockL: A.l !== undefined, lockN: A.n !== undefined }; }));
+      const pick = f => A[f] !== undefined ? A[f] : sd[f]; return { k, name: (byName[k] || {}).name || k, cert: (byName[k] || {}).cert || '', l: pick('l') || '', n: pick('n') || '', lockL: A.l !== undefined, lockN: A.n !== undefined, bk: sd.bk || {} }; }));
     return json({ ok: true, team: t.l, d, eq: t.eq || {}, note: t.note || '', members, check: ck ? fobj(ck.fields) : {}, leader: (t.m || [])[0] });
   } catch (e) { return json({ error: String((e && e.message) || e) }, 500); }
 }
@@ -1292,6 +1293,9 @@ async function myPlanRoute(req, env, json) {
     if ('s' in v) { if (v.s === null) delete dv.s; else if (['7', '8', 'x'].includes(v.s)) dv.s = v.s; }
     ['o', 'y', 'h'].forEach(f => { if (f in v) { if (v[f] === null) delete dv[f]; else if (['9', 'x'].includes(v[f])) dv[f] = v[f]; } });
     ['l', 'n'].forEach(f => { if (f in v) { if (v[f] === null || v[f] === 'x') delete dv[f]; else if (['葷', '素', '自'].includes(v[f])) dv[f] = v[f]; } });
+    if (v.bk && typeof v.bk === 'object' && /^[A-Za-z0-9_:-]{1,80}$/.test(String(v.bk.k || ''))) {   // 我領的包：補包核對完成
+      const bk = { ...(dv.bk || {}) }; if (v.bk.on) bk[v.bk.k] = { t: Date.now(), n: String(v.bk.n || '').slice(0, 30), miss: Math.max(0, Math.min(99, +v.bk.miss || 0)) }; else delete bk[v.bk.k];
+      dv.bk = bk; if (!Object.keys(bk).length) delete dv.bk; }
     days[d] = dv; if (!Object.keys(dv).length) delete days[d];
     const w = await fetch(`${FS}/${path}`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields: { key: tv(key), days: tv(days), at: { timestampValue: new Date().toISOString() } } }) });
