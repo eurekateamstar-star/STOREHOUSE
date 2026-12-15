@@ -2631,7 +2631,7 @@
       .mc-mb{font-size:16px;line-height:1.65;color:#374151;margin-top:6px}.mc-mb b{color:#b91c1c}.mc-mb i{font-style:normal;color:#cbbdb8}.mc-eq{font-size:14px;font-weight:800;color:#b91c1c;margin-top:3px}.mc-eq span{color:#9ca3af;font-weight:600}.mc-mo{font-size:13px;color:#6b7280;margin-top:3px}
       .mc-bt{display:flex;gap:8px;margin-top:10px}.mc-bt .mc-ld{height:36px;padding:0 14px;font-size:14px}.mc-go{flex:1;height:36px;border:none;border-radius:999px;background:#fdeee8;color:#c2410c;font:inherit;font-size:14px;font-weight:900}
       .ms-ld{flex:none;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 7px;border:none;border-radius:999px;background:linear-gradient(135deg,#D65A68,#F08339);font:inherit;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(214,90,104,.3)}</style>
-      ${evs.map(e => `<div class="ms-card"><div class="ms-h">📅 我的排班<button type="button" class="ms-loc" data-myloc="1"><i class="ms-lmap"></i><span><b>我的定位</b><small class="ms-lst">${locStatTxt()}</small></span></button></div>
+      ${evs.map(e => `<div class="ms-card"><div class="ms-h">📅 我的排班${e.days.length ? `<button type="button" class="ms-loc" data-myloc="1"><i class="ms-lmap"></i><span><b>我的定位</b><small class="ms-lst">${locStatTxt()}</small></span></button>` : ''}</div>
         ${msCal(e)}${grpLine(e)}</div>`).join('')}`;
     function msCal(e) {
       const ds = [...new Set([...e.days.map(x => x.d), ...(e.plan || []).map(x => x.d)])].sort(); if (!ds.length) return '';
