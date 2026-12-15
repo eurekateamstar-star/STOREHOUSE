@@ -2039,7 +2039,7 @@ export class LocHub extends DurableObject {
   async setSex(uid, sex) { if (!['m', 'f'].includes(sex)) return; for (const [id, t] of this.T) if (t.uid === uid && t.sex !== sex) { t.sex = sex; await this.kput('t:' + id, t); } }
   hasSelf(uid) { return [...this.T.values()].some(t => t.uid === uid && t.self); }
   // 團員專區「我的定位」：我綁的裝置最後回報時間（毫秒）
-  mine(uid) { let last = 0, dev = 0; for (const [id, t] of this.T.entries()) { if (t.uid !== uid) continue; dev++; const l = this.L.get(id), p = this.P.get(id); last = Math.max(last, l && l.tst ? l.tst * 1000 : 0, p || 0); } return { dev, last }; }
+  mine(uid) { let last = 0, dev = 0; for (const [id, t] of this.T.entries()) { if (t.uid !== uid) continue; dev++; const l = this.L.get(id), p = this.P.get(id); last = Math.max(last, l && l.tst ? l.tst * 1000 : 0, p || 0); } const now = Date.now(); let watch = 0; for (const w of this.W.values()) if (now - (w.last || 0) < 180e3) watch++; return { dev, last, watch }; }
   canView(uid) { return !!uid && (this.V.has(uid) || [...this.T.values()].some(t => t.uid === uid)); }
   list(uid, mgr, who) {
     if (!mgr && !(who && who.sc) && !LOC_OPEN && !this.canView(uid)) return null;
