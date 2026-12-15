@@ -2832,7 +2832,7 @@
     const eqLine = myT && myT.eq ? (() => { const [a, ...b] = String(myT.eq).split('　'); return (a ? a.split('、').map(z => `<span style="color:${/AMBU/.test(z) ? '#2563eb' : '#dc2626'}">${esc(z)}</span>`).join('、') : '') + (b.join('') ? `<span style="display:block;color:#6b7280;font-weight:600;font-size:12px">${esc(b.join(' '))}</span>` : ''); })() : '';
     const node = (t, ic, title, body) => `<div class="tl-n"><b class="tl-t">${t}</b><i class="tl-d"><img src="/member/ic/${ic}.png" alt=""></i><div><div class="tl-h">${title}</div>${body ? `<div class="tl-c">${body}</div>` : ''}</div></div>`;
     const reg = !pl ? '' : `<div class="tl-hd">🕒 我的一天 <small>點一下就登記，管理員會看到</small></div><div class="tl">
-        ${node('集合', 'pack', '先檢查裝備', `${eqLine ? `<span style="font-size:13px;font-weight:800;line-height:1.5">${eqLine}</span>` : ''}<div id="my-bags" class="mb-list"><span class="mb-e">⏳ 讀取我領的包…</span></div>`)}
+        <div id="my-bags-n" style="display:none">${node('集合', 'pack', '先檢查裝備', `<div id="my-bags" class="mb-list"></div>`)}</div>
         ${x.team ? `${node('出發', 'bus_out', '出門坐中巴', car('o'))}
         ${node('中午', 'lunch', '中餐', meal('l'))}
         ${node('白天', 'bus_day', '白天坐中巴', car('y'))}
@@ -2882,11 +2882,11 @@
         (bx || []).forEach(b => (b.items || []).forEach(it => { if (it.itemType === 'consumable' || !Array.isArray(it.units)) return;
           it.units.forEach((u, i) => { if (u.status === 'out' && me && normName(targetName(u.borrower)) === me) mine.push({ b, it, no: i + 1 }); }); }));
         if (!document.body.contains(box)) return;
-        box.innerHTML = mine.length ? '<div class="mb-h">🎒 我領的包・點一下看裡面有什麼</div>' + mine.map((m, j) => `<button class="mb-b" data-mb="${j}">${m.it.imageUrl ? `<img src="${esc(m.it.imageUrl)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.it.name || '')}<small>${esc((m.it.stockCode ? m.it.stockCode + '・' : '') + '第 ' + m.no + ' 件')}</small></b><i>›</i></button>`).join('')
-          : '<span class="mb-e">還沒有包領到你名下（管理員出庫給你之後就會出現）</span><button class="tl-scan" data-kit2="1" style="margin-left:6px">📷 掃包包</button>';
+        if (!mine.length) return;   // 沒領到包：整格不顯示
+        box.innerHTML = '<div class="mb-h">🎒 我領的包・點一下看裡面有什麼</div>' + mine.map((m, j) => `<button class="mb-b" data-mb="${j}">${m.it.imageUrl ? `<img src="${esc(m.it.imageUrl)}" alt="">` : '<span>🎒</span>'}<b>${esc(m.it.name || '')}<small>${esc((m.it.stockCode ? m.it.stockCode + '・' : '') + '第 ' + m.no + ' 件')}</small></b><i>›</i></button>`).join('');
+        const nd = ov.querySelector('#my-bags-n'); if (nd) nd.style.display = '';
         box.querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const m = mine[+b.dataset.mb]; kqSheet(m.it, m.no, m.b.name || ''); });
-        const k2 = box.querySelector('[data-kit2]'); if (k2) k2.onclick = ev => { ev.stopPropagation(); openKitScan(); };
-      } catch (e) { box.innerHTML = `<span class="mb-e">讀不到倉庫資料</span><button class="tl-scan" data-kit2="1" style="margin-left:6px">📷 掃包包</button>`; const k2 = box.querySelector('[data-kit2]'); if (k2) k2.onclick = ev => { ev.stopPropagation(); openKitScan(); }; }
+      } catch (e) {}
     })();
     ov.querySelectorAll('[data-pa]').forEach(b => b.onclick = ev => { ev.stopPropagation();
       if (b.dataset.lock) { msFlash('管理員已確認，請洽管理員更改', true); return; }
