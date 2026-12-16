@@ -3706,7 +3706,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board'];
+  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'record', 'offline', 'board'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3763,10 +3763,11 @@
     .ps-ch{position:relative;background:#fff;border:none;border-radius:1.3vw;padding:1.2vw 1.3vw 1.1vw;box-shadow:0 .5vw 1.6vw rgba(120,50,30,.1);display:grid;grid-template-columns:auto 1fr;column-gap:1vw;row-gap:.35vw;align-items:center;text-align:left;cursor:pointer;font-family:inherit;color:#2B1E1B;transition:transform .2s,box-shadow .2s;overflow:hidden}
     .ps-ch:hover{transform:translateY(-.25vw);box-shadow:0 .9vw 2vw rgba(120,50,30,.16)}
     .ps-ch::before{content:'';position:absolute;left:0;top:0;bottom:0;width:.35vw;background:var(--c)}
-    .ps-ch .ic{grid-row:span 2;width:4.2vw;height:4.2vw;border-radius:1.1vw;display:flex;align-items:center;justify-content:center;font-size:2.3vw;background:var(--bg)}
-    .ps-ch b{font-size:1.65vw;font-weight:900;display:flex;align-items:center;gap:.6vw}.ps-ch b small{font-size:.62em;color:var(--c);font-weight:900;letter-spacing:.05em}
+    .ps-ch .tx{display:flex;flex-direction:column;gap:.3vw;min-width:0}.ps-ch .ey{display:flex;align-items:center;gap:.6vw}.ps-ch .ey small{font-size:1vw;color:var(--c);font-weight:900;letter-spacing:.08em}
+    .ps-ch .ic{width:4.2vw;height:4.2vw;border-radius:1.1vw;display:flex;align-items:center;justify-content:center;font-size:2.3vw;background:var(--bg)}
+    .ps-ch b{font-size:1.6vw;font-weight:900;line-height:1.2}
     .ps-ch p{margin:0;font-size:1.05vw;color:#7a5f57;line-height:1.45;font-weight:600}
-    .ps-ch .tm{position:absolute;top:.9vw;right:1vw;font-size:.9vw;font-weight:800;color:var(--c);background:var(--bg);border-radius:99px;padding:.15vw .6vw}
+    .ps-ch .tm{font-size:.9vw;font-weight:800;color:var(--c);background:var(--bg);border-radius:99px;padding:.15vw .6vw}
     .ps-ch.on{box-shadow:0 0 0 .22vw var(--c),0 .9vw 2vw rgba(120,50,30,.16)}.ps-ch.on .tm{background:var(--c);color:#fff}
     .bd-n.lv{background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74;opacity:.85}.bd-n.lv i{font-style:normal;font-size:.75em;background:#fb923c;color:#fff;border-radius:99px;padding:0 .45vw;margin-left:.1vw}
     .ps-zoom{position:absolute;inset:0;z-index:40;background:rgba(20,10,8,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;cursor:zoom-out}.ps-zoom.on{display:flex}
@@ -3793,14 +3794,30 @@
     ov.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => bigGo(+b.dataset.bgo));
     ov.querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { bigPage = +b.dataset.bpg; renderBigDraw(); });
   }
-  // 團員使用教學影片的章節：[開始秒數, 圖示, 標題, 說明, 主色, 底色]
-  const BIG_CHAPS = [
-    [7.5, '🎲', '抽籤', '抽出前／中／後時段，抽完自動登記', '#C9414F', '#fdecee'],
-    [26, '📅', '我的排班', '看哪幾天出勤、跟誰同一組', '#E0634B', '#fdf0eb'],
-    [51, '🕒', '我的一天', '集合到收隊的行程，登記坐車、用餐', '#EF8E3B', '#fef4e8'],
-    [69, '🎒', '包包核對', '一樣一樣點清裝備，缺什麼一眼就知道', '#16a34a', '#eafaf0'],
-    [109, '📋', '小組長檢查', '點名、定位、用餐、配備、充電一次確認', '#2563eb', '#ebf2fe'],
-    [164, '📍', '我的定位', '在地圖上看到隊員和車子在哪裡', '#7c3aed', '#f2edfe']];
+  // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
+  const BIG_PAL = [['#C9414F', '#fdecee'], ['#E0634B', '#fdf0eb'], ['#EF8E3B', '#fef4e8'], ['#16a34a', '#eafaf0'], ['#2563eb', '#ebf2fe'], ['#7c3aed', '#f2edfe']];
+  const BIG_VIDS = {
+    video: { step: 'STEP 03・團員使用教學', h1: '團員專區怎麼用', src: 'member', ar: .525, chaps: [
+      [7.5, '🎲', '抽籤', '抽出前／中／後時段，抽完自動登記'],
+      [26, '📅', '我的排班', '看哪幾天出勤、跟誰同一組'],
+      [51, '🕒', '我的一天', '集合到收隊的行程，登記坐車、用餐'],
+      [69, '🎒', '包包核對', '一樣一樣點清裝備，缺什麼一眼就知道'],
+      [109, '📋', '小組長檢查', '點名、定位、用餐、配備、充電一次確認'],
+      [164, '📍', '我的定位', '在地圖上看到隊員和車子在哪裡']] },
+    record: { step: 'STEP 04・救護紀錄表', h1: '現場救護怎麼記錄', src: 'record', ar: .525, chaps: [
+      [6, '📍', '開表・定位', '時間、人員自動帶入，按一下定位'],
+      [18, '🩺', '病患與生命徵象', '姓名、年齡、血壓、GCS 自動算分'],
+      [54, '📷', '拍現場照片', '最多 2 張，拍好就自動附上'],
+      [72, '💾', '暫存紀錄', '先存在手機，忙完再回來補'],
+      [84, '🧍', '問題・受傷部位', '選問題類型、點人體圖標部位'],
+      [138, '✅', '確認送出', '檢查沒問題就送出，沒網路也能先存']] },
+    offline: { step: 'STEP 05・離線使用', h1: '沒網路也能填救護紀錄', src: 'offline', ar: .5625, chaps: [
+      [4, '📶', '出勤前先打開', '在有網路的地方先把紀錄表打開'],
+      [10, '🚫', '放在背景不要滑掉', '滑掉了沒網路就打不開'],
+      [24, '✍️', '沒網路照常填', '定位、病患、生命徵象都能填'],
+      [46, '💾', '送出先存手機', '橘色提示＝還沒上傳的筆數'],
+      [56, '☁️', '有網路自動上傳', '恢復訊號後自動送出，不用再按'],
+      [68, '⭐', '記住三件事', '先打開、不要滑掉、照常填送']] } };
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
@@ -3808,8 +3825,9 @@
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.4613"><div class="iph-b"><img src="/member/pres/cover-phone.jpg" alt="LINE 官方帳號選單畫面"></div></div></div>`;
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
       <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" src="/member/pres/join.mp4" poster="/member/pres/join-poster.jpg" controls playsinline preload="metadata"></video></div></div></div></div>`;
-    if (k === 'video') return `<div class="ps ps-join"><div class="ps-h"><small>STEP 03・團員使用教學</small><h1>團員專區怎麼用</h1></div>
-      <div class="ps-jb"><div class="ps-chs">${BIG_CHAPS.map((c, i) => `<button class="ps-ch" data-seek="${c[0]}" style="--c:${c[4]};--bg:${c[5]}"><span class="ic">${c[1]}</span><b><small>${String(i + 1).padStart(2, '0')}</small>${c[2]}</b><p>${c[3]}</p><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></button>`).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" id="ps-mv" src="/member/pres/member.mp4" poster="/member/pres/member-poster.jpg" controls playsinline preload="metadata"></video></div></div></div></div>`;
+    if (BIG_VIDS[k]) { const V = BIG_VIDS[k];
+      return `<div class="ps ps-join"><div class="ps-h"><small>${V.step}</small><h1>${V.h1}</h1></div>
+      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" data-seek="${c[0]}" style="--c:${cc};--bg:${bg}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b"><video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4" poster="/member/pres/${V.src}-poster.jpg" controls playsinline preload="metadata"></video></div></div></div></div>`; }
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
@@ -3882,7 +3900,7 @@
       const mv = $('ps-mv');
       if (mv) { const bs = [...ov.querySelectorAll('[data-seek]')];
         bs.forEach(b => b.onclick = () => { mv.currentTime = +b.dataset.seek; mv.play().catch(() => {}); });
-        mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; BIG_CHAPS.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
+        mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (BIG_VIDS[slideKey] || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
       return;
     }
