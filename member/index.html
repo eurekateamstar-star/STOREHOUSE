@@ -3706,7 +3706,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'record', 'offline', 'board'];
+  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3731,12 +3731,12 @@
   const BIG_SLIDE_CSS = `
     .ps{position:absolute;inset:0;display:flex;font-family:"Noto Sans TC","PingFang TC",sans-serif}
     .ps-cover{background:linear-gradient(135deg,#C9414F 0%,#E0634B 50%,#EF8E3B 100%);color:#FFF8F2;align-items:center;padding:0 7vw;gap:4vw}
-    .ps-cover:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 18px,transparent 18px 36px);pointer-events:none}
+    .ps-cover:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 16px,rgba(255,255,255,0) 19px,rgba(255,255,255,0) 33px,rgba(255,255,255,.055) 36px);pointer-events:none}
     .ps-ct{flex:1;position:relative}.ps-car{width:17vw;height:auto;display:block;margin-bottom:3vw;filter:drop-shadow(0 .8vw 1.4vw rgba(80,10,0,.35))}
     .ps-ct small{display:block;font-size:1.5vw;letter-spacing:.7vw;font-weight:800;color:#FFE3D2}
     .ps-ct h1{font-size:5.6vw;line-height:1.14;margin:1vw 0 0;font-weight:900;letter-spacing:.15vw;text-shadow:0 .3vw 1.2vw rgba(110,20,10,.3)}
     .ps-ct p{font-size:1.9vw;margin:2vw 0 0;color:#FFF1E8}
-    .ps-phone{height:76vh!important;transform:rotate(-4deg)}
+    .ps-phone{height:80vh!important}
     .ps-join{background:radial-gradient(1000px 500px at 0 0,#fde4d6,transparent 60%),radial-gradient(900px 500px at 100% 100%,#fdeee0,transparent 60%),#fdf6f2;color:#2B1E1B;flex-direction:column;padding:4vh 5vw 9vh}
     .ps-h small{display:block;font-size:1.3vw;letter-spacing:.4vw;color:#C9414F;font-weight:800}.ps-h h1{font-size:3.4vw;margin:.4vw 0 0;font-weight:900}
     .ps-jb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw;margin-top:2vh}
@@ -3754,7 +3754,7 @@
     .iph-di{position:absolute;top:1.35vw;left:50%;transform:translateX(-50%);width:29%;height:1.7vw;background:#000;border-radius:99px;z-index:2;pointer-events:none;box-shadow:inset .5vw 0 .4vw -.3vw #111}
     .iph-di::after{content:'';position:absolute;right:16%;top:50%;width:.62vw;height:.62vw;margin-top:-.31vw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a55,#0a0d14 60%)}
     .ps-jb .iph{height:88vh;max-height:none;align-self:flex-end;margin-bottom:-1.5vh}
-    .ps-nav{position:absolute;left:50%;bottom:1.4vh;transform:translateX(-50%);display:flex;align-items:center;gap:.8vw;z-index:30;opacity:.35;transition:opacity .2s}.ps-nav:hover{opacity:1}
+    .ps-nav{position:absolute;left:1vw;bottom:1.4vh;display:flex;align-items:center;gap:.8vw;z-index:30;opacity:.35;transition:opacity .2s}.ps-nav:hover{opacity:1}
     .ps-nav button{border:none;background:rgba(0,0,0,.25);color:#fff;width:2.6vw;height:2.6vw;min-width:30px;min-height:30px;border-radius:50%;font-size:1.4vw;cursor:pointer}
     .ps-nav i{width:.7vw;height:.7vw;min-width:8px;min-height:8px;border-radius:50%;background:rgba(0,0,0,.25);cursor:pointer}.ps-nav i.on{background:#C9414F;width:2vw}
     .ps-poster{cursor:zoom-in}.ps-hint{font-size:1.2vw;color:#8a6a60;text-align:center;margin-top:1vh}
