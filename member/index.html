@@ -3748,7 +3748,9 @@
     .ps-nav button{border:none;background:rgba(0,0,0,.25);color:#fff;width:2.6vw;height:2.6vw;min-width:30px;min-height:30px;border-radius:50%;font-size:1.4vw;cursor:pointer}
     .ps-nav i{width:.7vw;height:.7vw;min-width:8px;min-height:8px;border-radius:50%;background:rgba(0,0,0,.25);cursor:pointer}.ps-nav i.on{background:#C9414F;width:2vw}
     .ps-poster{cursor:zoom-in}.ps-hint{font-size:1.2vw;color:#8a6a60;text-align:center;margin-top:1vh}
-    .ps-qr .ps-jb>div{height:100%;display:flex;flex-direction:column;align-items:center}.ps-qr .ps-poster{height:calc(100% - 4vh);max-height:none}.ps-qr .ps-st{font-size:1.9vw}
+    .ps-qr .ps-jb>div{height:100%;display:flex;flex-direction:column;align-items:center}.ps-qr .ps-poster{height:calc(100% - 4vh);max-height:none}
+    .ps-chs{display:flex;flex-direction:column;gap:1.2vh}.ps-ch{background:#fff;border-radius:1.2vw;padding:1vw 1.4vw;box-shadow:0 .5vw 1.4vw rgba(120,50,30,.1);font-size:1.6vw;font-weight:900;display:flex;gap:.8vw;align-items:center}
+    .bd-n.lv{background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74;opacity:.85}.bd-n.lv i{font-style:normal;font-size:.75em;background:#fb923c;color:#fff;border-radius:99px;padding:0 .45vw;margin-left:.1vw}
     .ps-zoom{position:absolute;inset:0;z-index:40;background:rgba(20,10,8,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;cursor:zoom-out}.ps-zoom.on{display:flex}
     .ps-zoom img{height:86vh;width:auto;border-radius:1.6vw;box-shadow:0 2vw 5vw rgba(0,0,0,.5);animation:pszin .35s cubic-bezier(.2,1.3,.4,1)}.ps-zoom p{color:#fff;font-size:1.4vw;margin:0;opacity:.85}
     @keyframes pszin{from{transform:scale(.6);opacity:0}}
@@ -3779,16 +3781,16 @@
   function bigSlideHTML(k, eid) {
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><img class="ps-phone" src="/member/pres/cover-phone.jpg" alt="團員專區畫面"></div>`;
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
-      <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}</div></div>`;
-    if (k === 'video') return `<div class="ps ps-join"><div class="ps-h"><small>STEP 03・加入會員教學</small><h1>一步一步跟著做</h1></div>
-      <div class="ps-jb">${bigStepsHTML()}<video class="ps-vid" src="/member/pres/join.mp4" poster="/member/pres/join-poster.jpg" controls playsinline preload="metadata"></video></div></div>`;
+      <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<video class="ps-vid" src="/member/pres/join.mp4" poster="/member/pres/join-poster.jpg" controls playsinline preload="metadata"></video></div></div>`;
+    if (k === 'video') return `<div class="ps ps-join"><div class="ps-h"><small>STEP 03・團員使用教學</small><h1>團員專區怎麼用</h1></div>
+      <div class="ps-jb"><div class="ps-chs">${['🎲 抽籤', '📅 我的排班', '🕒 我的一天', '🎒 包包核對', '📋 小組長檢查', '📍 我的定位'].map(t => `<div class="ps-ch">${t}</div>`).join('')}</div><video class="ps-vid" src="/member/pres/member.mp4" poster="/member/pres/member-poster.jpg" controls playsinline preload="metadata"></video></div></div>`;
     if (k === 'bind') {
-      const groups = drawPeople(eid), all = DRAW_GROUPS.flatMap(g => groups[g]);
+      const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
       const now = new Set(all.filter(isB).map(p => p.key)), fresh = bigBound ? [...now].filter(k2 => !bigBound.has(k2)) : []; bigBound = now;
       const av = p => { const u = isB(p) && userById(p.ro.boundUserId), ch = esc((p.name || '?').slice(0, 1)); return u && u.pictureUrl ? `<img class="bd-av" src="${esc(u.pictureUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;bd-av&quot;>${ch}</span>'">` : `<span class="bd-av">${ch}</span>`; };
-      const cards = DRAW_GROUPS.filter(g => groups[g].length).map(g => { const L = groups[g], b = L.filter(isB).length;
-        return `<div class="bd-card"><div class="bd-ch"><b>${esc(g)}</b><span>已綁定 <em>${b}</em> / ${L.length}</span></div><div class="bd-ns">${[...L].sort((x, y) => isB(y) - isB(x)).map(p => `<span class="bd-n ${isB(p) ? 'ok' : ''} ${fresh.includes(p.key) ? 'new' : ''}">${av(p)}${esc(p.name)}${isB(p) ? ' ✓' : ''}</span>`).join('')}</div></div>`; }).join('');
+      const cards = DRAW_GROUPS.filter(g => groups[g].length).map(g => { const A = groups[g], L = A.filter(p => !isLv(p)), lv = A.filter(isLv), b = L.filter(isB).length;
+        return `<div class="bd-card"><div class="bd-ch"><b>${esc(g)}</b><span>已綁定 <em>${b}</em> / ${L.length}${lv.length ? `・請假 ${lv.length}` : ''}</span></div><div class="bd-ns">${[...L].sort((x, y) => isB(y) - isB(x)).map(p => `<span class="bd-n ${isB(p) ? 'ok' : ''} ${fresh.includes(p.key) ? 'new' : ''}">${av(p)}${esc(p.name)}${isB(p) ? ' ✓' : ''}</span>`).join('')}${lv.map(p => `<span class="bd-n lv"><span class="bd-av">${esc((p.name || '?').slice(0, 1))}</span>${esc(p.name)}<i>請假</i></span>`).join('')}</div></div>`; }).join('');
       return `<div class="ps ps-bind"><div class="bd-top"><div class="ps-h"><small>STEP 02・綁定團員專區</small><h1>誰已經綁定好了？</h1></div>
         <div class="bd-prog"><b>${nB}<small>/ ${all.length} 人已綁定</small></b><div class="bd-bar"><i style="width:${pct}%"></i></div></div>
         <button class="bd-qr" data-zoom aria-label="放大 QR Code"><img src="/member/pres/qr.png" alt=""><span>點我放大</span></button></div>
