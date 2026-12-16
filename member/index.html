@@ -3706,7 +3706,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline'];
+  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3817,7 +3817,14 @@
       [24, '✍️', '沒網路照常填', '定位、病患、生命徵象都能填'],
       [46, '💾', '送出先存手機', '橘色提示＝還沒上傳的筆數'],
       [56, '☁️', '有網路自動上傳', '恢復訊號後自動送出，不用再按'],
-      [68, '⭐', '記住三件事', '先打開、不要滑掉、照常填送']] } };
+      [68, '⭐', '記住三件事', '先打開、不要滑掉、照常填送']] },
+    admin: { step: 'STEP 06・救護紀錄表管理員', h1: '管理員看紀錄與統計', src: 'admin', ar: .525, chaps: [
+      [5, '🗂️', '清單', '最新的排最前面，可切日期、搜尋'],
+      [13, '🔲', '列表・中圖・大圖', '換檢視方式，大圖看傷處和照片'],
+      [38, '📄', '完整紀錄', '點任一筆，看整張救護紀錄表'],
+      [58, '📈', '統計', '選年度跟去年比，點分類看細項'],
+      [68, '🗺️', '地圖', '每筆救護發生的位置和時間'],
+      [78, '👮', '開放給教官', '勾選誰能看，教官只能看不能改']] } };
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
