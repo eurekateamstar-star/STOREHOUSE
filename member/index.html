@@ -2863,7 +2863,7 @@
     const eqLine = myT && myT.eq ? (() => { const [a, ...b] = String(myT.eq).split('　'); return (a ? a.split('、').map(z => `<span style="color:${/AMBU/.test(z) ? '#2563eb' : '#dc2626'}">${esc(z)}</span>`).join('、') : '') + (b.join('') ? `<span style="display:block;color:#6b7280;font-weight:600;font-size:12px">${esc(b.join(' '))}</span>` : ''); })() : '';
     const node = (t, ic, title, body) => `<div class="tl-n"><b class="tl-t">${t}</b><i class="tl-d"><img src="/member/ic/${ic}.png" alt=""></i><div><div class="tl-h">${title}</div>${body ? `<div class="tl-c">${body}</div>` : ''}</div></div>`;
     const reg = !pl ? '' : `<div class="tl-hd">🕒 我的一天 <small>點一下就登記，管理員會看到</small></div><div class="tl">
-        <div id="my-bags-n" style="display:none">${node('集合', 'pack', '先檢查裝備', `<div id="my-bags" class="mb-list"></div>`)}</div>
+        ${x.team ? `<div id="my-bags-n" style="display:none">${node('集合', 'pack', '先檢查裝備', `<div id="my-bags" class="mb-list"></div>`)}</div>` : ''}
         ${x.team ? `${node('出發', 'bus_out', '出門坐中巴', car('o'))}
         ${node('中午', 'lunch', '中餐', meal('l'))}
         ${node('白天', 'bus_day', '白天坐中巴', car('y'))}
