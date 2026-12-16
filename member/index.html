@@ -1369,7 +1369,7 @@
     '/usage-stats': '使用分析（人數）', '/usage-quota': '使用分析（Firebase）', '/usage-meter': '使用分析（伺服器）', '/usage-cf': '使用分析（Cloudflare）', '/usage-line': '使用分析（LINE 好友）', '/line-check': '使用分析（LINE 檢查）', '/webhook 簽章不符': '⚠ LINE 訊息被擋（Channel secret 不對）', '/usage-trip': '進香總表', '/webhook': 'LINE 訊息／加好友',
     '/menu': 'LINE 選單切換', '/menu-setup': 'LINE 選單設定', '/gate': '團員功能開關查詢', '/gate-set': '團員功能開關', '/edu-hit': '衛教點閱', '/edu-stats': '衛教統計', '/journey': '醫護足跡', '/j/*': '足跡照片',
     '/c/*': '分享卡片圖', '/gc/*': '醫護證圖', '/guardian-no': '醫護證編號', '/guardian-img': '醫護證存圖', '/guardian-map': '醫護證地圖', '/sharecard': '分享卡片', '/share-get': '分享卡片內容', '/pic': '大頭貼代理',
-    '/whtake': '倉庫領取', '/wh-members': '倉庫人員', '/wh-sched': '倉庫排班', '/item-cats': '物品分類', '/nudge': '催登記', '/remind': '提醒通知', '/parse': 'AI 智慧貼上', '/body-zones': '人體圖', '/validate': '檢查自動回覆', '(背景)': '背景工作' };
+    '/whtake': '倉庫領取', '/wh-members': '倉庫人員', '/wh-sched': '倉庫排班', '/item-cats': '物品分類', '/nudge': '催登記', '/avatars': '更新大頭貼', '/remind': '提醒通知', '/parse': 'AI 智慧貼上', '/body-zones': '人體圖', '/validate': '檢查自動回覆', '(背景)': '背景工作' };
   const DM = { pub: '手機回報位置', view: '地圖更新', teamsGet: '組別快取', teamsSet: '組別快取', admin: '定位管理', track: '看軌跡', trackAll: '看全部軌跡', meterAdd: '存用量', meterGet: '讀用量', selfGet: '組長 QR', boundCfg: '綁定裝置', canView: '查看權限', hasSelf: '組長裝置', bound: '綁定裝置', list: '地圖清單' };
   const DRL = { 'SELECT 軌跡': '讀軌跡', 'INSERT 軌跡': '寫入軌跡點', 'DELETE 軌跡': '清舊軌跡', 'CREATE 軌跡': '建立資料表', 'DROP 軌跡': '建立資料表', 'kv 開機': '喚醒時讀設定', 'kv l': '存最新位置', 'kv t': '存裝置設定',
     'kv w': '記錄看地圖的人', 'kv v': '查看名單', 'kv p': '清理時間', 'kv m': '存用量紀錄', 'kv 刪除': '刪除資料', '存用量': '存用量紀錄', '讀用量': '讀用量紀錄' };
@@ -3712,6 +3712,8 @@
   function openBigDraw(eid, page) {
     bigEid = eid; bigPrev = null; bigFeed = [];
     bigPage = page == null ? BIG_SLIDES.indexOf('board') : page; bigZoom = false; bigBound = null;
+    if (!openBigDraw._av && auth.currentUser) { openBigDraw._av = 1;   // 順便請伺服器重抓一次 LINE 大頭貼（換過照片的人舊網址會失效）
+      auth.currentUser.getIdToken().then(idToken => fetch(AUTH_URL + '/avatars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).catch(() => {}); }
     let ov = $('big-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'big-ov'; document.body.appendChild(ov); }
     ov.style.display = 'block'; ov.dataset.page = '';
     try { (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); } catch (e) {}

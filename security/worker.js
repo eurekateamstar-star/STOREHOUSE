@@ -198,6 +198,7 @@ async function handleReq(req, env, ctx) {
     if (path === '/groupset') return groupSetRoute(req, env, json);
     if (path === '/mygroup') return myGroupRoute(req, env, json);
     if (path === '/nudge') return nudgeRoute(req, env, json);
+    if (path === '/avatars') return avatarsRoute(req, env, json);
     if (path === '/viewsched') return viewSchedRoute(req, env, json);
     if (path === '/remind') return remindRoute(req, env, json);
     if (path === '/parse') return parseRoute(req, env, json);
@@ -1365,6 +1366,33 @@ function noticeFlex(body, ttl, msg, btn, link) {
       { type: 'button', style: 'primary', color: c2, height: 'sm', action: { type: 'uri', label: String(btn || '前往登記').slice(0, 20), uri: link } },
       { type: 'text', text: '白沙屯拱天宮醫護團 ・ ' + kind + '通知', size: 'xxs', color: '#9CA3AF', align: 'center' }] },
     styles: { footer: { separator: false } } } };
+}
+// 團員專區管理員：用官方帳號重新抓團員的 LINE 大頭貼（有人換過照片、舊網址失效時，簡報的綁定頁會變成姓氏圓圈）
+async function avatarsRoute(req, env, json) {
+  try {
+    if (!env.LINE_BOT_TOKEN) return json({ ok: true, noToken: true });
+    const { idToken } = await req.json(); if (!idToken) return json({ error: 'missing' }, 400);
+    const me = await fsUser(idToken, uidOfToken(idToken));
+    if (!memberAdmin(me)) return json({ error: '只有團員專區管理員可以更新' }, 403);
+    const out = await memo('avatars', 600e3, async () => {   // 10 分鐘內只跑一次
+      const tok = await saToken(env), H = { Authorization: 'Bearer ' + env.LINE_BOT_TOKEN };
+      const users = (await fsList(tok, 'users')).filter(u => u.status === 'approved' && /^U[0-9a-f]{32}$/.test(u.id));
+      let fixed = 0, notFriend = 0;
+      for (let i = 0; i < users.length; i += 10) {
+        await Promise.all(users.slice(i, i + 10).map(async u => {
+          const r = await fetch('https://api.line.me/v2/bot/profile/' + u.id, { headers: H }).catch(() => null);
+          if (!r || r.status !== 200) { if (r && r.status === 404) notFriend++; return; }
+          const pic = ((await r.json().catch(() => ({}))).pictureUrl) || '';
+          if (pic && pic !== u.pictureUrl) {
+            await fetch(`${FS}/users/${u.id}?updateMask.fieldPaths=pictureUrl`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { pictureUrl: { stringValue: pic } } }) });
+            fixed++;
+          }
+        }));
+      }
+      return { total: users.length, fixed, notFriend, at: Date.now() };
+    });
+    return json({ ok: true, ...out });
+  } catch (e) { return json({ error: String((e && e.message) || e) }, e.code || 500); }
 }
 async function nudgeRoute(req, env, json) {
   try {
