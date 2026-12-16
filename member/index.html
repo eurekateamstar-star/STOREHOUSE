@@ -3736,7 +3736,7 @@
     .ps-ct small{display:block;font-size:1.5vw;letter-spacing:.7vw;font-weight:800;color:#FFE3D2}
     .ps-ct h1{font-size:5.6vw;line-height:1.14;margin:1vw 0 0;font-weight:900;letter-spacing:.15vw;text-shadow:0 .3vw 1.2vw rgba(110,20,10,.3)}
     .ps-ct p{font-size:1.9vw;margin:2vw 0 0;color:#FFF1E8}
-    .ps-phone{position:relative;height:74vh;width:auto;border-radius:2.2vw;border:.45vw solid #2B1E1B;background:#fff;transform:rotate(-4deg);box-shadow:0 2vw 4vw rgba(60,10,0,.35)}
+    .ps-phone{height:76vh!important;transform:rotate(-4deg)}
     .ps-join{background:radial-gradient(1000px 500px at 0 0,#fde4d6,transparent 60%),radial-gradient(900px 500px at 100% 100%,#fdeee0,transparent 60%),#fdf6f2;color:#2B1E1B;flex-direction:column;padding:4vh 5vw 9vh}
     .ps-h small{display:block;font-size:1.3vw;letter-spacing:.4vw;color:#C9414F;font-weight:800}.ps-h h1{font-size:3.4vw;margin:.4vw 0 0;font-weight:900}
     .ps-jb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw;margin-top:2vh}
@@ -3745,7 +3745,15 @@
     .ps-st{background:#fff;border-radius:1.2vw;padding:1.1vw 1.4vw;box-shadow:0 .5vw 1.4vw rgba(120,50,30,.1);display:flex;gap:1vw;align-items:center}
     .ps-st b{flex:none;width:2.8vw;height:2.8vw;border-radius:50%;background:#C9414F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4vw}
     .ps-st span{font-size:1.45vw;font-weight:800;line-height:1.35}
-    .ps-vid{height:100%;max-height:72vh;aspect-ratio:600/1170;border-radius:2vw;border:.4vw solid #2B1E1B;background:#000;box-shadow:0 1.4vw 3vw rgba(120,50,30,.25)}
+    /* 仿 iPhone 外框：鈦金屬邊、黑色窄邊框、動態島、側邊按鍵 */
+    .iph{position:relative;flex:none;height:72vh;aspect-ratio:var(--ar,.52);padding:.38vw;box-sizing:border-box;border-radius:3.5vw;background:linear-gradient(135deg,#ececf0 0%,#9c9ca3 16%,#f8f8fa 32%,#85858c 52%,#d9d9de 72%,#8e8e95 100%);box-shadow:0 0 0 .07vw #55555b,inset 0 0 .12vw rgba(255,255,255,.9),0 2.2vw 4.5vw rgba(60,10,0,.32),0 .6vw 1.2vw rgba(60,10,0,.18)}
+    .iph::before{content:'';position:absolute;left:-.26vw;top:17%;width:.3vw;height:2.2vw;border-radius:.25vw 0 0 .25vw;background:linear-gradient(90deg,#76767c,#d4d4d9);box-shadow:0 3.6vw 0 0 #a3a3a9,0 7.4vw 0 0 #a3a3a9}
+    .iph::after{content:'';position:absolute;right:-.26vw;top:27%;width:.3vw;height:6vw;border-radius:0 .25vw .25vw 0;background:linear-gradient(270deg,#76767c,#d4d4d9)}
+    .iph-b{position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:3.15vw;background:#000;padding:.55vw;box-shadow:inset 0 0 0 .1vw #1c1c1e}
+    .iph-b>img,.iph-b>video{display:block;width:100%;height:100%;object-fit:cover;border-radius:2.65vw;background:#000}
+    .iph-di{position:absolute;top:1.35vw;left:50%;transform:translateX(-50%);width:29%;height:1.7vw;background:#000;border-radius:99px;z-index:2;pointer-events:none;box-shadow:inset .5vw 0 .4vw -.3vw #111}
+    .iph-di::after{content:'';position:absolute;right:16%;top:50%;width:.62vw;height:.62vw;margin-top:-.31vw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a55,#0a0d14 60%)}
+    .ps-jb .iph{height:100%;max-height:72vh}
     .ps-nav{position:absolute;left:50%;bottom:1.4vh;transform:translateX(-50%);display:flex;align-items:center;gap:.8vw;z-index:30;opacity:.35;transition:opacity .2s}.ps-nav:hover{opacity:1}
     .ps-nav button{border:none;background:rgba(0,0,0,.25);color:#fff;width:2.6vw;height:2.6vw;min-width:30px;min-height:30px;border-radius:50%;font-size:1.4vw;cursor:pointer}
     .ps-nav i{width:.7vw;height:.7vw;min-width:8px;min-height:8px;border-radius:50%;background:rgba(0,0,0,.25);cursor:pointer}.ps-nav i.on{background:#C9414F;width:2vw}
@@ -3797,11 +3805,11 @@
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
   function bigSlideHTML(k, eid) {
-    if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><img class="ps-phone" src="/member/pres/cover-phone.jpg" alt="團員專區畫面"></div>`;
+    if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.523"><div class="iph-b"><img src="/member/pres/cover-phone.jpg" alt="團員專區畫面"><i class="iph-di"></i></div></div></div>`;
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
-      <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<video class="ps-vid" src="/member/pres/join.mp4" poster="/member/pres/join-poster.jpg" controls playsinline preload="metadata"></video></div></div>`;
+      <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" src="/member/pres/join.mp4" poster="/member/pres/join-poster.jpg" controls playsinline preload="metadata"></video><i class="iph-di"></i></div></div></div></div>`;
     if (k === 'video') return `<div class="ps ps-join"><div class="ps-h"><small>STEP 03・團員使用教學</small><h1>團員專區怎麼用</h1></div>
-      <div class="ps-jb"><div class="ps-chs">${BIG_CHAPS.map((c, i) => `<button class="ps-ch" data-seek="${c[0]}" style="--c:${c[4]};--bg:${c[5]}"><span class="ic">${c[1]}</span><b><small>${String(i + 1).padStart(2, '0')}</small>${c[2]}</b><p>${c[3]}</p><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></button>`).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><video class="ps-vid" id="ps-mv" src="/member/pres/member.mp4" poster="/member/pres/member-poster.jpg" controls playsinline preload="metadata"></video></div></div>`;
+      <div class="ps-jb"><div class="ps-chs">${BIG_CHAPS.map((c, i) => `<button class="ps-ch" data-seek="${c[0]}" style="--c:${c[4]};--bg:${c[5]}"><span class="ic">${c[1]}</span><b><small>${String(i + 1).padStart(2, '0')}</small>${c[2]}</b><p>${c[3]}</p><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></button>`).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" id="ps-mv" src="/member/pres/member.mp4" poster="/member/pres/member-poster.jpg" controls playsinline preload="metadata"></video><i class="iph-di"></i></div></div></div></div>`;
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
