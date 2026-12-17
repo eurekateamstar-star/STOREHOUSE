@@ -186,6 +186,12 @@ html{background:#f6efe4}
 #bgmCard{position:fixed;z-index:70;right:14px;top:74px;max-width:280px;background:#fffdf8f2;border-radius:14px;padding:10px 14px 10px 12px;box-shadow:0 10px 26px #0002;font:500 12px/1.6 "Noto Sans TC";color:#5b4842;display:flex;gap:10px;align-items:flex-start;transition:opacity .5s,transform .5s;opacity:0;transform:translateY(-8px);pointer-events:none}
 #bgmCard.on{opacity:1;transform:none;pointer-events:auto}#bgmCard b{display:block;font:900 15px "Noto Serif TC";color:#3a2620}#bgmCard i{font-style:normal;font-size:22px;line-height:1;animation:bgmspin 3s linear infinite;display:inline-block}
 #bgmCard.paused i{animation:none}@keyframes bgmspin{to{transform:rotate(360deg)}}
+#bgmCard .bgmv{display:flex;align-items:center;gap:8px;margin-top:8px}
+#bgmCard .bgmv button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
+#bgmCard .bgmv input{flex:1;min-width:110px;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--pink) var(--v,55%),#eadcd3 var(--v,55%));outline:none;cursor:pointer;touch-action:pan-x}
+#bgmCard .bgmv input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--pink);box-shadow:0 1px 4px #0003}
+#bgmCard .bgmv input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--pink)}
+#bgmCard .bgmv input.mute{filter:grayscale(1);opacity:.6}
 @media (max-width:760px),(orientation:portrait) and (max-width:1100px){#bgmCard{top:auto;bottom:170px;right:96px;left:10px;max-width:none}}
 
 
@@ -210,7 +216,7 @@ html{background:#f6efe4}
 #splash .g-bar div i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#ff9cc0,#e85a8c);animation:gload 1.4s ease-in-out infinite}
 @keyframes gload{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style>
-<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script"><link rel="preload" href="app.js" as="script">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script"><link rel="preload" href="app.js?v=1217v" as="script">
 </head>
 <body>
 <div id="splash"><div class="g-ttl"><h1>進香島</h1><p>BAISHATUN → BEIGANG · 2026</p></div><div class="g-board"><div class="g-pol" style="left:8%;top:6%;--r:-6deg;--bg:#fff3c4;animation-delay:0.30s"><img src="img/bearer.webp" alt=""><span>大轎班</span></div><div class="g-pol" style="left:36%;top:3%;--r:5deg;--bg:#e3e9f7;animation-delay:0.52s"><img src="img/traffic.webp" alt=""><span>交通組</span></div><div class="g-pol" style="left:64%;top:8%;--r:-3deg;--bg:#ffe0ec;animation-delay:0.74s"><img src="img/pink.webp" alt=""><span>粉紅超跑</span></div><div class="g-pol" style="left:12%;top:52%;--r:7deg;--bg:#ffe6d2;animation-delay:0.96s"><img src="img/medm.webp" alt=""><span>醫護團</span></div><div class="g-pol" style="left:40%;top:48%;--r:-5deg;--bg:#ffe3df;animation-delay:1.18s"><img src="img/sedan8.webp" alt=""><span>八人大轎</span></div><div class="g-pol" style="left:68%;top:53%;--r:4deg;--bg:#f2e8ff;animation-delay:1.40s"><img src="img/pilf.webp" alt=""><span>香燈腳</span></div></div><div class="g-bar">媽祖起駕中<div><i></i></div></div></div>
@@ -246,6 +252,6 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 <div id="modal"></div>
 
 
-<script>requestAnimationFrame(()=>setTimeout(()=>{const L=(u,cb)=>{const e=document.createElement("script");e.src=u;e.onload=cb;document.body.appendChild(e)};L("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",()=>L("app.js"))},30))</script>
+<script>requestAnimationFrame(()=>setTimeout(()=>{const L=(u,cb)=>{const e=document.createElement("script");e.src=u;e.onload=cb;document.body.appendChild(e)};L("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",()=>L("app.js?v=1217v"))},30))</script>
 </body>
 </html>

@@ -875,16 +875,26 @@ async function quizResult(id,friend,v){let q=PEOPLE.find(p=>p.id===id);if(!q)ret
 // ---- background music
 {const BGM={title:'粉紅超跑',singer:'林姍',writer:'石國人',label:''};
  const au=new Audio();au.src='img/bgm_pink.mp3';au.loop=true;au.preload='none';au.volume=.55;
+ try{const v=localStorage.getItem('bgmVol');if(v!=null&&!isNaN(+v))au.volume=Math.max(0,Math.min(1,+v));au.muted=localStorage.getItem('bgmMute')==='1'}catch(e){}
  const btn=$('bMusic'),card=document.createElement('div');card.id='bgmCard';
- card.innerHTML=`<i>🎵</i><div><b>〈${BGM.title}〉</b>演唱：${BGM.singer}<br>詞曲：${BGM.writer}${BGM.label?'<br>唱片：'+BGM.label:''}</div>`;document.body.appendChild(card);
+ card.innerHTML=`<i>🎵</i><div><b>〈${BGM.title}〉</b>演唱：${BGM.singer}<br>詞曲：${BGM.writer}${BGM.label?'<br>唱片：'+BGM.label:''}<div class="bgmv"><button id="bgmMute" aria-label="靜音"></button><input id="bgmVol" type="range" min="0" max="100" step="1" aria-label="音量"></div></div>`;document.body.appendChild(card);
+ // 音量／靜音：記在這支手機，下次打開沿用；調整時卡片不會自己收起來
+ {const mb=card.querySelector('#bgmMute'),vs=card.querySelector('#bgmVol');
+  const pv=()=>{mb.textContent=au.muted||au.volume===0?'🔇':au.volume<.4?'🔈':'🔊';vs.value=Math.round(au.volume*100);vs.style.setProperty('--v',(au.muted?0:au.volume*100)+'%');vs.classList.toggle('mute',au.muted)};
+  mb.onclick=e=>{e.stopPropagation();au.muted=!au.muted;if(!au.muted&&au.volume===0)au.volume=.4;try{localStorage.setItem('bgmMute',au.muted?'1':'0');localStorage.setItem('bgmVol',au.volume)}catch(_){}pv()};
+  vs.oninput=e=>{au.volume=vs.value/100;au.muted=au.volume===0;try{localStorage.setItem('bgmVol',au.volume);localStorage.setItem('bgmMute',au.muted?'1':'0')}catch(_){}pv()};
+  ['pointerdown','touchstart','wheel'].forEach(ev=>vs.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  card.addEventListener('pointerenter',()=>{clearTimeout(window.__bgmHide)});card.addEventListener('pointerleave',()=>{window.__bgmHide=setTimeout(()=>card.classList.remove('on'),2500)});
+  pv()}
  let off=false;try{off=localStorage.getItem('bgm')==='off'}catch(e){}let hideT=0,started=false;
- const show=ms=>{card.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>card.classList.remove('on'),ms||4500)};
+ const show=ms=>{card.classList.add('on');clearTimeout(hideT);clearTimeout(window.__bgmHide);hideT=window.__bgmHide=setTimeout(()=>{if(!card.matches(':hover'))card.classList.remove('on')},ms||4500)};
  const paint=()=>{btn.classList.toggle('off',off||au.paused);card.classList.toggle('paused',au.paused)};
  const start=()=>{if(off)return;au.play().then(()=>{if(!started){started=true;show()}paint()}).catch(e=>{window.__bgmErr=e.name+':'+e.message;paint()})};
  const first=()=>{removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);start()};
  addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
  btn.onclick=e=>{e.stopPropagation();if(au.paused){off=false;try{localStorage.setItem('bgm','on')}catch(_){}au.play().then(()=>{started=true;show();paint()}).catch(paint)}else{off=true;au.pause();try{localStorage.setItem('bgm','off')}catch(_){}show(2500);paint()}};
  btn.addEventListener('pointerdown',e=>{removeEventListener('pointerdown',first,true)},true);
+ btn.addEventListener('pointerenter',()=>show(4000));   // 滑鼠移到 🎵 就叫出音量
  document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();else if(started&&!off)au.play().catch(()=>{});paint()});
  paint()}
 $('quizBtn').onclick=()=>quiz();$('bQuiz').onclick=()=>quiz();$('bHelp').onclick=()=>intro();
