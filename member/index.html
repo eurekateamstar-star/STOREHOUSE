@@ -3745,13 +3745,27 @@
   }
   let pendingPres = (() => { try { const q = new URLSearchParams(location.search); if (q.get('pres')) return q.get('pres');
     const st = q.get('liff.state'); if (st) return new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('pres') || ''; } catch (e) {} return ''; })();
+  // 從小卡打開：一開始就蓋一層「開啟簡報中」，不讓團員專區首頁閃出來
+  function presBoot(on, msg) {
+    let b = $('pres-boot');
+    if (!on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'pres-boot'; document.body.appendChild(b); }
+    b.style.cssText = 'position:fixed;inset:0;z-index:19999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-weight:900;font-size:18px;background:linear-gradient(120deg,#C9414F,#E0634B 55%,#EF8E3B)';
+    b.innerHTML = `<div style="width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:pbspin .8s linear infinite"></div><div>${msg || '📽 正在開啟簡報…'}</div><style>@keyframes pbspin{to{transform:rotate(360deg)}}</style>`;
+  }
+  if (pendingPres) { presBoot(true); setTimeout(() => { if ($('pres-boot') && !bigEid) presBoot(false); }, 20000); }
   async function openPresFromLink() {
     const eid = pendingPres; pendingPres = ''; if (!eid) return;
-    if (!isAdmin()) return dialog({ title: '🔒 只有管理員可以開', msg: '這份簡報限團員專區管理員開啟。\n如果需要，請找管理員在大螢幕播放。', okText: '知道了' });
-    toast('讀取簡報中…', 4000); startAdminWatch(); watchEvents();
-    for (let i = 0; i < 40 && !eventsCache.some(x => x.id === eid); i++) await new Promise(r => setTimeout(r, 250));
-    if (!eventsCache.some(x => x.id === eid)) return dialog({ title: '找不到這份簡報', msg: '對應的活動可能已經刪除了。', okText: '知道了' });
-    watchEventResponses(eid); openBigDraw(eid, 0);
+    if (!isAdmin()) { presBoot(false); return dialog({ title: '🔒 只有管理員可以開', msg: '這份簡報限團員專區管理員開啟。\n如果需要，請找管理員在大螢幕播放。', okText: '知道了' }); }
+    try {
+      if (!eventsCache.some(x => x.id === eid)) {   // 直接讀這一筆，不等整份活動清單
+        const snap = await getDoc(doc(db, 'events', eid));
+        if (!snap.exists()) { presBoot(false); return dialog({ title: '找不到這份簡報', msg: '對應的活動可能已經刪除了。', okText: '知道了' }); }
+        if (!eventsCache.some(x => x.id === eid)) eventsCache = [{ id: eid, ...snap.data() }, ...eventsCache];
+      }
+      startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, 0);
+    } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
+    presBoot(false);
   }
   const bigIsFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
@@ -6362,6 +6376,7 @@
       first = false;
       watchMyRoster(user && user.status === 'approved' ? user.rosterId : null);
       if (user && user.status === 'approved') { UT('ready'); watchEvents(); setTimeout(loadMySched, 0); if (pendingView && auth.currentUser) openViewer(pendingView); if (pendingPres) openPresFromLink(); }
+      else if (pendingPres) { pendingPres = ''; presBoot(false); dialog({ title: '🔒 只有管理員可以開', msg: '這份簡報限團員專區管理員開啟。', okText: '知道了' }); }
       try { const k = 'bst_menu_' + profile.userId, v = user ? user.status : 'none';
         if (localStorage.getItem(k) !== v && window.__menuSync !== v) (window.__menuSync = v, syncMenu()).then(res => { if (res && res.ok) try { localStorage.setItem(k, v); } catch (e) {} }); } catch (e) {}
       if (isAdmin()) { startBadgeWatch(); if (adminOn) startAdminWatch(); }   // 進管理員畫面才讀整份名單
