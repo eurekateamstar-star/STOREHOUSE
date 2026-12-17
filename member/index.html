@@ -3719,6 +3719,40 @@
     try { (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); } catch (e) {}
     renderBigDraw();
   }
+  // ===== 簡報分享小卡：卡片誰都能轉傳，但連結只有團員專區管理員打得開 =====
+  const presLink = eid => `https://liff.line.me/${LIFF_ID}?pres=${encodeURIComponent(eid)}`;
+  function presFlex(eid) {
+    const url = presLink(eid), T = (t, o = {}) => ({ type: 'text', text: String(t), wrap: true, ...o });
+    const row = (k, v) => ({ type: 'box', layout: 'baseline', spacing: 'md', margin: 'md', contents: [T(k, { size: 'sm', weight: 'bold', color: '#9A3412', flex: 0 }), T(v, { size: 'sm', color: '#374151', flex: 1 })] });
+    return { type: 'flex', altText: '📽 116年醫護團行前教育系統教學（簡報）', contents: { type: 'bubble', size: 'mega',
+      hero: { type: 'image', url: 'https://tsushin-buishatun.pages.dev/member/pres/share-card.jpg?v=1', size: 'full', aspectRatio: '1040:560', aspectMode: 'cover', action: { type: 'uri', uri: url } },
+      body: { type: 'box', layout: 'vertical', paddingAll: '18px', contents: [
+        T('白沙屯拱天宮醫護團', { size: 'xs', weight: 'bold', color: '#D65A68' }), T('116年醫護團行前教育系統教學', { size: 'lg', weight: 'bold', color: '#1F2937', margin: 'sm' }),
+        { type: 'separator', margin: 'lg', color: '#F0E3DC' },
+        { type: 'box', layout: 'vertical', margin: 'md', contents: [row('📽 內容', '加入・綁定・抽籤・救護紀錄・倉庫管理教學影片'), row('🔒 權限', '限團員專區管理員開啟')] }] },
+      footer: { type: 'box', layout: 'vertical', paddingTop: '4px', contents: [
+        { type: 'button', style: 'primary', color: '#C9414F', height: 'md', action: { type: 'uri', label: '📽 打開簡報', uri: url } },
+        T('建議用電腦開，按 F11 全螢幕投影', { size: 'xxs', color: '#9CA3AF', align: 'center', margin: 'md' })] } } };
+  }
+  async function sharePres(eid) {
+    if (!eid) return;
+    if (!window.liff || !liff.isApiAvailable || !liff.isApiAvailable('shareTargetPicker')) {
+      try { await navigator.clipboard.writeText(presLink(eid)); } catch (err) {}
+      return dialog({ title: '這裡不能傳小卡', msg: '小卡要在手機 LINE 裡打開團員專區才能傳。\n已幫你複製簡報連結（只有管理員打得開）：\n' + presLink(eid), okText: '好' });
+    }
+    try { const res = await liff.shareTargetPicker([presFlex(eid)], { isMultiple: true }); if (res) toast('✅ 已分享'); }
+    catch (err) { dialog({ title: '分享失敗', msg: String(err.message || err), okText: '知道了' }); }
+  }
+  let pendingPres = (() => { try { const q = new URLSearchParams(location.search); if (q.get('pres')) return q.get('pres');
+    const st = q.get('liff.state'); if (st) return new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('pres') || ''; } catch (e) {} return ''; })();
+  async function openPresFromLink() {
+    const eid = pendingPres; pendingPres = ''; if (!eid) return;
+    if (!isAdmin()) return dialog({ title: '🔒 只有管理員可以開', msg: '這份簡報限團員專區管理員開啟。\n如果需要，請找管理員在大螢幕播放。', okText: '知道了' });
+    toast('讀取簡報中…', 4000); startAdminWatch(); watchEvents();
+    for (let i = 0; i < 40 && !eventsCache.some(x => x.id === eid); i++) await new Promise(r => setTimeout(r, 250));
+    if (!eventsCache.some(x => x.id === eid)) return dialog({ title: '找不到這份簡報', msg: '對應的活動可能已經刪除了。', okText: '知道了' });
+    watchEventResponses(eid); openBigDraw(eid, 0);
+  }
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
@@ -3788,10 +3822,12 @@
     .bd-av{width:calc(var(--bz,1vw)*1.9);height:calc(var(--bz,1vw)*1.9);border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#e6d8d2;color:#8a6a60;font-size:calc(var(--bz,1vw)*.9)}
     .bd-n.ok .bd-av{box-shadow:0 0 0 2px #16a34a}.bd-n.ok span.bd-av{background:#bbf7d0;color:#166534}
     .bd-n.new{animation:bgpop 1.6s ease-out}
+    .ps-sh{right:calc(1vw + max(110px,8.5vw))!important}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
-  function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div>`; }
+  function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-sh" data-bshare>📤 分享小卡</button>`; }
   function bigNavWire(ov) {
     ov.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => bigGo(+b.dataset.bgo));
+    ov.querySelectorAll('[data-bshare]').forEach(b => b.onclick = () => sharePres(bigEid));
     ov.querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { bigPage = +b.dataset.bpg; renderBigDraw(); });
   }
   // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
@@ -6314,7 +6350,7 @@
       }
       first = false;
       watchMyRoster(user && user.status === 'approved' ? user.rosterId : null);
-      if (user && user.status === 'approved') { UT('ready'); watchEvents(); setTimeout(loadMySched, 0); if (pendingView && auth.currentUser) openViewer(pendingView); }
+      if (user && user.status === 'approved') { UT('ready'); watchEvents(); setTimeout(loadMySched, 0); if (pendingView && auth.currentUser) openViewer(pendingView); if (pendingPres) openPresFromLink(); }
       try { const k = 'bst_menu_' + profile.userId, v = user ? user.status : 'none';
         if (localStorage.getItem(k) !== v && window.__menuSync !== v) (window.__menuSync = v, syncMenu()).then(res => { if (res && res.ok) try { localStorage.setItem(k, v); } catch (e) {} }); } catch (e) {}
       if (isAdmin()) { startBadgeWatch(); if (adminOn) startAdminWatch(); }   // 進管理員畫面才讀整份名單
