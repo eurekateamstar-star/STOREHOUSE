@@ -3735,7 +3735,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin'];
+  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3795,6 +3795,20 @@
       startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, 0);
     } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
     presBoot(false);
+  }
+  function bigDemoWire(ov) {
+    const sl = ov.querySelector('.ps-demo'), fw = $('dm-fw'), fr = $('dm-if');
+    const fit = () => { if (!fw || !fr) return; const W = fw.clientWidth, H = fw.clientHeight, sc = W / 390; fr.style.height = (H / sc) + 'px'; fr.style.transform = `scale(${sc})`; };
+    let cur = -1;
+    const go = i => { i = +i;
+      if (i < 0) { sl.classList.remove('open'); cur = -1; return; }
+      const d = BIG_DEMO[i]; $('dm-t').textContent = d.t;
+      if (cur !== i) { fr.src = d.url; cur = i; }
+      sl.classList.add('open'); requestAnimationFrame(fit);
+      ov.querySelectorAll('.ps-ch[data-demo]').forEach(b => b.classList.toggle('on', +b.dataset.demo === i)); };
+    ov.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => go(b.dataset.demo));
+    $('dm-pop').onclick = ev => { ev.preventDefault(); window.open(cur >= 0 ? BIG_DEMO[cur].url : 'https://line.me/R/ti/p/@393geitc', '_blank', 'width=420,height=860'); };
+    fit(); addEventListener('resize', fit);
   }
   const bigVidBlobs = new Map();
   function bigVidBlob(src) { if (!bigVidBlobs.has(src)) bigVidBlobs.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { bigVidBlobs.delete(src); throw e; })); return bigVidBlobs.get(src); }
@@ -3870,6 +3884,14 @@
     .bd-av{width:calc(var(--bz,1vw)*1.9);height:calc(var(--bz,1vw)*1.9);border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#e6d8d2;color:#8a6a60;font-size:calc(var(--bz,1vw)*.9)}
     .bd-n.ok .bd-av{box-shadow:0 0 0 2px #16a34a}.bd-n.ok span.bd-av{background:#bbf7d0;color:#166534}
     .bd-n.new{animation:bgpop 1.6s ease-out}
+    .dm-l{grid-template-columns:1fr 1fr}
+    .dm-scr{position:relative;width:100%;height:100%;border-radius:2.65vw;overflow:hidden;background:#fff}
+    .dm-home,.dm-app{position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}.dm-home img{width:100%;height:100%;object-fit:cover;display:block}
+    .dm-hot{position:absolute;top:65.1%;width:31.2%;height:24%;border:none;background:transparent;border-radius:1vw;cursor:pointer;animation:dmhint 2.4s ease-in-out infinite}
+    .dm-hot:hover{background:rgba(255,255,255,.25)}@keyframes dmhint{0%,100%{box-shadow:0 0 0 0 rgba(201,65,79,0)}50%{box-shadow:0 0 0 .35vw rgba(201,65,79,.55)}}
+    .dm-app{transform:translateX(100%);display:flex;flex-direction:column;background:#fff}.ps-demo.open .dm-app{transform:none}.ps-demo.open .dm-home{transform:translateX(-30%);opacity:.4}
+    .dm-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:2.2vw .8vw .5vw;background:#f7f7f7;border-bottom:1px solid #e5e5e5;font-size:.85vw}.dm-bar button{border:none;background:none;color:#06c755;font:inherit;font-weight:900;cursor:pointer}.dm-bar span{width:3vw}
+    .dm-fw{flex:1;min-height:0;position:relative;overflow:hidden}.dm-fw iframe{position:absolute;left:0;top:0;width:390px;height:780px;border:0;transform-origin:0 0;background:#fff}
     .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
   function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>`; }
@@ -3924,6 +3946,11 @@
       [100, '📜', '紀錄・去處查詢', '誰領了什麼、東西現在在哪'],
       [125, '🙋', '進出庫小幫手', '掃隊員 QR 設成小幫手幫忙掃'],
       [145, '✏️', '編輯庫存・包包內容', '改數量、照片和包包裡的物品']] } };
+  // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
+  const BIG_DEMO = [
+    { ic: '🪪', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7 },
+    { ic: '🚑', t: '救護紀錄表', d: '現場填寫、拍照、沒網路也能存', url: '/record/', x: 34.4 },
+    { ic: '📦', t: '倉儲管理', d: '我的 QR、持有物品、掃 QR 交接', url: '/', x: 67 }];
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
@@ -3931,6 +3958,14 @@
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.4613"><div class="iph-b"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號選單畫面"></div></div></div>`;
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
       <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" src="/member/pres/join.mp4?v=1217b" poster="/member/pres/join-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`;
+    if (k === 'demo') return `<div class="ps ps-join ps-demo"><div class="ps-h"><small>STEP 09・實際操作</small><h1>打開 LINE，直接用</h1></div>
+      <div class="ps-jb"><div class="ps-chs dm-l">${BIG_DEMO.map((d, i) => { const [cc, bg] = BIG_PAL[[3, 4, 1][i]]; return `<button class="ps-ch" data-demo="${i}" style="--c:${cc};--bg:${bg}"><span class="ic">${d.ic}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small></span><b>${d.t}</b><p>${d.d}</p></span></button>`; }).join('')}
+        <button class="ps-ch" data-demo="-1" style="--c:#06c755;--bg:#e8faf0"><span class="ic">💬</span><span class="tx"><b>回到 LINE 選單</b><p>從官方帳號首頁重新點</p></span></button>
+        <div class="ps-hint" style="grid-column:span 2;margin:0">點手機畫面下方的三張卡片，或左邊的按鈕，就會打開真的網頁<br><a id="dm-pop" href="#" style="color:#C9414F;font-weight:900">畫面空白或要求登入？另開視窗 ↗</a></div></div>
+        <div class="iph" style="--ar:.4613"><div class="iph-b"><div class="dm-scr" id="dm-scr">
+          <div class="dm-home" id="dm-home"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號">${BIG_DEMO.map((d, i) => `<button class="dm-hot" data-demo="${i}" style="left:${d.x}%" aria-label="${d.t}"></button>`).join('')}</div>
+          <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><span></span></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
+        </div></div></div></div></div>`;
     if (BIG_VIDS[k]) { const V = BIG_VIDS[k];
       return `<div class="ps ps-join"><div class="ps-h"><small>${V.step}</small><h1>${V.h1}</h1></div>
       <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" data-seek="${c[0]}" style="--c:${cc};--bg:${bg}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b"><video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`; }
@@ -4012,6 +4047,7 @@
           mv.addEventListener('loadedmetadata', () => { try { mv.currentTime = t; } catch (e) {} if (play) mv.play().catch(() => {}); }, { once: true }); mv.src = u; }).catch(() => {});
         bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (BIG_VIDS[slideKey] || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
+      if (slideKey === 'demo') bigDemoWire(ov);
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
       return;
     }
