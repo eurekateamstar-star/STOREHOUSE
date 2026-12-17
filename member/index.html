@@ -6345,6 +6345,9 @@
     try {
       await Promise.race([liff.init({ liffId: LIFF_ID }), new Promise((_, r) => setTimeout(() => r(new Error('逾時')), 9000))]);
     } catch (e) { return fail('無法啟動 LINE 登入，請從 LINE 開啟本頁，或稍後再試。'); }
+    // 電腦登入後網址會留著 ?code=…&state=…（一次性的登入碼）：拿掉，免得重新整理或存成書籤時又拿舊的碼去換、拖慢登入
+    try { const u = new URL(location.href), K = ['code', 'state', 'liffClientId', 'liffRedirectUri'];
+      if (K.some(k => u.searchParams.has(k))) { K.forEach(k => u.searchParams.delete(k)); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {}
     if (pendingCard) { location.replace(GUARDIAN_URL); return; }
     if (!liff.isLoggedIn()) {
       $('btn-line-login').onclick = () => liff.login({ redirectUri: (pendingShare || pendingDevClaim) ? location.href : location.origin + location.pathname });
