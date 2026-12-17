@@ -3796,6 +3796,8 @@
     } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
     presBoot(false);
   }
+  const bigVidBlobs = new Map();
+  function bigVidBlob(src) { if (!bigVidBlobs.has(src)) bigVidBlobs.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { bigVidBlobs.delete(src); throw e; })); return bigVidBlobs.get(src); }
   const bigIsFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
@@ -4002,7 +4004,13 @@
       ov.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => bigZoomSet(true)); $('ps-zoom').onclick = () => bigZoomSet(false);
       const mv = $('ps-mv');
       if (mv) { const bs = [...ov.querySelectorAll('[data-seek]')];
-        bs.forEach(b => b.onclick = () => { const go = () => { mv.currentTime = +b.dataset.seek; mv.play().catch(() => {}); }; if (mv.readyState >= 1) go(); else { mv.addEventListener('loadedmetadata', go, { once: true }); mv.load(); } });
+        // 整支影片先下載到記憶體（blob）：不靠伺服器的分段下載，哪一段都跳得到；下載好之前跳不到的段落會先記著，好了再跳
+        const canSeek = x => { try { for (let i = 0; i < mv.seekable.length; i++) if (x >= mv.seekable.start(i) && x <= mv.seekable.end(i)) return true; } catch (e) {} return false; };
+        const seekTo = x => { if (mv.readyState >= 1 && canSeek(x)) { mv.currentTime = x; mv.play().catch(() => {}); } else { mv._want = x; toast('影片載入中，好了會自動跳過去…', 2500); } };
+        bigVidBlob(mv.getAttribute('src')).then(u => { if (!mv.isConnected || mv.src === u) return;
+          const t = mv._want != null ? mv._want : mv.currentTime, play = mv._want != null || !mv.paused; mv._want = null;
+          mv.addEventListener('loadedmetadata', () => { try { mv.currentTime = t; } catch (e) {} if (play) mv.play().catch(() => {}); }, { once: true }); mv.src = u; }).catch(() => {});
+        bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (BIG_VIDS[slideKey] || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
       return;
