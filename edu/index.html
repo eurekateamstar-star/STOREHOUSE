@@ -92,6 +92,8 @@
 .sum .h small{font-size:.78em;font-weight:700;color:#8a817c;margin-left:2px}
 </style>
 <script src="/usage.js" data-page="edu"></script>
+<script>// 記完「從哪裡進來」就把 ?src= 拿掉，免得別人複製網址轉傳也被算成 NFC／QR
+try { const u = new URL(location.href); if (u.searchParams.has('src')) { u.searchParams.delete('src'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) {}</script>
 </head>
 <body>
 <div class="card">
