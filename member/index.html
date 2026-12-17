@@ -3808,7 +3808,7 @@
       ov.querySelectorAll('.ps-ch[data-demo]').forEach(b => b.classList.toggle('on', +b.dataset.demo === i)); };
     ov.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => go(b.dataset.demo));
     // 框框裡不能開 LINE 登入頁 → 跳一個小視窗登入，登入好（同網域存下 LINE 憑證）就自動關掉、重新載入框框
-    $('dm-login').onclick = () => {
+    const popLogin = () => {
       const d = BIG_DEMO[cur]; if (!d) return;
       const key = `LIFF_STORE:${d.liff}:accessToken`; let was = null; try { was = localStorage.getItem(key); } catch (e) {}   // 不刪舊的（團員專區自己也在用），等它換成新的
       const w = window.open(d.url, 'dmlogin', 'width=460,height=760');
@@ -3817,6 +3817,9 @@
       const t = setInterval(() => { let ok = false; try { const v = localStorage.getItem(key); ok = !!v && v !== was; } catch (e) {}
         if (ok || w.closed) { clearInterval(t); if (ok) setTimeout(() => { try { w.close(); } catch (e) {} fr.src = d.url; toast('✅ 已登入'); }, 1500); else fr.src = d.url; } }, 800);   // 自己關掉小視窗也重新載入一次
     };
+    // 網頁自己的「使用 LINE 登入」按鈕：在框框裡改成跳小視窗（同網域，可以直接換掉框框裡的 liff.login）
+    const patch = () => { try { const L = fr.contentWindow && fr.contentWindow.liff; if (L && L.login && !L.__dm) { L.__dm = 1; L.login = () => popLogin(); } } catch (e) {} };
+    fr.addEventListener('load', () => { patch(); let n = 0; const t = setInterval(() => { patch(); if (++n > 30) clearInterval(t); }, 300); });
     $('dm-pop').onclick = ev => { ev.preventDefault(); window.open(cur >= 0 ? BIG_DEMO[cur].url : 'https://line.me/R/ti/p/@393geitc', '_blank', 'width=420,height=860'); };
     fit(); addEventListener('resize', fit);
   }
@@ -3979,7 +3982,7 @@
         <div class="ps-hint" style="grid-column:span 2;margin:0">點手機畫面下方的三張卡片，或左邊的按鈕，就會打開真的網頁<br><a id="dm-pop" href="#" style="color:#C9414F;font-weight:900">畫面空白或要求登入？另開視窗 ↗</a></div></div>
         <div class="iph" style="--ar:.4613"><div class="iph-b"><div class="dm-scr" id="dm-scr">
           <div class="dm-home" id="dm-home"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號">${BIG_DEMO.map((d, i) => `<button class="dm-hot" data-demo="${i}" style="left:${d.x}%" aria-label="${d.t}"></button>`).join('')}</div>
-          <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><button id="dm-login" class="dm-login">🔑 登入</button></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
+          <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><span></span></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
         </div></div></div></div></div>`;
     if (BIG_VIDS[k]) { const V = BIG_VIDS[k];
       return `<div class="ps ps-join"><div class="ps-h"><small>${V.step}</small><h1>${V.h1}</h1></div>
