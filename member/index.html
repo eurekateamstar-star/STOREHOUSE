@@ -3735,7 +3735,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard'];
+  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3978,7 +3978,14 @@
         [16, '🔔', '點通知打開', '跳出「網站 NFC 標籤」點一下'],
         [20, '🏮', '打開衛教網頁', '6 則進香常見狀況，點了就看'],
         [28, '📖', '像限時動態一樣看', '一張一張往下看，看完有重點整理'],
-        [40, '🤖', 'Android・沒有 NFC', '先打開 NFC；沒有就掃小卡 QR']] }] } };
+        [40, '🤖', 'Android・沒有 NFC', '先打開 NFC；沒有就掃小卡 QR']] }] },
+    oapublic: { step: 'STEP 11・官方 LINE（民眾篇）', h1: '民眾加入官方 LINE 能做什麼', src: 'oapublic', ar: .525, chaps: [
+      [10, '➕', '加入官方 LINE', '下方選單有 4 個入口，點一下就打開'],
+      [16, '🏥', '認識醫護團', '協會介紹、Facebook、Instagram'],
+      [44, '🩹', '衛教須知', '中暑、水泡、抽筋、曬傷、扭傷…'],
+      [66, '📤', '一次分享衛教小卡', '選好友或群組，可以一次選很多個'],
+      [88, '📸', '醫護足跡', '一路隨香的照片，左右切換一張張看'],
+      [122, '🏅', '全民醫護證', '3 步驟：填姓名、選身分、勾技能']] } };
   // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
   const BIG_DEMO = [
     { ic: '👥', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7, liff: LIFF_ID },
