@@ -3807,6 +3807,16 @@
       sl.classList.add('open'); requestAnimationFrame(fit);
       ov.querySelectorAll('.ps-ch[data-demo]').forEach(b => b.classList.toggle('on', +b.dataset.demo === i)); };
     ov.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => go(b.dataset.demo));
+    // 框框裡不能開 LINE 登入頁 → 跳一個小視窗登入，登入好（同網域存下 LINE 憑證）就自動關掉、重新載入框框
+    $('dm-login').onclick = () => {
+      const d = BIG_DEMO[cur]; if (!d) return;
+      const key = `LIFF_STORE:${d.liff}:accessToken`; try { localStorage.removeItem(key); } catch (e) {}
+      const w = window.open(d.url, 'dmlogin', 'width=460,height=760');
+      if (!w) return toast('瀏覽器擋了彈出視窗，請允許後再按一次');
+      toast('請在跳出的小視窗完成 LINE 登入', 3000);
+      const t = setInterval(() => { let ok = false; try { ok = !!localStorage.getItem(key); } catch (e) {}
+        if (ok || w.closed) { clearInterval(t); if (ok) { setTimeout(() => { try { w.close(); } catch (e) {} fr.src = d.url; toast('✅ 已登入'); }, 1500); } } }, 800);
+    };
     $('dm-pop').onclick = ev => { ev.preventDefault(); window.open(cur >= 0 ? BIG_DEMO[cur].url : 'https://line.me/R/ti/p/@393geitc', '_blank', 'width=420,height=860'); };
     fit(); addEventListener('resize', fit);
   }
@@ -3890,7 +3900,7 @@
     .dm-hot{position:absolute;top:65.1%;width:31.2%;height:24%;border:none;background:transparent;border-radius:1vw;cursor:pointer;animation:dmhint 2.4s ease-in-out infinite}
     .dm-hot:hover{background:rgba(255,255,255,.25)}@keyframes dmhint{0%,100%{box-shadow:0 0 0 0 rgba(201,65,79,0)}50%{box-shadow:0 0 0 .35vw rgba(201,65,79,.55)}}
     .dm-app{transform:translateX(100%);display:flex;flex-direction:column;background:#fff}.ps-demo.open .dm-app{transform:none}.ps-demo.open .dm-home{transform:translateX(-30%);opacity:.4}
-    .dm-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:2.2vw .8vw .5vw;background:#f7f7f7;border-bottom:1px solid #e5e5e5;font-size:.85vw}.dm-bar button{border:none;background:none;color:#06c755;font:inherit;font-weight:900;cursor:pointer}.dm-bar span{width:3vw}
+    .dm-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:2.2vw .8vw .5vw;background:#f7f7f7;border-bottom:1px solid #e5e5e5;font-size:.85vw}.dm-bar button{border:none;background:none;color:#06c755;font:inherit;font-weight:900;cursor:pointer}.dm-bar span{width:3vw}.dm-bar .dm-login{background:#06c755;color:#fff;border-radius:99px;padding:.15vw .6vw;font-size:.75vw}
     .dm-fw{flex:1;min-height:0;position:relative;overflow:hidden}.dm-fw iframe{position:absolute;left:0;top:0;width:390px;height:780px;border:0;transform-origin:0 0;background:#fff}
     .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
@@ -3969,7 +3979,7 @@
         <div class="ps-hint" style="grid-column:span 2;margin:0">點手機畫面下方的三張卡片，或左邊的按鈕，就會打開真的網頁<br><a id="dm-pop" href="#" style="color:#C9414F;font-weight:900">畫面空白或要求登入？另開視窗 ↗</a></div></div>
         <div class="iph" style="--ar:.4613"><div class="iph-b"><div class="dm-scr" id="dm-scr">
           <div class="dm-home" id="dm-home"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號">${BIG_DEMO.map((d, i) => `<button class="dm-hot" data-demo="${i}" style="left:${d.x}%" aria-label="${d.t}"></button>`).join('')}</div>
-          <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><span></span></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
+          <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><button id="dm-login" class="dm-login">🔑 登入</button></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
         </div></div></div></div></div>`;
     if (BIG_VIDS[k]) { const V = BIG_VIDS[k];
       return `<div class="ps ps-join"><div class="ps-h"><small>${V.step}</small><h1>${V.h1}</h1></div>
