@@ -3898,6 +3898,10 @@
     .bd-n.ok .bd-av{box-shadow:0 0 0 2px #16a34a}.bd-n.ok span.bd-av{background:#bbf7d0;color:#166534}
     .bd-n.new{animation:bgpop 1.6s ease-out}
     .dm-l{grid-template-columns:1fr 1fr}
+    .ps-h2{display:block}.ps-tabs{display:flex;gap:1vw;position:relative;z-index:3;margin-top:1.6vh}
+    .ps-tab{display:flex;align-items:center;gap:.8vw;border:none;cursor:pointer;background:#fff;border-radius:1.2vw;padding:.5vw 1.4vw .5vw .5vw;box-shadow:0 .4vw 1.2vw rgba(120,50,30,.12);font-family:inherit;color:#2B1E1B;opacity:.6;transition:all .2s}
+    .ps-tab img{width:4.2vw;height:5.4vw;object-fit:cover;border-radius:.7vw;background:#2b2b2b}.ps-tab span{display:flex;flex-direction:column;align-items:flex-start}.ps-tab b{font-size:1.45vw;font-weight:900}.ps-tab small{font-size:.95vw;color:#8a6a60;font-weight:800;letter-spacing:0;margin:0}
+    .ps-tab:hover{opacity:.9}.ps-tab.on{opacity:1;box-shadow:0 0 0 .22vw #C9414F,0 .6vw 1.6vw rgba(120,50,30,.18)}
     .dm-scr{position:relative;width:100%;height:100%;border-radius:2.65vw;overflow:hidden;background:#fff}
     .dm-home,.dm-app{position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}.dm-home img{width:100%;height:100%;object-fit:cover;display:block}
     .dm-hot{position:absolute;top:65.1%;width:31.2%;height:24%;border:none;background:transparent;border-radius:1vw;cursor:pointer;animation:dmhint 2.4s ease-in-out infinite}
@@ -3959,13 +3963,22 @@
       [100, '📜', '紀錄・去處查詢', '誰領了什麼、東西現在在哪'],
       [125, '🙋', '進出庫小幫手', '掃隊員 QR 設成小幫手幫忙掃'],
       [145, '✏️', '編輯庫存・包包內容', '改數量、照片和包包裡的物品']] },
-    educard: { step: 'STEP 10・衛教小卡', h1: '把衛教送到民眾手上', src: 'educard', ar: .525, chaps: [
+    // STEP 10 上方兩個分頁可以切換：衛教小卡（掃 QR）／醫護團鑰匙圈（NFC 一碰）
+    educard: { step: 'STEP 10・衛教小卡・鑰匙圈', tabs: [
+      { label: '衛教小卡', sub: '掃 QR', img: 'tab-card.jpg', h1: '把衛教送到民眾手上', src: 'educard', ar: .525, chaps: [
       [4, '📷', '掃卡片 QR', '手機相機對準小卡上的 QR Code'],
       [16, '🏮', '衛教網頁', '6 則進香常見狀況，一頁看完'],
       [28, '📖', '像限時動態一樣看', '點右邊下一張、左邊上一張'],
       [40, '🆘', '重點整理・撥 119', '每則最後整理重點，危險就撥 119'],
       [52, '👆', '直接點想看的那則', '點卡片上的圖，直接跳到那一則'],
-      [106, '💬', '加入官方帳號', 'LINE、Facebook、Instagram 一起關注']] } };
+      [106, '💬', '加入官方帳號', 'LINE、Facebook、Instagram 一起關注']] },
+      { label: '醫護團鑰匙圈', sub: 'NFC 一碰', img: 'tab-key.jpg', h1: '鑰匙圈輕輕一碰看衛教', src: 'nfckey', ar: .5625, chaps: [
+        [3, '🔑', '鑰匙圈裡有 NFC', '手機輕輕一碰，就打開衛教網頁'],
+        [11, '📱', 'iPhone 怎麼碰', '亮著螢幕、解鎖，靠近手機上方'],
+        [16, '🔔', '點通知打開', '跳出「網站 NFC 標籤」點一下'],
+        [20, '🏮', '打開衛教網頁', '6 則進香常見狀況，點了就看'],
+        [28, '📖', '像限時動態一樣看', '一張一張往下看，看完有重點整理'],
+        [40, '🤖', 'Android・沒有 NFC', '先打開 NFC；沒有就掃小卡 QR']] }] } };
   // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
   const BIG_DEMO = [
     { ic: '👥', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7, liff: LIFF_ID },
@@ -3976,6 +3989,7 @@
     try { if (!to || to === LIFF_ID) return; const A = `LIFF_STORE:${LIFF_ID}:`, B = `LIFF_STORE:${to}:`;
       for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(A)) localStorage.setItem(B + k.slice(A.length), localStorage.getItem(k)); } } catch (e) {}
   }
+  const bigTab = {};
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
@@ -3991,8 +4005,9 @@
           <div class="dm-home" id="dm-home"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號">${BIG_DEMO.map((d, i) => `<button class="dm-hot" data-demo="${i}" style="left:${d.x}%" aria-label="${d.t}"></button>`).join('')}</div>
           <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><span></span></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
         </div></div></div></div></div>`;
-    if (BIG_VIDS[k]) { const V = BIG_VIDS[k];
-      return `<div class="ps ps-join"><div class="ps-h"><small>${V.step}</small><h1>${V.h1}</h1></div>
+    if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
+      const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="/member/pres/${t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
+      return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
       <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" data-seek="${c[0]}" style="--c:${cc};--bg:${bg}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b"><video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`; }
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
@@ -4071,8 +4086,9 @@
           const t = mv._want != null ? mv._want : mv.currentTime, play = mv._want != null || !mv.paused; mv._want = null;
           mv.addEventListener('loadedmetadata', () => { try { mv.currentTime = t; } catch (e) {} if (play) mv.play().catch(() => {}); }, { once: true }); mv.src = u; }).catch(() => {});
         bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
-        mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (BIG_VIDS[slideKey] || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
+        mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (((BIG_VIDS[slideKey] || {}).tabs ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : BIG_VIDS[slideKey]) || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'demo') bigDemoWire(ov);
+      ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
       return;
     }
