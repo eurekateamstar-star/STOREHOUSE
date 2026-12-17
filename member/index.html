@@ -3979,13 +3979,21 @@
         [20, '🏮', '打開衛教網頁', '6 則進香常見狀況，點了就看'],
         [28, '📖', '像限時動態一樣看', '一張一張往下看，看完有重點整理'],
         [40, '🤖', 'Android・沒有 NFC', '先打開 NFC；沒有就掃小卡 QR']] }] },
-    oapublic: { step: 'STEP 11・官方 LINE（民眾篇）', h1: '民眾加入官方 LINE 能做什麼', src: 'oapublic', ar: .525, chaps: [
+    oapublic: { step: 'STEP 11・官方 LINE・進香島', tabs: [
+      { label: '官方 LINE', sub: '民眾篇影片', img: 'tab-oa.jpg', h1: '民眾加入官方 LINE 能做什麼', src: 'oapublic', ar: .525, chaps: [
       [10, '➕', '加入官方 LINE', '下方選單有 4 個入口，點一下就打開'],
       [16, '🏥', '認識醫護團', '協會介紹、Facebook、Instagram'],
       [44, '🩹', '衛教須知', '中暑、水泡、抽筋、曬傷、扭傷…'],
       [66, '📤', '一次分享衛教小卡', '選好友或群組，可以一次選很多個'],
       [88, '📸', '醫護足跡', '一路隨香的照片，左右切換一張張看'],
-      [122, '🏅', '全民醫護證', '3 步驟：填姓名、選身分、勾技能']] } };
+      [122, '🏅', '全民醫護證', '3 步驟：填姓名、選身分、勾技能']] },
+      { label: '進香島', sub: '3D 進香地圖', img: 'tab-island.jpg', h1: '進香島：跟著媽祖走一遍', live: '/island/', ar: .4613, chaps: [
+        [null, '🗺️', '3D 進香地圖', '白沙屯到北港，手指拖曳、兩指放大'],
+        [null, '🚗', '跟著粉紅超跑', '按播放，看每天走到哪裡'],
+        [null, '📅', '每天的行程', '選第幾天，看經過的宮廟和時間'],
+        [null, '📍', '點地點看介紹', '宮廟、休息點、醫護站的說明'],
+        [null, '❓', '你是哪一種香燈腳？', '五個問題，測出你在隊伍裡的位置'],
+        [null, '📤', '分享結果', '存圖、傳 LINE、Facebook、Instagram']] }] } };
   // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
   const BIG_DEMO = [
     { ic: '👥', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7, liff: LIFF_ID },
@@ -4013,9 +4021,9 @@
           <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><span></span></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
         </div></div></div></div></div>`;
     if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
-      const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="/member/pres/${t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
+      const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
       return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
-      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" data-seek="${c[0]}" style="--c:${cc};--bg:${bg}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small><span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span></span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">點任一張卡片，影片會直接跳到那一段</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b"><video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`; }
+      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">${V.live ? '右邊手機是真的網頁，可以直接拖曳、點按示範' : '點任一張卡片，影片會直接跳到那一段'}</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
@@ -4095,6 +4103,7 @@
         bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (((BIG_VIDS[slideKey] || {}).tabs ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : BIG_VIDS[slideKey]) || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'demo') bigDemoWire(ov);
+      const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
       ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
       return;
