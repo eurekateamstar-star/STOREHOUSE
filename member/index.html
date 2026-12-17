@@ -3829,7 +3829,7 @@
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
   function bigGo(d) { if (!bigEid) return; const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); }
   document.addEventListener('keydown', e => {
@@ -3898,6 +3898,10 @@
     .bd-n.ok .bd-av{box-shadow:0 0 0 2px #16a34a}.bd-n.ok span.bd-av{background:#bbf7d0;color:#166534}
     .bd-n.new{animation:bgpop 1.6s ease-out}
     .dm-l{grid-template-columns:1fr 1fr}
+    .ps-lvfs{margin-top:1.2vh;border:none;cursor:pointer;background:#2B1E1B;color:#fff;font-family:inherit;font-weight:900;font-size:1.25vw;padding:.7vw 1.8vw;border-radius:99px;box-shadow:0 .5vw 1.4vw rgba(0,0,0,.2)}
+    .ps-lvfs:hover{background:#C9414F}
+    .ps-lvf{position:absolute;inset:0;z-index:60;background:#000}.ps-lvf iframe{width:100%;height:100%;border:0;display:block}
+    .ps-lvf button{position:absolute;right:1vw;bottom:1.4vh;z-index:2;border:none;cursor:pointer;background:rgba(43,30,27,.85);color:#fff;font-family:inherit;font-weight:900;font-size:1vw;padding:.55vw 1.2vw;border-radius:99px}
     .ps-h2{display:block}.ps-tabs{display:flex;gap:1vw;position:relative;z-index:3;margin-top:1.6vh}
     .ps-tab{display:flex;align-items:center;gap:.8vw;border:none;cursor:pointer;background:#fff;border-radius:1.2vw;padding:.5vw 1.4vw .5vw .5vw;box-shadow:0 .4vw 1.2vw rgba(120,50,30,.12);font-family:inherit;color:#2B1E1B;opacity:.6;transition:all .2s}
     .ps-tab img{width:4.2vw;height:5.4vw;object-fit:cover;border-radius:.7vw;background:#2b2b2b}.ps-tab span{display:flex;flex-direction:column;align-items:flex-start}.ps-tab b{font-size:1.45vw;font-weight:900}.ps-tab small{font-size:.95vw;color:#8a6a60;font-weight:800;letter-spacing:0;margin:0}
@@ -4023,7 +4027,7 @@
     if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
       const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
       return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
-      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">${V.live ? '右邊手機是真的網頁，可以直接拖曳、點按示範' : '點任一張卡片，影片會直接跳到那一段'}</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
+      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}<div class="ps-hint" style="grid-column:span 2;margin:0">${V.live ? `右邊手機是真的網頁，可以直接拖曳、點按示範<br><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button>` : '點任一張卡片，影片會直接跳到那一段'}</div></div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
@@ -4103,6 +4107,12 @@
         bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (((BIG_VIDS[slideKey] || {}).tabs ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : BIG_VIDS[slideKey]) || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'demo') bigDemoWire(ov);
+      ov.querySelectorAll('[data-livefull]').forEach(b => b.onclick = () => {   // 進香島：切成電腦版全螢幕（另一個框，用電腦版版面），按鈕或 Esc 回到簡報
+        const f = document.createElement('div'); f.className = 'ps-lvf'; f.id = 'ps-lvf';
+        f.innerHTML = `<iframe src="${b.dataset.livefull}" title="全螢幕" allow="autoplay; fullscreen"></iframe><button>✕ 回到簡報（Esc）</button>`;
+        ov.appendChild(f); f.querySelector('button').onclick = () => f.remove();
+        const d = document.documentElement; if (!bigIsFs()) try { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {}
+      });
       const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
       ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
