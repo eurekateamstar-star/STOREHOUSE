@@ -57,7 +57,7 @@
   // 從哪裡進來：網址上的 src（LINE 選單回覆＝menu、分享卡片＝share、通知＝n_xxx），沒有就是 direct（直接開、掃 QR、書籤）
   try { const q = new URLSearchParams(location.search); let src = q.get('src') || '';
     if (!src && q.get('liff.state')) src = new URLSearchParams(q.get('liff.state').replace(/^[^?]*\?/, '')).get('src') || '';
-    src = String(src).toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'direct';
+    src = String(src).toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || (PAGE === 'edu' ? 'qr' : 'direct');   // 衛教頁：名片上的舊 QR 是不帶參數的網址 → 算 QR；入口網址請用 ?src=web
     window.bstUsage.track('src_' + PAGE + '_' + src); } catch (e) {}
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); flush(); }
