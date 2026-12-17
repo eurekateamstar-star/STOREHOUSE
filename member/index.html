@@ -3803,7 +3803,7 @@
     const go = i => { i = +i;
       if (i < 0) { sl.classList.remove('open'); cur = -1; return; }
       const d = BIG_DEMO[i]; $('dm-t').textContent = d.t;
-      if (cur !== i) { fr.src = d.url; cur = i; }
+      if (cur !== i) { demoShareLogin(d.liff); fr.src = d.url; cur = i; }
       sl.classList.add('open'); requestAnimationFrame(fit);
       ov.querySelectorAll('.ps-ch[data-demo]').forEach(b => b.classList.toggle('on', +b.dataset.demo === i)); };
     ov.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => go(b.dataset.demo));
@@ -3948,9 +3948,14 @@
       [145, '✏️', '編輯庫存・包包內容', '改數量、照片和包包裡的物品']] } };
   // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
   const BIG_DEMO = [
-    { ic: '🪪', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7 },
-    { ic: '🚑', t: '救護紀錄表', d: '現場填寫、拍照、沒網路也能存', url: '/record/', x: 34.4 },
-    { ic: '📦', t: '倉儲管理', d: '我的 QR、持有物品、掃 QR 交接', url: '/', x: 67 }];
+    { ic: '👥', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7, liff: LIFF_ID },
+    { ic: '🚑', t: '救護紀錄表', d: '現場填寫、拍照、沒網路也能存', url: '/record/', x: 34.4, liff: '2011820105-6oXAxIEi' },
+    { ic: '📦', t: '倉儲管理', d: '我的 QR、持有物品、掃 QR 交接', url: '/', x: 67, liff: '2011820105-ofRs4ehy' }];
+  // 三個網頁是同一個 LINE 登入頻道：把團員專區已登入的 LINE 憑證借給另外兩個（同網域），框框裡才不用再跳 LINE 登入頁（LINE 登入頁不能放在框框裡）
+  function demoShareLogin(to) {
+    try { if (!to || to === LIFF_ID) return; const A = `LIFF_STORE:${LIFF_ID}:`, B = `LIFF_STORE:${to}:`;
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(A)) localStorage.setItem(B + k.slice(A.length), localStorage.getItem(k)); } } catch (e) {}
+  }
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
