@@ -3706,7 +3706,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse'];
+  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3831,7 +3831,14 @@
       [48, '📷', '掃 QR 接收物品', '掃別人手上的包，交接自動完成'],
       [72, '🔄', '物品流向', '誰拿過、什麼時候交接都查得到'],
       [108, '🎒', '掃包包內容', '掃包上的 QR，看裡面該有什麼'],
-      [124, '✅', '補包核對', '一樣一樣點，缺什麼馬上知道']] } };
+      [124, '✅', '補包核對', '一樣一樣點，缺什麼馬上知道']] },
+    whadmin: { step: 'STEP 08・倉庫管理員', h1: '出貨、進貨與庫存', src: 'whadmin', ar: .525, chaps: [
+      [10, '📤', '快速出貨（領用）', '先選去哪裡，再一件一件掃 QR'],
+      [30, '📦', '整箱出庫', '掃箱子 QR，填數量一次出完'],
+      [70, '📥', '快速進貨（歸還）', '東西拿回來掃一下就入庫'],
+      [100, '📜', '紀錄・去處查詢', '誰領了什麼、東西現在在哪'],
+      [125, '🙋', '進出庫小幫手', '掃隊員 QR 設成小幫手幫忙掃'],
+      [145, '✏️', '編輯庫存・包包內容', '改數量、照片和包包裡的物品']] } };
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
