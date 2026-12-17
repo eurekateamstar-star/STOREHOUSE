@@ -3815,7 +3815,7 @@
       if (!w) return toast('瀏覽器擋了彈出視窗，請允許後再按一次');
       toast('請在跳出的小視窗完成 LINE 登入', 3000);
       const t = setInterval(() => { let ok = false; try { const v = localStorage.getItem(key); ok = !!v && v !== was; } catch (e) {}
-        if (ok || w.closed) { clearInterval(t); if (ok) { setTimeout(() => { try { w.close(); } catch (e) {} fr.src = d.url; toast('✅ 已登入'); }, 1500); } } }, 800);
+        if (ok || w.closed) { clearInterval(t); if (ok) setTimeout(() => { try { w.close(); } catch (e) {} fr.src = d.url; toast('✅ 已登入'); }, 1500); else fr.src = d.url; } }, 800);   // 自己關掉小視窗也重新載入一次
     };
     $('dm-pop').onclick = ev => { ev.preventDefault(); window.open(cur >= 0 ? BIG_DEMO[cur].url : 'https://line.me/R/ti/p/@393geitc', '_blank', 'width=420,height=860'); };
     fit(); addEventListener('resize', fit);
