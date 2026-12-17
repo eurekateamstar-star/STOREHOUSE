@@ -3715,7 +3715,7 @@
     if (!openBigDraw._av && auth.currentUser) { openBigDraw._av = 1;   // 順便請伺服器重抓一次 LINE 大頭貼（換過照片的人舊網址會失效）
       auth.currentUser.getIdToken().then(idToken => fetch(AUTH_URL + '/avatars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).catch(() => {}); }
     let ov = $('big-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'big-ov'; document.body.appendChild(ov); }
-    ov.style.display = 'block'; ov.dataset.page = '';
+    ov.style.display = 'block'; ov.dataset.page = ''; try { localStorage.setItem('bst_pres_eid', eid); } catch (e) {}
     try { (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); } catch (e) {}
     renderBigDraw();
   }
@@ -3753,6 +3753,9 @@
     if (!eventsCache.some(x => x.id === eid)) return dialog({ title: '找不到這份簡報', msg: '對應的活動可能已經刪除了。', okText: '知道了' });
     watchEventResponses(eid); openBigDraw(eid, 0);
   }
+  const bigIsFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
@@ -3822,12 +3825,13 @@
     .bd-av{width:calc(var(--bz,1vw)*1.9);height:calc(var(--bz,1vw)*1.9);border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#e6d8d2;color:#8a6a60;font-size:calc(var(--bz,1vw)*.9)}
     .bd-n.ok .bd-av{box-shadow:0 0 0 2px #16a34a}.bd-n.ok span.bd-av{background:#bbf7d0;color:#166534}
     .bd-n.new{animation:bgpop 1.6s ease-out}
-    .ps-sh{right:calc(1vw + max(110px,8.5vw))!important}
+    .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
-  function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-sh" data-bshare>📤 分享小卡</button>`; }
+  function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>`; }
   function bigNavWire(ov) {
     ov.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => bigGo(+b.dataset.bgo));
-    ov.querySelectorAll('[data-bshare]').forEach(b => b.onclick = () => sharePres(bigEid));
+    ov.querySelectorAll('[data-bfs]').forEach(b => b.onclick = () => { const d = document.documentElement; try { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {} });
+    bigFsSync();
     ov.querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { bigPage = +b.dataset.bpg; renderBigDraw(); });
   }
   // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
@@ -6097,9 +6101,16 @@
       <div style="flex:1;min-width:0"><div class="t">${esc(c.title || c.alt || '圖文卡片')}</div>${c.text ? `<div class="d">${esc(c.text)}</div>` : ''}
       <div style="display:flex;gap:6px;align-items:center"><button class="go" data-scs="${c.id}">📤 分享</button>${c.builtin ? '' : `<button class="sbtn" data-scd="${c.id}" style="color:#dc2626;margin-top:8px">🗑</button>`}</div></div></div>`;
     const edu = L.find(c => c.id === 'edu-all'), bi = L.filter(c => c.builtin && c.id !== 'edu-all'), mine = L.filter(c => !c.builtin);
-    $('sc-list').innerHTML = (edu ? `<div class="sc-h">🩹 衛教小卡（6 張一次分享）</div>${row(edu, true)}` : '')
+    const evs = eventsCache.filter(e => !e.uniformOnly); let pe = ''; try { pe = localStorage.getItem('bst_pres_eid') || ''; } catch (e) {}
+    if (!evs.some(e => e.id === pe)) pe = (evs.find(e => /抽籤/.test(e.title || '')) || evs[0] || {}).id || '';
+    const presRow = pe ? `<div class="sc-h">📽 行前教育簡報</div><div class="scr"><img src="/member/pres/share-card.jpg?v=1" alt="" style="width:120px;height:auto;aspect-ratio:1040/560">
+      <div style="flex:1;min-width:0"><div class="t">116年醫護團行前教育系統教學</div><div class="d">🔒 小卡誰都能轉傳，但只有團員專區管理員點得開。</div>
+      ${evs.length > 1 ? `<select id="sc-pres-ev" class="inp" style="width:100%;margin-top:6px;font-size:12px;padding:6px 8px">${evs.map(e => `<option value="${esc(e.id)}" ${e.id === pe ? 'selected' : ''}>抽籤・綁定用：${esc(e.title || e.id)}</option>`).join('')}</select>` : ''}
+      <button class="go" id="sc-pres">📤 分享</button></div></div>` : '';
+    $('sc-list').innerHTML = presRow + (edu ? `<div class="sc-h">🩹 衛教小卡（6 張一次分享）</div>${row(edu, true)}` : '')
       + (bi.length ? `<div class="sc-h">📘 其他內建卡片</div>${bi.map(c => row(c)).join('')}` : '')
       + (mine.length ? `<div class="sc-h">🖼 自己上傳的</div>${mine.map(c => row(c)).join('')}` : '');
+    if ($('sc-pres')) $('sc-pres').onclick = () => sharePres($('sc-pres-ev') ? $('sc-pres-ev').value : pe);
     const byId = id => scCards.find(x => x.id === id);
     document.querySelectorAll('[data-scs]').forEach(b => b.onclick = () => doShare(byId(b.dataset.scs)));
     document.querySelectorAll('[data-scd]').forEach(b => b.onclick = async () => {
