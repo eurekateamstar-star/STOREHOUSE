@@ -3810,11 +3810,11 @@
     // 框框裡不能開 LINE 登入頁 → 跳一個小視窗登入，登入好（同網域存下 LINE 憑證）就自動關掉、重新載入框框
     $('dm-login').onclick = () => {
       const d = BIG_DEMO[cur]; if (!d) return;
-      const key = `LIFF_STORE:${d.liff}:accessToken`; try { localStorage.removeItem(key); } catch (e) {}
+      const key = `LIFF_STORE:${d.liff}:accessToken`; let was = null; try { was = localStorage.getItem(key); } catch (e) {}   // 不刪舊的（團員專區自己也在用），等它換成新的
       const w = window.open(d.url, 'dmlogin', 'width=460,height=760');
       if (!w) return toast('瀏覽器擋了彈出視窗，請允許後再按一次');
       toast('請在跳出的小視窗完成 LINE 登入', 3000);
-      const t = setInterval(() => { let ok = false; try { ok = !!localStorage.getItem(key); } catch (e) {}
+      const t = setInterval(() => { let ok = false; try { const v = localStorage.getItem(key); ok = !!v && v !== was; } catch (e) {}
         if (ok || w.closed) { clearInterval(t); if (ok) { setTimeout(() => { try { w.close(); } catch (e) {} fr.src = d.url; toast('✅ 已登入'); }, 1500); } } }, 800);
     };
     $('dm-pop').onclick = ev => { ev.preventDefault(); window.open(cur >= 0 ? BIG_DEMO[cur].url : 'https://line.me/R/ti/p/@393geitc', '_blank', 'width=420,height=860'); };
