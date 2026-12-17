@@ -690,7 +690,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { initializeFirestore, getFirestore, collection, getDocs as __fsGDs, doc, getDoc as __fsGD, setDoc, updateDoc, deleteDoc, onSnapshot as __fsOS, query, limit, where, serverTimestamp, writeBatch, deleteField, getDocsFromServer as __fsGDS }
+  import { initializeFirestore, getFirestore, collection, getDocs as __fsGDs, doc, getDoc as __fsGD, setDoc, updateDoc, deleteDoc, onSnapshot as __fsOS, query, limit, where, serverTimestamp, writeBatch, deleteField, getDocsFromServer as __fsGDS, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache }
     from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   const { getDocs, getDoc, onSnapshot, getDocsFromServer } = (window.bstUsage && bstUsage.fsWrap) ? bstUsage.fsWrap({ getDocs: __fsGDs, getDoc: __fsGD, onSnapshot: __fsOS, getDocsFromServer: __fsGDS }) : { getDocs: __fsGDs, getDoc: __fsGD, onSnapshot: __fsOS, getDocsFromServer: __fsGDS };   // 算瀏覽器讀了幾筆資料庫（使用分析）
@@ -704,7 +704,12 @@
     messagingSenderId: "1002268658683",
     appId: "1:1002268658683:web:739adcd7819f8c9393595e"
   });
-  const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  // 讀過的資料存在這支手機／電腦（IndexedDB）：下次打開先顯示上次的資料，背景再更新；存不了就退回只放記憶體（跟以前一樣）
+  const db = (() => {
+    let idb = false; try { idb = !!window.indexedDB; } catch (e) {}
+    if (idb) try { return initializeFirestore(app, { experimentalAutoDetectLongPolling: true, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch (e) { console.warn('本機快取無法使用', e); }
+    return initializeFirestore(app, { experimentalAutoDetectLongPolling: true, localCache: memoryLocalCache() });
+  })();
 
     // ===== Firebase 身分驗證：LINE → 驗證伺服器（Cloudflare）→ Firebase，資料庫規則靠這個認人 =====
     const AUTH_URL = 'https://bst-auth.eurekateamstar.workers.dev';   // Cloudflare Worker 網址
@@ -1198,6 +1203,17 @@
     adminRetry++;
     setTimeout(() => { stopAdminWatch(); startAdminWatch(); }, 1500 * adminRetry);
   }
+  // 管理員登入後先在背景讀名冊與最新一份出席調查的回覆，點「會員管理」時就已經好了（只做一次）
+  function adminPrefetch() {
+    if (adminPrefetch._done) return; adminPrefetch._done = 1;
+    setTimeout(async () => {
+      if (!isAdmin()) return;
+      startAdminWatch();
+      for (let i = 0; i < 40 && !eventsCache.length; i++) await new Promise(r => setTimeout(r, 250));
+      const ev = eventsCache.find(e => e.open && !e.uniformOnly) || eventsCache.find(e => !e.uniformOnly);
+      if (ev && !evRespUnsub) watchEventResponses(ev.id);
+    }, 1200);
+  }
   function stopAdminWatch() {
     if (usersUnsub) { usersUnsub(); usersUnsub = null; }
     if (rosterUnsub) { rosterUnsub(); rosterUnsub = null; }
@@ -1213,11 +1229,11 @@
 
   function renderAdmin() {
     const pend = usersCache.filter(u => (u.status || 'pending') === 'pending');
-    $('st-roster').textContent = rosterLive ? rosVis().length : '…';
-    $('st-bound').textContent = rosterLive ? rosVis().filter(r => r.boundUserId).length : '…';
+    $('st-roster').textContent = (rosterLive || rosterCache.length) ? rosVis().length : '…';
+    $('st-bound').textContent = (rosterLive || rosterCache.length) ? rosVis().filter(r => r.boundUserId).length : '…';
     const pendApps = appsCache.filter(a => a.status === 'pending').length + usersCache.filter(u => u.idChangeReq && u.idChangeReq.status === 'pending').length;
     $('st-pending').textContent = pend.length + pendApps;
-    $('st-users').textContent = usersLive ? usersCache.filter(u => u.status === 'approved' && !devOff(u)).length : '…';
+    $('st-users').textContent = (usersLive || usersCache.length) ? usersCache.filter(u => u.status === 'approved' && !devOff(u)).length : '…';
     { const n = rosterCache.filter(unseen).length; $('tab-roster-c').textContent = n; $('tab-roster-c').classList.toggle('hidden', !n); }
     $('tab-pending-c').textContent = pend.length + pendApps; $('tab-pending-c').classList.toggle('hidden', !(pend.length + pendApps));
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === curTab));
@@ -6396,7 +6412,7 @@
       else if (pendingPres) { pendingPres = ''; presBoot(false); dialog({ title: '🔒 只有管理員可以開', msg: '這份簡報限團員專區管理員開啟。', okText: '知道了' }); }
       try { const k = 'bst_menu_' + profile.userId, v = user ? user.status : 'none';
         if (localStorage.getItem(k) !== v && window.__menuSync !== v) (window.__menuSync = v, syncMenu()).then(res => { if (res && res.ok) try { localStorage.setItem(k, v); } catch (e) {} }); } catch (e) {}
-      if (isAdmin()) { startBadgeWatch(); if (adminOn) startAdminWatch(); }   // 進管理員畫面才讀整份名單
+      if (isAdmin()) { startBadgeWatch(); if (adminOn) startAdminWatch(); else adminPrefetch(); }   // 管理員：登入後在背景先把名冊、最新出席調查讀好
       else if (wasAdmin) { stopAdminWatch(); adminOn = false; }
       if (user && user.status === 'approved') isResubmit = false;
       if (ENTRY) { ENTRY = false; try { history.replaceState(null, '', location.pathname); } catch (e) {}
