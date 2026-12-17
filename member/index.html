@@ -3913,7 +3913,7 @@
       ov.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => bigZoomSet(true)); $('ps-zoom').onclick = () => bigZoomSet(false);
       const mv = $('ps-mv');
       if (mv) { const bs = [...ov.querySelectorAll('[data-seek]')];
-        bs.forEach(b => b.onclick = () => { mv.currentTime = +b.dataset.seek; mv.play().catch(() => {}); });
+        bs.forEach(b => b.onclick = () => { const go = () => { mv.currentTime = +b.dataset.seek; mv.play().catch(() => {}); }; if (mv.readyState >= 1) go(); else { mv.addEventListener('loadedmetadata', go, { once: true }); mv.load(); } });
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (BIG_VIDS[slideKey] || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
       return;
