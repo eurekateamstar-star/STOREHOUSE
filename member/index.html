@@ -1618,6 +1618,18 @@
     return `<div class="uc-w">${cells.map(d => `<span>${d === t0 ? '今天' : '日一二三四五六'[new Date(d + 'T12:00:00').getDay()]}</span>`).join('')}</div><div class="uc">${cells.map(cell).join('')}</div>
       <div class="uc-lg"><span><i style="background:rgba(208,80,95,.2)"></i>正常</span><span><i style="background:#fbbf24"></i>60%</span><span><i style="background:#f97316"></i>85%</span><span><i style="background:#dc2626"></i>爆量</span><span style="margin-left:auto">% ＝當天最吃緊的額度</span></div>`;
   }
+  // 衛教從哪裡進來：名片 QR（不帶參數，舊的 direct 也算）、NFC（?src=nfc）、入口網址（?src=web）、其他
+  function usEduSrc(dk, lab) {
+    if (!usData || !usData.daily) return '';
+    const K = [['qr', '🔳 名片 QR', '#fef3c7'], ['nfc', '📶 NFC', '#e0f2fe'], ['web', '🔗 入口網址', '#ede9fe'], ['etc', '其他', '#f3f4f6']];
+    const cnt = ds => { const o = { qr: 0, nfc: 0, web: 0, etc: 0 };
+      ds.forEach(d => Object.entries((usData.daily[d] || {}).f || {}).forEach(([k, v]) => { const m = k.match(/^src_edu_(.+)$/); if (!m) return;
+        const c = m[1] === 'direct' ? 'qr' : (o[m[1]] != null ? m[1] : 'etc'); o[c] += +v || 0; })); return o; };
+    const day = cnt([dk]), all = cnt(usData.days || []), tot = Math.max(1, K.reduce((a, [k]) => a + all[k], 0));
+    return `<div class="us-h">🚪 從哪裡進來</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px">${K.map(([k, n, c]) => `<div style="background:${c};border-radius:12px;padding:8px 2px;text-align:center"><b style="display:block;font-size:20px;line-height:1.1">${all[k]}</b><small style="font-size:11px;font-weight:800;color:#4b5563">${n}</small><div style="font-size:10.5px;color:#6b7280">${Math.round(all[k] / tot * 100)}%・${lab} ${day[k]}</div></div>`).join('')}</div>
+      <div class="us-sub">上面是近 ${usDays} 天合計、下面小字是 ${lab} 當天。NFC、入口網址從 12/17 開始分開記；之前沒帶參數的都算在名片 QR。</div>`;
+  }
   function usEduHtml(dk) {   // dk：YYYYMMDD
     const E = (usData && usData.edu) || {}, D = (usData && usData.eduDaily) || {}, g = (k, d) => +D[k + '_' + d] || 0;
     const days = [...new Set(Object.keys(D).map(k => k.split('_').pop()))].filter(x => /^\d{8}$/.test(x)).sort().reverse().slice(0, 14);
@@ -1626,6 +1638,7 @@
     const tile = (v, t, c) => `<div style="flex:1;min-width:0;background:${c};border-radius:14px;padding:10px 4px;text-align:center"><b style="display:block;font-size:24px;line-height:1.1">${v}</b><small style="font-size:11.5px;color:#4b5563;font-weight:800">${t}</small></div>`;
     return `<div style="display:flex;gap:6px;margin-bottom:6px">${tile(E.uniq || 0, '總共看過的人', '#fef3c7')}${tile(E.visit || 0, '總共打開', '#ffe4e6')}${tile(E.all || 0, '6 則全看完', '#dcfce7')}</div>
       <div class="us-sub">「人」＝不同的手機（同一支手機只算一次）・從上線到現在</div>
+      ${usEduSrc(dk, lab)}
       <div class="us-h">${lab} 這天</div>
       <div class="us-line2" style="margin:0 0 8px"><span>看的人 <b>${ppl(dk)}</b></span><span>第一次來 <b>${g('uniq', dk)}</b></span><span>打開 <b>${g('visit', dk)}</b></span><span>分享 LINE <b>${g('c_line', dk)}</b></span><span>FB <b>${g('c_fb', dk)}</b></span><span>IG <b>${g('c_ig', dk)}</b></span></div>
       ${Object.entries(EDU_N).map(([k, n]) => `<div class="us-r"><span>${n}</span><div><i style="width:${g('open_' + k, dk) / em * 100}%"></i></div><b>${g('open_' + k, dk)}</b></div><div class="us-sub">看完 ${g('done_' + k, dk)} 次・累計打開 ${E['open_' + k] || 0}</div>`).join('')}
