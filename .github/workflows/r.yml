@@ -1,0 +1,18 @@
+name: tmp-roads
+on: { push: { branches: [tmp-roads] } }
+permissions: { contents: write }
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        run: |
+          set +e
+          B='(24.900,121.295,24.990,121.415)'
+          Q="[out:json][timeout:180];way[highway][highway!~\"^(motorway|motorway_link|proposed|construction|abandoned|platform|raceway|bus_guideway|elevator|corridor)$\"][area!=yes]$B;out geom tags;"
+          for u in https://overpass-api.de/api/interpreter https://lz4.overpass-api.de/api/interpreter https://z.overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+            echo $u; curl -s -A "bst-medic-video/1.0 (github eurekateamstar-star)" -H "Accept: application/json" --data-urlencode "data=$Q" $u -o roads.json --max-time 200; head -c 200 roads.json; echo
+            [ $(stat -c%s roads.json) -gt 100000 ] && break; sleep 15
+          done
+          ls -la roads.json; gzip -9 roads.json
+          mkdir /tmp/o && cp roads.json.gz /tmp/o/ && cd /tmp/o && git init -q && git checkout -q -b o && git add . && git -c user.name=bot -c user.email=b@x commit -qm roads && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-roads-out
