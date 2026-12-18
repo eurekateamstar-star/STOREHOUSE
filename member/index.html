@@ -3825,7 +3825,7 @@
   }
   // ===== 綁定動畫（STEP 02）：有人新綁定就排隊播，A＝中央大名牌＋彩帶、B＝頭像帶光尾飛進他那一組 =====
   let bigBindQ = [], bigBindBusy = false, bigBindInfo = {};
-  const bigFxMode = () => { try { return localStorage.getItem('bst_bindfx') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } };
+  const bigFxMode = () => 'B';   // 定案：B 頭像飛入（A 大名牌的程式先留著）
   const bfxAv = (d, cls) => d.pic ? `<img class="${cls}" src="${esc(d.pic)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${esc(d.name.slice(0, 1))}</span>'">` : `<span class="${cls}">${esc(d.name.slice(0, 1))}</span>`;
   function bfxCss() {
     if ($('bfx-css')) return; const st = document.createElement('style'); st.id = 'bfx-css';
@@ -4115,8 +4115,7 @@
       return `<div class="ps ps-bind"><div class="bd-top"><div class="ps-h"><small>STEP 02・綁定團員專區</small><h1>誰已經綁定好了？</h1></div>
         <div class="bd-prog"><b>${nB}<small>/ ${all.length} 人已綁定</small></b><div class="bd-bar"><i style="width:${pct}%"></i></div></div>
         <button class="bd-qr" data-zoom aria-label="放大 QR Code"><img src="/member/pres/qr.png?v=1217b" alt=""><span>點我放大</span></button></div>
-        <div class="bd-grid">${cards}</div>
-        <div class="bd-fx">綁定動畫 ${['A', 'B'].map(m => `<button data-bfx="${m}" class="${bigFxMode() === m ? 'on' : ''}">${m === 'A' ? 'A 大名牌' : 'B 頭像飛入'}</button>`).join('')}<button data-bfxtest>▶ 試播</button></div></div>`;
+        <div class="bd-grid">${cards}</div></div>`;
     }
     return '';
   }
@@ -4194,10 +4193,6 @@
       const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
       ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {}
-        ov.querySelectorAll('[data-bfx]').forEach(b => b.onclick = () => { try { localStorage.setItem('bst_bindfx', b.dataset.bfx); } catch (e) {} ov.querySelectorAll('[data-bfx]').forEach(x => x.classList.toggle('on', x === b)); });
-        const tb = ov.querySelector('[data-bfxtest]'); if (tb) tb.onclick = () => {   // 試播：挑一個人假裝剛綁定（只播動畫，不改資料）
-          const L = Object.values(bigBindInfo); if (!L.length) return; const nb = L.filter(x => x.bound).length;
-          const d = L.filter(x => !x.bound)[0] || L[Math.floor(Math.random() * L.length)]; bigBindQ.push({ ...d, n: nb + 1, test: true }); bigBindFx(); };
         setTimeout(bigBindFx, 400); }
       return;
     }
