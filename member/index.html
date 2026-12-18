@@ -3823,6 +3823,71 @@
     if ($('dm-pop')) $('dm-pop').onclick = ev => { ev.preventDefault(); window.open(cur >= 0 ? BIG_DEMO[cur].url : 'https://line.me/R/ti/p/@393geitc', '_blank', 'width=420,height=860'); };
     fit(); addEventListener('resize', fit);
   }
+  // ===== 綁定動畫（STEP 02）：有人新綁定就排隊播，A＝中央大名牌＋彩帶、B＝頭像帶光尾飛進他那一組 =====
+  let bigBindQ = [], bigBindBusy = false, bigBindInfo = {};
+  const bigFxMode = () => { try { return localStorage.getItem('bst_bindfx') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } };
+  const bfxAv = (d, cls) => d.pic ? `<img class="${cls}" src="${esc(d.pic)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${esc(d.name.slice(0, 1))}</span>'">` : `<span class="${cls}">${esc(d.name.slice(0, 1))}</span>`;
+  function bfxCss() {
+    if ($('bfx-css')) return; const st = document.createElement('style'); st.id = 'bfx-css';
+    st.textContent = `.bfx{position:fixed;inset:0;z-index:20050;pointer-events:none;font-family:inherit}
+      .bfx-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.25),rgba(43,30,27,.55));animation:bfxfade .35s both}
+      .bfx-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:2.2vw;padding:3vw 5vw 2.6vw;text-align:center;box-shadow:0 2vw 5vw rgba(0,0,0,.35);border:.35vw solid #22c55e;animation:bfxpop .6s cubic-bezier(.2,1.5,.4,1) both;min-width:26vw}
+      .bfx-tag{position:absolute;top:-1.6vw;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;font-weight:900;font-size:1.7vw;padding:.4vw 2vw;border-radius:99px;white-space:nowrap}
+      .bfx-av{width:10vw;height:10vw;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fbbf24,#f97316);color:#fff;font-weight:900;font-size:4.6vw;box-shadow:0 0 0 .5vw #bbf7d0}
+      .bfx-nm{font-size:5.6vw;font-weight:900;color:#2B1E1B;line-height:1.05;margin-top:1.2vw}.bfx-sub{font-size:1.9vw;font-weight:800;color:#8a6a60;margin-top:.8vw}
+      .bfx-cf{position:absolute;top:-4vh;width:.9vw;height:1.4vw;border-radius:.2vw;animation:bfxfall linear both}
+      .bfx-ban{position:absolute;left:50%;top:1.6vh;transform:translateX(-50%);display:flex;align-items:center;gap:1vw;background:#16a34a;color:#fff;border-radius:99px;padding:.6vw 2.2vw .6vw .6vw;box-shadow:0 1vw 2.5vw rgba(22,163,74,.45);animation:bfxdrop .5s cubic-bezier(.2,1.4,.4,1) both;white-space:nowrap}
+      .bfx-ban .bfx-av{width:3.6vw;height:3.6vw;font-size:1.7vw;box-shadow:0 0 0 .25vw #fff}.bfx-ban b{font-size:2.1vw}.bfx-ban small{font-size:1.4vw;opacity:.9}
+      .bfx-fly{position:absolute;left:0;top:0;width:6vw;height:6vw;border-radius:50%;box-shadow:0 0 0 .35vw #fff,0 0 2.5vw 1vw rgba(34,197,94,.75)}.bfx-fly .bfx-av{width:100%;height:100%;font-size:2.8vw;box-shadow:none}
+      .bfx-dot{position:absolute;left:0;top:0;border-radius:50%;background:#86efac;box-shadow:0 0 1vw #4ade80}
+      .bd-n.hit{animation:bfxhit 1.2s ease-out}
+      @keyframes bfxfade{from{opacity:0}}@keyframes bfxpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+      @keyframes bfxdrop{from{transform:translate(-50%,-160%)}}@keyframes bfxfall{to{transform:translateY(115vh) rotate(720deg)}}
+      @keyframes bfxhit{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(34,197,94,.8)}30%{transform:scale(1.25)}100%{transform:scale(1);box-shadow:0 0 0 2vw rgba(34,197,94,0)}}`;
+    document.head.appendChild(st);
+  }
+  const bfxChip = k => { try { return document.querySelector(`#big-ov .bd-n[data-k="${CSS.escape(k)}"]`); } catch (e) { return null; } };
+  const bfxHit = k => { const c = bfxChip(k); if (c) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } };
+  function bigBindFx() {
+    if (bigBindBusy || !bigBindQ.length) return;
+    if (BIG_SLIDES[bigPage] !== 'bind' || !bigEid) { bigBindQ = []; return; }   // 不在綁定頁就不播
+    const d = bigBindQ.shift(); bigBindBusy = true; bfxCss();
+    const end = () => { bigBindBusy = false; setTimeout(bigBindFx, 300); };
+    (bigFxMode() === 'B' ? bfxB : bfxA)(d, end);
+  }
+  function bfxA(d, done) {
+    const L = document.createElement('div'); L.className = 'bfx';
+    const C = ['#f59e0b', '#ef4444', '#22c55e', '#8b5cf6', '#ec4899', '#3b82f6'];
+    L.innerHTML = `<div class="bfx-dim"></div>${Array.from({ length: 36 }, (_, i) => `<i class="bfx-cf" style="left:${Math.random() * 100}%;background:${C[i % 6]};animation-duration:${2.2 + Math.random() * 1.6}s;animation-delay:${Math.random() * .6}s;transform:rotate(${Math.random() * 180}deg)"></i>`).join('')}
+      <div class="bfx-card"><div class="bfx-tag">✓ 綁定成功</div>${bfxAv(d, 'bfx-av')}<div class="bfx-nm">${esc(d.name)}</div><div class="bfx-sub">${esc(d.g)}・第 ${d.n} 位綁定</div></div>`;
+    document.body.appendChild(L);
+    setTimeout(() => {
+      const card = L.querySelector('.bfx-card'), chip = bfxChip(d.k), dim = L.querySelector('.bfx-dim');
+      dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+      if (chip && card.animate) {
+        const a = card.getBoundingClientRect(), b = chip.getBoundingClientRect(), sc = Math.max(.05, b.height / a.height);
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        card.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc})`, opacity: .2 }], { duration: 750, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
+        setTimeout(() => { bfxHit(d.k); L.remove(); done(); }, 760);
+      } else { card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }); setTimeout(() => { L.remove(); done(); }, 420); }
+    }, 2300);
+  }
+  function bfxB(d, done) {
+    const L = document.createElement('div'); L.className = 'bfx';
+    L.innerHTML = `<div class="bfx-ban">${bfxAv(d, 'bfx-av')}<b>${esc(d.name)} 加入了！</b><small>${esc(d.g)}・第 ${d.n} 位</small></div>`;
+    document.body.appendChild(L);
+    const chip = bfxChip(d.k), W = innerWidth, S = W * .06;
+    const b = chip ? chip.getBoundingClientRect() : { left: W / 2, top: innerHeight / 2, width: 0, height: 0 };
+    const tx = b.left + b.width / 2 - S / 2, ty = b.top + b.height / 2 - S / 2, sx = W + S, sy = Math.max(innerHeight * .2, ty - innerHeight * .25);
+    const path = [{ transform: `translate(${sx}px,${sy}px) scale(1.4)` }, { transform: `translate(${(sx + tx) / 2}px,${Math.min(sy, ty) - innerHeight * .08}px) scale(1.2)`, offset: .55 }, { transform: `translate(${tx}px,${ty}px) scale(.55)` }];
+    const dur = 1300, ease = 'cubic-bezier(.45,0,.3,1)';
+    for (let i = 8; i >= 1; i--) { const dot = document.createElement('i'); dot.className = 'bfx-dot'; const z = S * (0.5 - i * .04); dot.style.cssText = `width:${z}px;height:${z}px;margin:${(S - z) / 2}px;opacity:${.9 - i * .09}`; L.appendChild(dot);
+      dot.animate(path, { duration: dur, delay: i * 45, easing: ease, fill: 'both' }).onfinish = () => dot.remove(); }
+    const f = document.createElement('div'); f.className = 'bfx-fly'; f.innerHTML = bfxAv(d, 'bfx-av'); L.appendChild(f);
+    f.animate(path, { duration: dur, easing: ease, fill: 'forwards' }).onfinish = () => { bfxHit(d.k); f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); };
+    setTimeout(() => { const ban = L.querySelector('.bfx-ban'); ban.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], { duration: 400, fill: 'forwards' }); }, 2600);
+    setTimeout(() => { L.remove(); }, 3100); setTimeout(done, 1700);
+  }
   const bigVidBlobs = new Map();
   function bigVidBlob(src) { if (!bigVidBlobs.has(src)) bigVidBlobs.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { bigVidBlobs.delete(src); throw e; })); return bigVidBlobs.get(src); }
   const bigIsFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -3913,6 +3978,8 @@
     .dm-app{transform:translateX(100%);display:flex;flex-direction:column;background:#fff}.ps-demo.open .dm-app{transform:none}.ps-demo.open .dm-home{transform:translateX(-30%);opacity:.4}
     .dm-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:2.2vw .8vw .5vw;background:#f7f7f7;border-bottom:1px solid #e5e5e5;font-size:.85vw}.dm-bar button{border:none;background:none;color:#06c755;font:inherit;font-weight:900;cursor:pointer}.dm-bar span{width:3vw}.dm-bar .dm-login{background:#06c755;color:#fff;border-radius:99px;padding:.15vw .6vw;font-size:.75vw}
     .dm-fw{flex:1;min-height:0;position:relative;overflow:hidden}.dm-fw iframe{position:absolute;left:0;top:0;width:390px;height:780px;border:0;transform-origin:0 0;background:#fff}
+    .bd-fx{position:absolute;left:50%;bottom:1.6vh;transform:translateX(-50%);display:flex;gap:.5vw;align-items:center;font-size:.9vw;color:#8a6a60;font-weight:800;opacity:.45;transition:opacity .2s}.bd-fx:hover{opacity:1}
+    .bd-fx button{border:1px solid #eadcd3;background:#fff;border-radius:99px;padding:.25vw .9vw;font:inherit;color:#5b4842;cursor:pointer}.bd-fx button.on{background:#2B1E1B;color:#fff;border-color:#2B1E1B}.bd-fx [data-bfxtest]{background:#16a34a;color:#fff;border-color:#16a34a}
     .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
   function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>`; }
@@ -4040,13 +4107,16 @@
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
       const now = new Set(all.filter(isB).map(p => p.key)), fresh = bigBound ? [...now].filter(k2 => !bigBound.has(k2)) : []; bigBound = now;
+      bigBindInfo = {}; DRAW_GROUPS.forEach(g => groups[g].forEach(p => { const u = p.ro && p.ro.boundUserId && userById(p.ro.boundUserId); bigBindInfo[p.key] = { k: p.key, name: p.name || '', g, pic: (u && u.pictureUrl) || '', bound: isB(p) }; }));
+      fresh.forEach((k2, i) => { if (bigBindInfo[k2]) bigBindQ.push({ ...bigBindInfo[k2], n: nB - fresh.length + i + 1 }); });
       const av = p => { const u = isB(p) && userById(p.ro.boundUserId), ch = esc((p.name || '?').slice(0, 1)); return u && u.pictureUrl ? `<img class="bd-av" src="${esc(u.pictureUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;bd-av&quot;>${ch}</span>'">` : `<span class="bd-av">${ch}</span>`; };
       const cards = DRAW_GROUPS.filter(g => groups[g].length).map(g => { const A = groups[g], L = A.filter(p => !isLv(p)), lv = A.filter(isLv), b = L.filter(isB).length;
-        return `<div class="bd-card"><div class="bd-ch"><b>${esc(g)}</b><span>已綁定 <em>${b}</em> / ${L.length}${lv.length ? `・請假 ${lv.length}` : ''}</span></div><div class="bd-ns">${[...L].sort((x, y) => isB(y) - isB(x)).map(p => `<span class="bd-n ${isB(p) ? 'ok' : ''} ${fresh.includes(p.key) ? 'new' : ''}">${av(p)}${esc(p.name)}${isB(p) ? ' ✓' : ''}</span>`).join('')}${lv.map(p => `<span class="bd-n lv"><span class="bd-av">${esc((p.name || '?').slice(0, 1))}</span>${esc(p.name)}<i>請假</i></span>`).join('')}</div></div>`; }).join('');
+        return `<div class="bd-card"><div class="bd-ch"><b>${esc(g)}</b><span>已綁定 <em>${b}</em> / ${L.length}${lv.length ? `・請假 ${lv.length}` : ''}</span></div><div class="bd-ns">${[...L].sort((x, y) => isB(y) - isB(x)).map(p => `<span class="bd-n ${isB(p) ? 'ok' : ''} ${fresh.includes(p.key) ? 'new' : ''}" data-k="${esc(p.key)}">${av(p)}${esc(p.name)}${isB(p) ? ' ✓' : ''}</span>`).join('')}${lv.map(p => `<span class="bd-n lv"><span class="bd-av">${esc((p.name || '?').slice(0, 1))}</span>${esc(p.name)}<i>請假</i></span>`).join('')}</div></div>`; }).join('');
       return `<div class="ps ps-bind"><div class="bd-top"><div class="ps-h"><small>STEP 02・綁定團員專區</small><h1>誰已經綁定好了？</h1></div>
         <div class="bd-prog"><b>${nB}<small>/ ${all.length} 人已綁定</small></b><div class="bd-bar"><i style="width:${pct}%"></i></div></div>
         <button class="bd-qr" data-zoom aria-label="放大 QR Code"><img src="/member/pres/qr.png?v=1217b" alt=""><span>點我放大</span></button></div>
-        <div class="bd-grid">${cards}</div></div>`;
+        <div class="bd-grid">${cards}</div>
+        <div class="bd-fx">綁定動畫 ${['A', 'B'].map(m => `<button data-bfx="${m}" class="${bigFxMode() === m ? 'on' : ''}">${m === 'A' ? 'A 大名牌' : 'B 頭像飛入'}</button>`).join('')}<button data-bfxtest>▶ 試播</button></div></div>`;
     }
     return '';
   }
@@ -4123,7 +4193,12 @@
       });
       const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
       ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
-      if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {} }
+      if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {}
+        ov.querySelectorAll('[data-bfx]').forEach(b => b.onclick = () => { try { localStorage.setItem('bst_bindfx', b.dataset.bfx); } catch (e) {} ov.querySelectorAll('[data-bfx]').forEach(x => x.classList.toggle('on', x === b)); });
+        const tb = ov.querySelector('[data-bfxtest]'); if (tb) tb.onclick = () => {   // 試播：挑一個人假裝剛綁定（只播動畫，不改資料）
+          const L = Object.values(bigBindInfo); if (!L.length) return; const nb = L.filter(x => x.bound).length;
+          const d = L.filter(x => !x.bound)[0] || L[Math.floor(Math.random() * L.length)]; bigBindQ.push({ ...d, n: nb + 1, test: true }); bigBindFx(); };
+        setTimeout(bigBindFx, 400); }
       return;
     }
     ov.dataset.page = 'board';
