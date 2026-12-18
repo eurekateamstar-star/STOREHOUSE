@@ -3933,11 +3933,11 @@
       [69, '🎒', '包包核對', '一樣一樣點清裝備，缺什麼一眼就知道'],
       [109, '📋', '小組長檢查', '點名、定位、用餐、配備、充電一次確認'],
       [164, '📍', '我的定位', '在地圖上看到隊員和車子在哪裡']] },
-      { label: '隨駕定位', sub: '三天紀錄', img: 'tab-track.jpg', h1: '定位紀錄：三天隨駕走了哪裡', src: 'track', ar: .5625, chaps: [
+      { label: '隨駕定位', sub: '三天紀錄', img: 'tab-track.jpg', h1: '定位紀錄：三天隨駕走了哪裡', src: 'track', v: '1218t', ar: .5625, chaps: [
         [3, '🚩', '第一天：鶯歌→三峽', '12/4 一站一站看媽祖停在哪裡'],
         [57, '📋', '第一天總整理', '停駕 17 處，步行 11.4 公里'],
-        [63, '🗺️', '第二天：三峽巡境', '12/5 路線、停駕時間都記下來'],
-        [120, '📋', '第二天總整理', '停駕 21 處，步行 9.2 公里'],
+        [63, '🗺️', '第二天：三峽巡境', '12/5 停駕 21 處，步行 9.2 公里'],
+        [99, '🔀', '第二天：人車分開', '藍線是徒步隊伍，橘色虛線是指揮車'],
         [126, '🛕', '第三天：回廣行宮', '12/6 三峽巡境，停駕 9 處'],
         [186, '🏁', '三天合計', '三天走了 27.4 公里']] }] },
     record: { step: 'STEP 04・救護紀錄表', h1: '現場救護怎麼記錄', src: 'record', ar: .525, chaps: [
@@ -4035,7 +4035,7 @@
     if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
       const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
       return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
-      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}${V.live ? `<div style="grid-column:span 2"><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button></div>` : ''}</div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=1217b" poster="/member/pres/${V.src}-poster.jpg?v=1217b" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
+      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}${V.live ? `<div style="grid-column:span 2"><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button></div>` : ''}</div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=${V.v || '1217b'}" poster="/member/pres/${V.src}-poster.jpg?v=${V.v || '1217b'}" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
