@@ -4253,7 +4253,7 @@
     practice: { img: '/member/pres/mf-practice.jpg?v=1', ey: '下午 07 ・ HANDS-ON', t: '實作', s: '分組實際操作，由教官現場指導與講評', it: [['❤️', 'CPR + AED', '心肺復甦與電擊器操作'], ['🩹', '包紮固定', '傷口包紮與骨折固定'], ['🚑', '大傷作業', '重大傷患處置流程'], ['📝', '總結講評', '教官回饋與重點整理']],
       h: I => `${mfCir(-100, 700, 300, 'var(--or)', 'popc')}<div class="dots float" style="left:640px;top:70px"></div>${mfSq(300, 330, 170)}<div class="tri spin" style="left:1420px;top:780px"></div>${mfCl(820, 250, 180)}
         <div class="mini"><img src="${I.img || MF_IMG}" alt="" style="object-position:${I.pos || '50% 40%'}"></div>${mfHead(I, 100, 70)}
-        <div class="line"></div><div class="train stp" data-s="5">🚑</div>
+        <div class="line"></div><div class="train stp" data-s="5"><span style="display:inline-block;transform:scaleX(-1)">🚑</span></div>
         ${[260, 620, 980, 1340].map((x, i) => `<div class="st stp" data-s="${i + 1}" style="--c:${MF_C[i]};left:${x}px;animation-delay:${.8 + i * .35}s">${I.it[i][0]}</div><div class="lb stp" data-s="${i + 1}" style="--c:${MF_C[i]};left:${x}px;animation-delay:${1 + i * .35}s"><span class="tg">第 ${i + 1} 站</span><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
     closing: { img: '/member/pres/mf-closing.jpg?v=2', pos: '50% 45%', ey: '結尾 08 ・ CLOSING', t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['🎤', '團長講話', '總結與進香叮嚀'], ['📸', '合影留念', '全體團員大合照']],
       h: I => `${mfCir(-80, -80, 220, 'var(--or)', 'popc')}<div class="dots float2" style="left:70px;top:780px"></div>${mfSq(560, 40, 170)}<div class="tri spin" style="left:760px;top:700px"></div>${mfCir(820, 30, 90, 'var(--pk)')}${mfCl(1340, 780, 190)}
