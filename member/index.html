@@ -3980,6 +3980,9 @@
     .dm-fw{flex:1;min-height:0;position:relative;overflow:hidden}.dm-fw iframe{position:absolute;left:0;top:0;width:390px;height:780px;border:0;transform-origin:0 0;background:#fff}
     .bd-fx{position:absolute;left:50%;bottom:1.6vh;transform:translateX(-50%);display:flex;gap:.5vw;align-items:center;font-size:.9vw;color:#8a6a60;font-weight:800;opacity:.45;transition:opacity .2s}.bd-fx:hover{opacity:1}
     .bd-fx button{border:1px solid #eadcd3;background:#fff;border-radius:99px;padding:.25vw .9vw;font:inherit;color:#5b4842;cursor:pointer}.bd-fx button.on{background:#2B1E1B;color:#fff;border-color:#2B1E1B}.bd-fx [data-bfxtest]{background:#16a34a;color:#fff;border-color:#16a34a}
+    .ps-spd{grid-column:span 2;display:flex;align-items:center;gap:.6vw;font-size:1.05vw;font-weight:900;color:#8a6a60}
+    .ps-spd button{border:none;cursor:pointer;background:#fff;color:#5b4842;font-family:inherit;font-weight:900;font-size:1.1vw;padding:.35vw 1.1vw;border-radius:99px;box-shadow:0 .25vw .8vw rgba(120,50,30,.1)}
+    .ps-spd button.on{background:#C9414F;color:#fff}
     .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
   function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>`; }
@@ -4083,7 +4086,7 @@
     try { if (!to || to === LIFF_ID) return; const A = `LIFF_STORE:${LIFF_ID}:`, B = `LIFF_STORE:${to}:`;
       for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(A)) localStorage.setItem(B + k.slice(A.length), localStorage.getItem(k)); } } catch (e) {}
   }
-  const bigTab = {};
+  const bigTab = {}, bigSpd = {};   // bigSpd：每支影片的播放速度（這次簡報內記住）
   const BIG_STEPS = ['用手機相機掃 QR Code', '點「在 LINE 中開啟」', '按「許可」並加入好友', '填資料、確認投保資料'];
   const bigStepsHTML = () => `<div class="ps-steps">${BIG_STEPS.map((t, i) => `<div class="ps-st"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`;
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
@@ -4102,7 +4105,7 @@
     if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
       const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
       return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
-      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}${V.live ? `<div style="grid-column:span 2"><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button></div>` : ''}</div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=${V.v || '1217b'}" poster="/member/pres/${V.src}-poster.jpg?v=${V.v || '1217b'}" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
+      <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}${V.live ? `<div style="grid-column:span 2"><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button></div>` : `<div class="ps-spd">播放速度 ${[1, 1.5, 2, 3].map(r => `<button data-spd="${r}" class="${(bigSpd[V.src] || 1) === r ? 'on' : ''}">${r}×</button>`).join('')}</div>`}</div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=${V.v || '1217b'}" poster="/member/pres/${V.src}-poster.jpg?v=${V.v || '1217b'}" controls playsinline preload="metadata"></video>`}</div></div></div></div>`; }
     if (k === 'bind') {
       const groups = drawPeople(eid), isLv = p => p.r && p.r.attend === 'join', all = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !isLv(p));   // 請假的人今天不會來綁定 → 不算
       const isB = p => !!(p.ro && p.ro.boundUserId), nB = all.filter(isB).length, pct = all.length ? Math.round(nB / all.length * 100) : 0;
@@ -4182,6 +4185,11 @@
           const t = mv._want != null ? mv._want : mv.currentTime, play = mv._want != null || !mv.paused; mv._want = null;
           mv.addEventListener('loadedmetadata', () => { try { mv.currentTime = t; } catch (e) {} if (play) mv.play().catch(() => {}); }, { once: true }); mv.src = u; }).catch(() => {});
         bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
+        const vsrc = (mv.getAttribute('src').match(/pres\/([^.?]+)\.mp4/) || [])[1] || '';
+        const setSpd = r => { mv.defaultPlaybackRate = r; mv.playbackRate = r; bigSpd[vsrc] = r; ov.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('on', +x.dataset.spd === r)); };
+        ov.querySelectorAll('[data-spd]').forEach(x => x.onclick = () => setSpd(+x.dataset.spd));
+        if (bigSpd[vsrc]) setSpd(bigSpd[vsrc]);
+        mv.addEventListener('loadedmetadata', () => { if (bigSpd[vsrc]) { mv.defaultPlaybackRate = mv.playbackRate = bigSpd[vsrc]; } });   // 換成整支下載的版本後保持速度
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (((BIG_VIDS[slideKey] || {}).tabs ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : BIG_VIDS[slideKey]) || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'demo') bigDemoWire(ov);
       ov.querySelectorAll('[data-livefull]').forEach(b => b.onclick = () => {   // 進香島：切成電腦版全螢幕（另一個框，用電腦版版面），按鈕或 Esc 回到簡報
