@@ -3936,7 +3936,7 @@
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if ($('ps-map')) { $('ps-map').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if ($('wsp-edf')) { $('wsp-edf').remove(); return; } if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if ($('ps-map')) { $('ps-map').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
   function bigGo(d) { if (!bigEid) return; const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); }
   document.addEventListener('keydown', e => {
@@ -4021,6 +4021,25 @@
     /* M4 環繞 */
     .mf-st .hub{position:absolute;left:670px;top:250px;width:520px;height:520px;border-radius:50%;border:6px solid var(--nv);overflow:hidden;background:var(--mt);box-shadow:16px 16px 0 var(--or);animation:mfPopc .9s .2s both cubic-bezier(.34,1.4,.64,1)}
     .mf-st .ring{position:absolute;left:600px;top:180px;width:660px;height:660px;border-radius:50%;border:4px dashed var(--nv);animation:mfSpin 40s linear infinite}
+    /* 團拜站位圖 */
+    .mf-st .alt{position:absolute;left:560px;top:28px;width:480px;height:64px;border:4px solid var(--nv);border-radius:16px;background:#E43B4E;color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:8px 8px 0 #FFD45C;animation:mfPopc .6s .2s both cubic-bezier(.34,1.56,.64,1)}
+    .mf-st .alt i{font-style:normal;animation:mfFlo 2.4s ease-in-out infinite}
+    .mf-st .wr{position:absolute;left:430px;width:740px;display:flex;align-items:center;gap:18px;background:#fff;border:3.5px solid var(--nv);border-radius:18px;box-shadow:7px 7px 0 var(--c);padding:10px 20px;animation:mfWalk .55s both cubic-bezier(.34,1.4,.64,1)}
+    @keyframes mfWalk{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+    .mf-st .wr .ic{width:52px;height:52px;border-radius:50%;background:var(--c);border:3px solid var(--nv);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+    .mf-st .wr .wl{min-width:150px;font-size:25px;font-weight:900;white-space:nowrap}.mf-st .wr .wl small{display:block;font-size:15px;color:#5a6788;font-weight:700}
+    .mf-st .wr .nm{display:flex;flex-wrap:wrap;gap:8px}.mf-st .wr .nm span{background:#FBF3E2;border:2.5px solid var(--nv);border-radius:99px;padding:3px 16px;font-size:22px;font-weight:800;color:#1f3f9a}
+    .mf-st .wr.big{border-width:4px;background:#FFF4CC}.mf-st .wr.big .nm span{font-size:28px;background:#fff}
+    .mf-st .ls{position:absolute;width:190px;background:#fff;border:3.5px solid var(--nv);border-radius:18px;box-shadow:7px 7px 0 #FFD45C;padding:12px 14px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
+    .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:22px;font-weight:900;padding:2px 0;margin-bottom:8px}
+    .mf-st .ls div{font-size:20px;font-weight:800;padding:3px 0;display:flex;gap:8px;align-items:center}
+    .mf-st .emc{position:absolute;left:1220px;top:120px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
+    .mf-st .wsp-ed{position:absolute;right:30px;bottom:30px;border:3px solid var(--nv);background:#fff;border-radius:99px;padding:8px 18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;opacity:.5}.mf-st .wsp-ed:hover{opacity:1}
+    #wsp-edf{position:fixed;inset:0;z-index:20050;background:rgba(20,25,45,.55);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
+    #wsp-edf .bx{background:#fff;border-radius:18px;padding:22px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    #wsp-edf h3{margin:0 0 4px;font-size:20px}#wsp-edf p{margin:0 0 12px;font-size:13px;color:#6b7280}
+    #wsp-edf label{display:block;font-size:14px;font-weight:800;margin:10px 0 4px;color:#22335A}#wsp-edf input{width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:10px;padding:9px 12px;font:inherit;font-size:15px}
+    #wsp-edf .ac{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}#wsp-edf button{border:none;border-radius:10px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer}#wsp-edf .ok{background:#C9414F;color:#fff}
     /* L2 尋寶路線 */
     .mf-st .path{position:absolute;left:0;top:0;width:1600px;height:900px}
     .mf-st .path path{stroke-dasharray:14 16;animation:mfDash 1.6s .6s both}
@@ -4216,10 +4235,7 @@
         ${I.it.map((x, i) => `<div class="b" style="--c:${MF_C[i]};animation-delay:${1.5 + i * .55}s"><span class="t">${i + 1}</span>${x[0]} ${x[1]}｜${x[2]}</div>`).join('')}
         <div class="b" style="animation-delay:3.3s">下午課程準時開始，別遲到喔！</div>
         <div class="b me" style="animation-delay:3.9s">收到！吃飽再出發 💪</div></div></div></div>` },
-    worship: { ey: '下午 05 ・ CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安', it: [['🚩', '全體集合', '團員依序就位'], ['🙏', '團拜', '向媽祖行禮祈福'], ['🛡️', '祈求平安', '護佑進香順利圓滿']],
-      h: I => `${mfCir(-100, -100, 260, 'var(--pk)', 'popc')}${mfCir(1440, 720, 280, 'var(--or)', 'popc')}<div class="dots float" style="left:1350px;top:60px"></div>${mfCl(1180, 60, 170)}<div class="tri spin" style="left:1440px;top:420px"></div>
-        <div class="ring"></div><div class="hub"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 90, 60, 560)}
-        ${[[90, 470], [90, 680], [1250, 420]].map((p, i) => `<div class="card" style="--c:${MF_C[i]};position:absolute;left:${p[0]}px;top:${p[1]}px;width:${i === 2 ? 300 : 470}px;animation-delay:${1 + i * .2}s"><span class="n">0${i + 1}</span><div class="ic">${I.it[i][0]}</div><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
+    worship: { ey: '下午 05 ・ CEREMONY', t: '團拜站位', s: '', it: [], h: () => wspHTML() },
     review: { ey: '下午 06 ・ REVIEW', t: '複習急救課程', s: '實作前，複習急救的核心觀念與流程', it: [['❤️', 'CPR', '心肺復甦術'], ['⚡', 'AED', '自動體外心臟電擊去顫器'], ['🩹', '包紮固定', '傷口處理與骨折固定'], ['🚑', '大傷作業', '重大傷患處置']],
       h: I => `${mfCir(-90, -90, 230, 'var(--or)', 'popc')}${mfCir(1440, 720, 280, 'var(--pk)', 'popc')}<div class="dots float" style="left:700px;top:90px"></div>${mfSq(700, 290, 170)}<div class="tri spin" style="left:960px;top:250px"></div>
         <div class="mini"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 100, 70)}
@@ -4234,6 +4250,39 @@
         <div class="pol"><div class="tape"></div><img src="${I.img || MF_IMG}" alt=""><div class="cap">丁未年，一起出發！</div></div>${mfHead(I, 90, 90, 720)}
         ${[[90, 560, -4], [440, 600, 3]].map((p, i) => `<div class="note" style="--c:${['#FBD0DF', '#FDD9B0'][i]};--r:${p[2]}deg;left:${p[0]}px;top:${p[1]}px;animation-delay:${.9 + i * .25}s"><span class="n" style="color:${MF_C[i]}">0${i + 1}</span><b>${I.it[i][0]} ${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` }
   };
+  // 團拜站位：名單存在活動資料（events/{id}.worship），不寫在程式碼裡
+  const WSP_F = [['chief', '主祭官', '團長'], ['incense', '奉香排面', ''], ['flower', '第一排｜花籃', ''], ['fruit', '第二排｜水果', ''], ['money', '第三排｜財帛', ''], ['r4', '第四排', '教・官・團'], ['r5', '第五排', '醫護團隊 團員'], ['emcee', '司儀', ''], ['lisheng', '禮生（左、右1、右2）', '']];
+  const wspData = () => { const e = eventsCache.find(x => x.id === bigEid) || {}; return e.worship || {}; };
+  const wspNames = v => String(v || '').split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean);
+  function wspHTML() {
+    const W = wspData(), nm = (v, d) => { const a = wspNames(v); return (a.length ? a : [d || '（未設定）']).map(x => `<span>${esc(x)}</span>`).join(''); };
+    const row = (y, c, ic, lb, sm, v, d, i, big) => `<div class="wr ${big ? 'big' : ''}" style="--c:${c};top:${y}px;animation-delay:${.6 + i * .22}s"><div class="ic">${ic}</div><div class="wl">${lb}${sm ? `<small>${sm}</small>` : ''}</div><div class="nm">${nm(v, d)}</div></div>`;
+    const ls = wspNames(W.lisheng), lsc = (x, y, i) => `<div class="ls" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b>禮生${ls[i] ? `・${esc(ls[i])}` : ''}</b><div>💵 財帛</div><div>🍎 水果</div><div>🌼 花</div></div>`;
+    return `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}${mfCir(1450, 740, 260, 'var(--or)', 'popc')}<div class="dots float" style="left:60px;top:780px"></div>
+      <div style="position:absolute;left:70px;top:40px"><span class="ey">下午 05 ・ CEREMONY</span><br><h1 class="ttl sm">團拜站位</h1><p class="sub" style="font-size:22px">全體團員向媽祖團拜<br>祈求進香一路平安</p></div>
+      <div class="alt"><i>🏮</i>拱天宮正殿・媽祖<i>🏮</i></div>
+      ${lsc(150, 380, 0)}${W.emcee ? `<div class="emc">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc">🎤 司儀</div>'}${lsc(1210, 200, 1)}${lsc(1210, 440, 2)}
+      ${row(112, '#E43B4E', '👑', '主祭官', '', W.chief, '團長', 0, 1)}
+      ${row(200, '#F28C28', '🔥', '奉香排面', '', W.incense, '', 1)}
+      ${row(288, '#3EC9B0', '🌼', '第一排', '花籃', W.flower, '', 2)}
+      ${row(376, '#F06A9B', '🍎', '第二排', '水果', W.fruit, '', 3)}
+      ${row(464, '#2F7FE0', '💵', '第三排', '財帛', W.money, '', 4)}
+      ${row(552, '#7c3aed', '🩺', '第四排', '', W.r4, '教・官・團', 5)}
+      ${row(640, '#16a34a', '👥', '第五排', '', W.r5, '醫護團隊 團員', 6)}
+      <div style="position:absolute;left:430px;top:735px;width:740px;text-align:center;font-size:20px;font-weight:800;color:#5a6788;animation:mfUp .5s 2.4s both">⬆ 面向正殿，依序排好</div>
+      <button class="wsp-ed" data-wsp>✏️ 編輯名單</button>`;
+  }
+  function wspEdit() {
+    const W = wspData(), f = document.createElement('div'); f.id = 'wsp-edf';
+    f.innerHTML = `<div class="bx"><h3>⛩ 團拜站位名單</h3><p>多個名字用頓號「、」或逗號隔開；存在這次活動裡，不會放到程式碼。</p>${WSP_F.map(([k, l, d]) => `<label>${l}</label><input data-k="${k}" value="${esc(W[k] || '')}" placeholder="${d ? '預設：' + d : ''}">`).join('')}<div class="ac"><button data-x>取消</button><button class="ok" data-s>儲存</button></div></div>`;
+    $('big-ov').appendChild(f);
+    f.querySelector('[data-x]').onclick = () => f.remove();
+    f.querySelector('[data-s]').onclick = async () => {
+      const v = {}; f.querySelectorAll('[data-k]').forEach(i => { v[i.dataset.k] = i.value.trim(); });
+      try { await updateDoc(doc(db, 'events', bigEid), { worship: v }); const e = eventsCache.find(x => x.id === bigEid); if (e) e.worship = v; f.remove(); toast('✅ 已儲存團拜名單'); const ov = $('big-ov'); ov.dataset.page = ''; renderBigDraw(); }
+      catch (err) { toast('❌ 儲存失敗'); }
+    };
+  }
   function mfFit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); document.querySelectorAll('#big-ov .mf-st').forEach(st => st.style.setProperty('--mfk', k)); }
   addEventListener('resize', mfFit);
   const IN_IC = {
@@ -4475,7 +4524,7 @@
       ov.dataset.page = slideKey; bigCurPop = null;
       ov.innerHTML = `<style>#big-ov{position:fixed;inset:0;z-index:20000;overflow:hidden;background:#fdf6f2}${BIG_SLIDE_CSS}</style>${bigSlideHTML(slideKey, eid)}${bigNav()}<button class="ps-x" id="bg-x">✕ 關閉（Esc）</button>${bigZoomHTML()}`;
       $('bg-x').onclick = closeBigDraw; bigNavWire(ov);
-      mfFit();
+      mfFit(); { const wb = ov.querySelector('[data-wsp]'); if (wb) wb.onclick = wspEdit; }
       ov.querySelectorAll('[data-cnt]').forEach(el => { const n = +el.dataset.cnt, t0 = performance.now() + 700; const f = t => { const q = Math.min(1, Math.max(0, (t - t0) / 700)); el.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       ov.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => bigZoomSet(true)); $('ps-zoom').onclick = () => bigZoomSet(false);
       const mv = $('ps-mv');
