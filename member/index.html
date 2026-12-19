@@ -4240,7 +4240,7 @@
         ${I.it.map((x, i) => `<div class="b stp" data-s="${i + 1}" style="--c:${MF_C[i]};animation-delay:${1.5 + i * .55}s"><span class="t">${i + 1}</span>${x[0]} ${x[1]}｜${x[2]}</div>`).join('')}
         <div class="b stp" data-s="4" style="animation-delay:3.3s">下午課程準時開始，別遲到喔！</div>
         <div class="b me stp" data-s="5" style="animation-delay:3.9s">收到！吃飽再出發 💪</div></div></div></div>` },
-    worship: { img: '/member/pres/mf-worship.jpg?v=1', ey: '下午 05 ・ CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安', it: [['🚩', '全體集合', '團員依序就位'], ['🙏', '團拜', '向媽祖行禮祈福'], ['🛡️', '祈求平安', '護佑進香順利圓滿']],
+    worship: { img: '/member/pres/mf-worship.jpg?v=2', ey: '下午 05 ・ CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安', it: [['🚩', '全體集合', '團員依序就位'], ['🙏', '團拜', '向媽祖行禮祈福'], ['🛡️', '祈求平安', '護佑進香順利圓滿']],
       h: I => `${mfCir(-100, -100, 260, 'var(--pk)', 'popc')}${mfCir(1440, 720, 280, 'var(--or)', 'popc')}<div class="dots float" style="left:1350px;top:60px"></div>${mfCl(1180, 60, 170)}<div class="tri spin" style="left:1440px;top:420px"></div>
         <div class="ring"></div><div class="hub"><img src="${I.img || MF_IMG}" alt="" style="object-position:${I.pos || '50% 40%'}"></div>${mfHead(I, 90, 60, 560)}
         ${[[90, 470], [90, 680], [1250, 420]].map((p, i) => `<div class="card stp" data-s="${i + 1}" style="--c:${MF_C[i]};position:absolute;left:${p[0]}px;top:${p[1]}px;width:${i === 2 ? 300 : 470}px;animation-delay:${1 + i * .2}s"><span class="n">0${i + 1}</span><div class="ic">${I.it[i][0]}</div><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
@@ -4254,7 +4254,7 @@
         <div class="mini"><img src="${I.img || MF_IMG}" alt="" style="object-position:${I.pos || '50% 40%'}"></div>${mfHead(I, 100, 70)}
         <div class="line"></div><div class="train stp" data-s="5">🚑</div>
         ${[260, 620, 980, 1340].map((x, i) => `<div class="st stp" data-s="${i + 1}" style="--c:${MF_C[i]};left:${x}px;animation-delay:${.8 + i * .35}s">${I.it[i][0]}</div><div class="lb stp" data-s="${i + 1}" style="--c:${MF_C[i]};left:${x}px;animation-delay:${1 + i * .35}s"><span class="tg">第 ${i + 1} 站</span><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
-    closing: { img: '/member/pres/mf-closing.jpg?v=1', pos: '50% 45%', ey: '結尾 08 ・ CLOSING', t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['🎤', '團長講話', '總結與進香叮嚀'], ['📸', '合影留念', '全體團員大合照']],
+    closing: { img: '/member/pres/mf-closing.jpg?v=2', pos: '50% 45%', ey: '結尾 08 ・ CLOSING', t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['🎤', '團長講話', '總結與進香叮嚀'], ['📸', '合影留念', '全體團員大合照']],
       h: I => `${mfCir(-80, -80, 220, 'var(--or)', 'popc')}<div class="dots float2" style="left:70px;top:780px"></div>${mfSq(560, 40, 170)}<div class="tri spin" style="left:760px;top:700px"></div>${mfCir(820, 30, 90, 'var(--pk)')}${mfCl(1340, 780, 190)}
         <div class="pol"><div class="tape"></div><img src="${I.img || MF_IMG}" alt="" style="object-position:${I.pos || '50% 40%'}"><div class="cap">丁未年，一起出發！</div></div>${mfHead(I, 90, 90, 720)}
         ${[[90, 560, -4], [440, 600, 3]].map((p, i) => `<div class="note stp" data-s="${i + 1}" style="--c:${['#FBD0DF', '#FDD9B0'][i]};--r:${p[2]}deg;left:${p[0]}px;top:${p[1]}px;animation-delay:${.9 + i * .25}s"><span class="n" style="color:${MF_C[i]}">0${i + 1}</span><b>${I.it[i][0]} ${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` }
