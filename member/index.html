@@ -3797,7 +3797,7 @@
         if (!snap.exists()) { presBoot(false); return dialog({ title: '找不到這份簡報', msg: '對應的活動可能已經刪除了。', okText: '知道了' }); }
         if (!eventsCache.some(x => x.id === eid)) eventsCache = [{ id: eid, ...snap.data() }, ...eventsCache];
       }
-      startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, 0);
+      startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, PRES_PROJ ? PRES_P0 : 0); if (PRES_PROJ) setTimeout(presSend, 300);
     } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
     presBoot(false);
   }
@@ -3938,7 +3938,7 @@
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if ($('wsp-edf')) { $('wsp-edf').remove(); return; } if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if ($('ps-map')) { $('ps-map').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
-  function bigGo(d) { if (!bigEid) return; if (d > 0 && mfStep()) return; const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); }
+  function bigGo(d) { if (!bigEid) return; if (d > 0 && mfStep()) { presSend(); return; } const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); presSend(); }
   document.addEventListener('keydown', e => {
     if (!bigEid || e.target.closest && e.target.closest('input,textarea,select')) return;
     if (['ArrowRight', 'PageDown', 'ArrowDown'].includes(e.key)) { e.preventDefault(); bigGo(1); }
@@ -4196,14 +4196,15 @@
     .pm-rank button.on{box-shadow:0 0 0 .2vw #C9414F}.pm-svg{height:100%;width:auto}.pm-svg .rm-l{font-size:11px;font-weight:900;fill:#2B1E1B;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}.pm-svg .rm-n{font-size:14px;fill:#8c1e32}
     .pm-svg [data-c].on{stroke:#2B1E1B;stroke-width:2.5}
     .pm-x{position:absolute;right:1vw;bottom:1.4vh;border:none;cursor:pointer;background:rgba(43,30,27,.85);color:#fff;font-family:inherit;font-weight:900;font-size:1vw;padding:.55vw 1.2vw;border-radius:99px}
-    .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
+    .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}.ps-proj{right:calc(1vw + max(110px,8.5vw) + max(100px,7.5vw))!important;opacity:.75!important;background:#22335A!important}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
-  function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>`; }
+  function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>${PRES_PROJ ? '' : '<button class="ps-x ps-proj" data-bproj title="大螢幕開獨立視窗，這台電腦只留遙控器">🖥 雙螢幕</button>'}`; }
   function bigNavWire(ov) {
     ov.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => bigGo(+b.dataset.bgo));
     ov.querySelectorAll('[data-bfs]').forEach(b => b.onclick = () => { const d = document.documentElement; try { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {} });
     bigFsSync();
-    ov.querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { bigPage = +b.dataset.bpg; renderBigDraw(); });
+    ov.querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { bigPage = +b.dataset.bpg; renderBigDraw(); presSend(); });
+    ov.querySelectorAll('[data-bproj]').forEach(b => b.onclick = openProjector);
   }
   // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
   // 系統教學前後的流程頁（一頁介紹，不放時間地點）
@@ -4292,6 +4293,62 @@
       catch (err) { toast('❌ 儲存失敗'); }
     };
   }
+  // ===== 雙螢幕（像 PowerPoint）：大螢幕開一個獨立視窗負責顯示，這台電腦只留遙控器，可以縮小去做別的事 =====
+  const PRES_NAME = { hero: '主視覺', checkin: '報到', chief: '團長致詞', cmdr: '指揮官致詞', cover: '系統教學封面', qr: 'STEP 01 加入團員專區', bind: 'STEP 02 綁定', video: 'STEP 03 團員使用教學', board: '抽籤看板', record: 'STEP 04 救護紀錄單', offline: 'STEP 05 離線填寫', admin: 'STEP 06 管理員', warehouse: 'STEP 07 倉庫', whadmin: 'STEP 08 倉庫管理', demo: 'STEP 09 實際操作', educard: 'STEP 10 衛教', oapublic: 'STEP 11 官方 LINE', lunch: '午餐時間', worship: '醫護團團拜', stance: '團拜站位', review: '複習急救課程', practice: '實作', closing: '團長講話・合影' };
+  const PRES_CH = ('BroadcastChannel' in window) ? new BroadcastChannel('bst-pres') : null;
+  const PRES_PROJ = (() => { try { return new URLSearchParams(location.search).get('proj') === '1'; } catch (e) { return false; } })();
+  const PRES_P0 = (() => { try { return +new URLSearchParams(location.search).get('p') || 0; } catch (e) { return 0; } })();
+  let projCtl = null, projState = null, projT0 = 0, projTick = null;
+  function mfStepInfo() { const st = document.querySelector('#big-ov .mf-st'); if (!st) return [0, 0]; const all = [...st.querySelectorAll('.stp')].map(e => +e.dataset.s || 0), on = [...st.querySelectorAll('.stp.on')].map(e => +e.dataset.s || 0); return [on.length ? Math.max(...on) : 0, all.length ? Math.max(...all) : 0]; }
+  function presSend() { if (!PRES_CH || !PRES_PROJ || !bigEid) return; const [s, n] = mfStepInfo(); PRES_CH.postMessage({ t: 'state', eid: bigEid, page: bigPage, step: s, steps: n }); }
+  if (PRES_CH) PRES_CH.onmessage = ev => {
+    const m = ev.data || {};
+    if (PRES_PROJ) {   // 大螢幕視窗：照遙控器的指令動作
+      if (!bigEid) return;
+      if (m.t === 'go') bigGo(m.d); else if (m.t === 'page') { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, +m.n || 0)); renderBigDraw(); presSend(); }
+      else if (m.t === 'hello') presSend(); else if (m.t === 'close') { try { window.close(); } catch (e) {} }
+    } else if (m.t === 'state' && projCtl) { projState = m; projRender(); }
+  };
+  async function openProjector() {
+    const eid = bigEid; if (!eid) return;
+    const url = `/member/?pres=${encodeURIComponent(eid)}&proj=1&p=${bigPage}`;
+    const w = window.open(url, 'bstproj', 'popup,width=1280,height=720');
+    if (!w) { toast('⚠️ 瀏覽器擋住了彈出視窗，請允許這個網站開新視窗'); return; }
+    try { if ('getScreenDetails' in window) { const sd = await window.getScreenDetails(); const o = sd.screens.find(s => s !== sd.currentScreen); if (o) { w.moveTo(o.availLeft, o.availTop); w.resizeTo(o.availWidth, o.availHeight); } } } catch (e) {}
+    closeBigDraw(); projOpenCtl(eid);
+  }
+  function projOpenCtl(eid) {
+    projState = { eid, page: 0, step: 0, steps: 0 }; projT0 = Date.now();
+    let c = $('pres-ctl'); if (!c) { c = document.createElement('div'); c.id = 'pres-ctl'; document.body.appendChild(c); }
+    projCtl = c; c.style.display = 'block'; projRender();
+    clearInterval(projTick); projTick = setInterval(() => { const t = $('pc-tm'); if (t) { const s = Math.floor((Date.now() - projT0) / 1000); t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } }, 1000);
+    if (PRES_CH) [400, 1500, 3500, 7000].forEach(t => setTimeout(() => PRES_CH.postMessage({ t: 'hello' }), t));
+  }
+  function projClose(endShow) { if (endShow && PRES_CH) PRES_CH.postMessage({ t: 'close' }); clearInterval(projTick); if (projCtl) projCtl.style.display = 'none'; projCtl = null; }
+  function projRender() {
+    const c = projCtl; if (!c) return; const S = projState || {}, k = BIG_SLIDES[S.page] || '', nk = BIG_SLIDES[S.page + 1];
+    c.innerHTML = `<style>#pres-ctl{position:fixed;right:16px;bottom:16px;z-index:21000;width:330px;background:#22335A;color:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);font-family:"Noto Sans TC",sans-serif;padding:14px 16px}
+      #pres-ctl .h{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.75}#pres-ctl .cur{font-size:20px;font-weight:900;margin:8px 0 2px}#pres-ctl .st{font-size:13px;color:#FFD45C;min-height:18px}#pres-ctl .nx{font-size:13px;opacity:.75;margin-top:6px}
+      #pres-ctl .bt{display:flex;gap:8px;margin-top:12px}#pres-ctl button{border:none;border-radius:12px;font:inherit;font-weight:900;cursor:pointer}#pres-ctl .bt button{flex:1;height:54px;font-size:24px;background:#fff;color:#22335A}#pres-ctl .bt button.nx2{flex:2;background:#F28C28;color:#fff}
+      #pres-ctl select{width:100%;margin-top:10px;border-radius:10px;padding:7px;font:inherit;font-size:13px}#pres-ctl .ft{display:flex;gap:8px;margin-top:10px}#pres-ctl .ft button{flex:1;padding:8px;font-size:13px;background:rgba(255,255,255,.14);color:#fff}</style>
+      <div class="h"><span>🖥 大螢幕遙控器</span><span>⏱ <b id="pc-tm">0:00</b></span></div>
+      <div class="cur">${S.page + 1}/${BIG_SLIDES.length}　${esc(PRES_NAME[k] || k)}</div>
+      <div class="st">${S.steps ? `動畫 ${S.step}/${S.steps}${S.step < S.steps ? '（按 ▶ 出現下一個）' : '（再按換頁）'}` : ''}</div>
+      <div class="nx">下一頁：${nk ? esc(PRES_NAME[nk] || nk) : '（最後一頁）'}</div>
+      <div class="bt"><button data-pg="-1">◀</button><button class="nx2" data-pg="1">▶</button></div>
+      <select id="pc-jump">${BIG_SLIDES.map((x, i) => `<option value="${i}" ${i === S.page ? 'selected' : ''}>${i + 1}. ${esc(PRES_NAME[x] || x)}</option>`).join('')}</select>
+      <div class="ft"><button data-pc="hide">縮小</button><button data-pc="end">結束投影</button></div>`;
+    c.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => PRES_CH && PRES_CH.postMessage({ t: 'go', d: +b.dataset.pg }));
+    $('pc-jump').onchange = e => PRES_CH && PRES_CH.postMessage({ t: 'page', n: +e.target.value });
+    c.querySelector('[data-pc="end"]').onclick = () => projClose(true);
+    c.querySelector('[data-pc="hide"]').onclick = () => { c.style.display = 'none'; projMini(); };
+  }
+  function projMini() { let m = $('pres-mini'); if (!m) { m = document.createElement('button'); m.id = 'pres-mini'; m.textContent = '🖥 遙控器'; m.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:21000;border:none;border-radius:99px;padding:10px 16px;background:#22335A;color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer'; document.body.appendChild(m); } m.style.display = 'block'; m.onclick = () => { m.style.display = 'none'; if (projCtl) projCtl.style.display = 'block'; }; }
+  document.addEventListener('keydown', e => {   // 遙控器開著、這個視窗在前面時，簡報筆一樣能翻頁
+    if (!projCtl || bigEid || e.target.closest && e.target.closest('input,textarea,select')) return;
+    if (['ArrowRight', 'PageDown', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); PRES_CH && PRES_CH.postMessage({ t: 'go', d: 1 }); }
+    else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); PRES_CH && PRES_CH.postMessage({ t: 'go', d: -1 }); }
+  });
   function mfStep() {   // 還有沒出現的項目 → 先顯示下一步，不換頁
     const st = document.querySelector('#big-ov .mf-st'); if (!st) return false;
     const left = [...st.querySelectorAll('.stp:not(.on)')]; if (!left.length) return false;
