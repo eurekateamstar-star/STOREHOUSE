@@ -3946,20 +3946,19 @@
   });
   const BIG_SLIDE_CSS = `
     .ps{position:absolute;inset:0;display:flex;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-    .ps-intro{background:#fdf6f2;align-items:stretch}
-    .in-l{width:40vw;flex:none;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 70%,#EF8E3B));color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 4.5vw;position:relative;overflow:hidden}
-    .in-l:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) 16px,rgba(255,255,255,0) 19px,rgba(255,255,255,0) 33px,rgba(255,255,255,.06) 36px);pointer-events:none}
-    .in-ic{font-size:5.2vw;line-height:1;width:11vw;height:11vw;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:2.5vw;position:relative}
-    .in-l small{font-size:1.5vw;letter-spacing:.5vw;font-weight:800;opacity:.85;position:relative}
-    .in-l h1{font-size:4.8vw;line-height:1.15;margin:.8vw 0 0;font-weight:900;position:relative;text-shadow:0 .3vw 1.2vw rgba(0,0,0,.15)}
-    .in-l p{font-size:1.8vw;margin:1.6vw 0 0;opacity:.95;position:relative}
-    .in-r{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vw 6vw;gap:2vw}
-    .in-its{display:flex;flex-direction:column;gap:1.4vw}
-    .in-it{display:flex;align-items:center;gap:1.6vw;background:#fff;border-radius:1.4vw;padding:1.5vw 2vw;box-shadow:0 .3vw 1.4vw rgba(120,40,20,.08);border-left:.6vw solid var(--c)}
-    .in-it .n{font-size:1.3vw;font-weight:900;color:var(--c);letter-spacing:.1vw}
-    .in-it .e{font-size:2.6vw;width:4.6vw;height:4.6vw;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
-    .in-it b{font-size:2.6vw;font-weight:900;color:#3a2a26}
-    .in-note{font-size:1.5vw;color:#7a5a50;background:#fff6e6;border-radius:1vw;padding:1.1vw 1.6vw;line-height:1.5}
+    .ps-intro{background:#f3eee6;color:#1a1614;flex-direction:column;padding:5.2vw 0 9vh 6.25vw;box-sizing:border-box}
+    .in-blk{position:absolute;right:0;top:0;bottom:0;width:32.5vw;background:#C9414F;overflow:hidden}
+    .in-bn{position:absolute;right:2.5vw;bottom:-4vw;font-size:26vw;font-weight:900;color:#f3eee6;line-height:1;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+    .in-side{position:absolute;right:3.75vw;top:3.75vw;color:#fff;text-align:right;font-size:1.1vw;letter-spacing:.2vw;line-height:1.8;font-weight:700}
+    .in-t{width:56vw;position:relative}
+    .in-t small{font-size:1.1vw;letter-spacing:.25vw;font-weight:700;border-bottom:.2vw solid #1a1614;padding-bottom:.4vw}
+    .in-t h1{font-size:12.5vw;font-weight:900;margin:1.9vw 0 0;line-height:1;letter-spacing:-.25vw}
+    .in-t h1.lg{font-size:8vw;line-height:1.1}
+    .in-t p{font-size:1.9vw;margin:1.5vw 0 0;line-height:1.5;color:#4a403a}
+    .in-g{margin-top:auto;width:56vw;display:grid;grid-template-columns:1fr 1fr;column-gap:3.75vw}
+    .in-c{display:flex;gap:1.25vw;align-items:baseline;padding:1.1vw 0;border-bottom:1px solid #cfc4b6}
+    .in-c .n{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:2.75vw;color:#C9414F;width:3.75vw;flex:none}
+    .in-c b{font-size:2vw;display:block;font-weight:900}.in-c span{font-size:1.15vw;color:#7a6e66}
     .ps-cover{background:linear-gradient(135deg,#C9414F 0%,#E0634B 50%,#EF8E3B 100%);color:#FFF8F2;align-items:center;padding:0 7vw;gap:4vw}
     .ps-cover:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 16px,rgba(255,255,255,0) 19px,rgba(255,255,255,0) 33px,rgba(255,255,255,.055) 36px);pointer-events:none}
     .ps-ct{flex:1;position:relative}.ps-car{width:17vw;height:auto;display:block;margin-bottom:3vw;filter:drop-shadow(0 .8vw 1.4vw rgba(80,10,0,.35))}
@@ -4063,14 +4062,14 @@
   // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
   // 系統教學前後的流程頁（一頁介紹，不放時間地點）
   const BIG_INTRO = {
-    checkin: { ey: '開場・01', ic: '📝', c: 0, t: '報到', s: '先完成報到，領取今天的裝備', it: [['💰', '繳團費'], ['👕', '領團服'], ['📅', '領年曆'], ['🎗️', '領飄帶']], note: '團長致詞會準時開始；還沒繳團費的團員，請在午餐時間再完成' },
-    chief: { ey: '開場・02', ic: '🎤', c: 1, t: '團長致詞', s: '歡迎大家加入今年的醫護團', it: [['👏', '團長致詞'], ['🤝', '貴賓介紹'], ['🏥', '醫護團簡介']] },
-    cmdr: { ey: '開場・03', ic: '🧭', c: 2, t: '指揮官致詞', s: '進香路上怎麼分工、怎麼聯絡', it: [['📜', '團規說明'], ['👥', '小隊長運作簡介']] },
-    lunch: { ey: '午間', ic: '🍱', c: 2, t: '午餐時間', s: '吃飽休息一下，下午繼續', it: [['🍱', '用餐'], ['🧹', '整理場地'], ['💰', '還沒繳團費的請這時候完成']] },
-    worship: { ey: '下午・01', ic: '🙏', c: 0, t: '醫護團團拜', s: '全體團員一起向媽祖團拜', it: [['👥', '全體團員集合'], ['🙏', '向媽祖團拜'], ['🕊️', '祈求進香一路平安']] },
-    review: { ey: '下午・02', ic: '📖', c: 4, t: '複習急救課程', s: '實作前，先把急救重點複習一遍', it: [['❤️', 'CPR'], ['⚡', 'AED'], ['🩹', '包紮固定'], ['🚑', '大傷作業']] },
-    practice: { ey: '下午・03', ic: '🩺', c: 3, t: '實作', s: '分組動手做，做完一起講評', it: [['❤️', 'CPR + AED'], ['🩹', '包紮固定'], ['🚑', '大傷作業'], ['📝', '總結講評']] },
-    closing: { ey: '結尾', ic: '📸', c: 5, t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['🎤', '醫護團團長講話'], ['📸', '全體合影留念']] }
+    checkin: { n: '01', ey: 'OPENING — REGISTRATION', t: '報到', s: '完成繳費與簽到，領取今年度團員裝備。團長致詞準時開始，未完成繳費者請於午餐時段補辦。', it: [['繳交團費', '報到處完成繳費與簽到'], ['領取團服', '依登記尺寸領取'], ['領取年曆', '今年度醫護團年曆'], ['領取飄帶', '進香期間配戴識別']] },
+    chief: { n: '02', ey: 'OPENING — WELCOME', t: '團長致詞', s: '歡迎加入丁未年醫護團，認識今年的夥伴與任務。', it: [['團長致詞', '歡迎與年度期許'], ['貴賓介紹', '感謝蒞臨指導的貴賓'], ['醫護團簡介', '醫護團的成立與服務']] },
+    cmdr: { n: '03', ey: 'OPENING — BRIEFING', t: '指揮官致詞', s: '進香期間的紀律、分工與聯絡方式。', it: [['團規說明', '進香期間共同遵守的規範'], ['小隊長運作', '分組編制與聯絡窗口']] },
+    lunch: { n: '04', ey: 'BREAK — LUNCH', t: '午餐時間', s: '用餐休息，下午課程準時開始。', it: [['用餐', '休息補充體力'], ['整理場地', '布置下午課程場地'], ['補辦繳費', '尚未繳費者請於此時完成']] },
+    worship: { n: '05', ey: 'AFTERNOON — CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安。', it: [['全體集合', '團員依序就位'], ['團拜', '向媽祖行禮祈福'], ['祈求平安', '護佑進香順利圓滿']] },
+    review: { n: '06', ey: 'AFTERNOON — REVIEW', t: '複習急救課程', s: '實作前，複習急救的核心觀念與流程。', it: [['CPR', '心肺復甦術'], ['AED', '自動體外心臟電擊去顫器'], ['包紮固定', '傷口處理與骨折固定'], ['大傷作業', '重大傷患處置']] },
+    practice: { n: '07', ey: 'AFTERNOON — HANDS-ON', t: '實作', s: '分組實際操作，由教官現場指導與講評。', it: [['CPR + AED', '心肺復甦與電擊器操作'], ['包紮固定', '傷口包紮與骨折固定'], ['大傷作業', '重大傷患處置流程'], ['總結講評', '教官回饋與重點整理']] },
+    closing: { n: '08', ey: 'CLOSING — FAREWELL', t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['團長講話', '總結與進香叮嚀'], ['合影留念', '全體團員大合照']] }
   };
   const BIG_PAL = [['#C9414F', '#fdecee'], ['#E0634B', '#fdf0eb'], ['#EF8E3B', '#fef4e8'], ['#16a34a', '#eafaf0'], ['#2563eb', '#ebf2fe'], ['#7c3aed', '#f2edfe']];
   const BIG_VIDS = {
@@ -4185,9 +4184,10 @@
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
   function bigSlideHTML(k, eid) {
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.4613"><div class="iph-b"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號選單畫面"></div></div></div>`;
-    if (BIG_INTRO[k]) { const I = BIG_INTRO[k], [cc, bg] = BIG_PAL[I.c];
-      return `<div class="ps ps-intro" style="--c:${cc};--bg:${bg}"><div class="in-l"><span class="in-ic">${I.ic}</span><small>${I.ey}</small><h1>${I.t}</h1><p>${I.s}</p></div>
-        <div class="in-r"><div class="in-its">${I.it.map((x, i) => `<div class="in-it"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="e">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>${I.note ? `<div class="in-note">💡 ${I.note}</div>` : ''}</div></div>`; }
+    if (BIG_INTRO[k]) { const I = BIG_INTRO[k], pg = String(BIG_SLIDES.indexOf(k) + 1).padStart(2, '0');
+      return `<div class="ps ps-intro"><div class="in-blk"></div><div class="in-bn">${I.n}</div><div class="in-side">白沙屯拱天宮醫護團<br>丁未年 行前教育訓練<br>${pg} / ${BIG_SLIDES.length}</div>
+        <div class="in-t"><small>${I.ey}</small><h1 class="${I.t.length > 4 ? 'lg' : ''}">${I.t}</h1><p>${I.s}</p></div>
+        <div class="in-g">${I.it.map((x, i) => `<div class="in-c"><span class="n">${i + 1}</span><div><b>${x[0]}</b><span>${x[1]}</span></div></div>`).join('')}</div></div>`; }
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
       <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" src="/member/pres/join.mp4?v=1217b" poster="/member/pres/join-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`;
     if (k === 'demo') return `<div class="ps ps-join ps-demo"><div class="ps-h"><small>STEP 09・實際操作</small><h1>打開 LINE，直接用</h1></div>
