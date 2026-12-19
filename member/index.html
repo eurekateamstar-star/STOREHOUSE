@@ -4186,14 +4186,11 @@
           mv.addEventListener('loadedmetadata', () => { try { mv.currentTime = t; } catch (e) {} if (play) mv.play().catch(() => {}); }, { once: true }); mv.src = u; }).catch(() => {});
         bs.forEach(b => b.onclick = () => seekTo(+b.dataset.seek));
         const vsrc = (mv.getAttribute('src').match(/pres\/([^.?]+)\.mp4/) || [])[1] || '';
-        // 有獨立配樂的影片（隨駕定位）：加速時影片靜音、另外用正常速度放配樂，音樂不會跟著變快
+        // 有獨立配樂的影片（隨駕定位）：影片一律靜音，配樂另外用正常速度放；跳章節、換速度都不會讓音樂重頭，影片暫停才停，再播從停的地方接著放
         const bgm = $('ps-bgm');
-        const syncBgm = () => { if (!bgm) return; const fast = (bigSpd[vsrc] || 1) !== 1;
-          if (fast) { if (!mv.muted) { mv.muted = true; mv._bgmMuted = true; } bgm.volume = mv.volume;
-            if (!mv.paused && bgm.paused) { try { if (bgm.duration) bgm.currentTime = mv.currentTime % bgm.duration; } catch (e) {} bgm.play().catch(() => {}); }
-            if (mv.paused && !bgm.paused) bgm.pause(); }
-          else { if (!bgm.paused) bgm.pause(); if (mv._bgmMuted) { mv.muted = false; mv._bgmMuted = false; } } };
-        if (bgm) ['play', 'pause', 'ended', 'waiting', 'playing'].forEach(ev => mv.addEventListener(ev, () => { if (ev === 'waiting') bgm.pause(); else syncBgm(); }));
+        const syncBgm = () => { if (!bgm) return; if (!mv.muted) mv.muted = true; bgm.volume = mv.volume;
+          if (!mv.paused && !mv.ended) { if (bgm.paused) bgm.play().catch(() => {}); } else if (!bgm.paused) bgm.pause(); };
+        if (bgm) { mv.muted = true; ['play', 'playing', 'pause', 'ended'].forEach(ev => mv.addEventListener(ev, syncBgm)); mv.addEventListener('volumechange', () => { bgm.volume = mv.volume; }); }
         const setSpd = r => { mv.defaultPlaybackRate = r; mv.playbackRate = r; bigSpd[vsrc] = r; ov.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('on', +x.dataset.spd === r)); syncBgm(); };
         ov.querySelectorAll('[data-spd]').forEach(x => x.onclick = () => setSpd(+x.dataset.spd));
         if (bigSpd[vsrc]) setSpd(bigSpd[vsrc]);
