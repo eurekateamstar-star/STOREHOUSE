@@ -3994,7 +3994,7 @@
     .mf-st .row{display:flex;align-items:center;gap:20px;animation:mfUp .5s both}.mf-st .row .n{width:56px;height:56px;border-radius:50%;background:var(--c);color:#fff;font-size:26px;font-weight:900;border:3.5px solid var(--nv);display:flex;align-items:center;justify-content:center;flex:none}.mf-st .row b{font-size:34px;font-weight:900}.mf-st .row span{font-size:20px;color:#5a6788;font-weight:600;margin-left:6px}
     /* M2 漫畫 */
     .mf-st .pn{position:absolute;background:#fff;border:5px solid var(--nv);box-shadow:8px 8px 0 var(--nv);overflow:hidden;animation:mfSlam .45s both cubic-bezier(.34,1.56,.64,1)}
-    .mf-st .pn img{position:absolute;left:-40px;top:-20px;height:760px}
+    .mf-st .pn img,.mf-st .side img,.mf-st .ill4 img,.mf-st .hub img,.mf-st .badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
     .mf-st .burst{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.18) 0 6deg,transparent 6deg 18deg)}
     .mf-st .bub{position:absolute;background:#fff;border:4px solid var(--nv);border-radius:40px;padding:16px 30px;font-size:34px;font-weight:900;animation:mfPopc .5s 1.6s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .bub:after{content:'';position:absolute;left:60px;bottom:-30px;border:16px solid transparent;border-top:18px solid var(--nv)}
@@ -4009,7 +4009,6 @@
     .mf-st .bx path{stroke-dasharray:60;stroke-dashoffset:60;animation:mfDraw .45s forwards}
     .mf-st .li b{font-size:36px;font-weight:900}.mf-st .li p{margin:2px 0 0;font-size:20px;color:#5a6788;font-weight:600}.mf-st .li .e{margin-left:auto;font-size:44px}
     .mf-st .side{position:absolute;right:0;top:0;bottom:0;width:700px;background:var(--pk);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);overflow:hidden;animation:mfSlideR .9s .1s both}
-    .mf-st .side img{position:absolute;right:-60px;bottom:0;height:900px}
     /* N4 LINE */
     .mf-st .ph{position:absolute;right:120px;top:40px;width:460px;height:820px;background:#22335A;border-radius:60px;padding:16px;box-shadow:16px 16px 0 var(--mt);animation:mfTilt .8s .1s both}
     .mf-st .scr{width:100%;height:100%;background:#8CABD9;border-radius:46px;overflow:hidden}
@@ -4019,11 +4018,15 @@
     .mf-st .b.me{align-self:flex-end;background:#8DE07A;border-radius:22px 6px 22px 22px;transform-origin:top right}
     .mf-st .b .t{display:inline-block;background:var(--c);color:#fff;border-radius:6px;padding:0 8px;margin-right:6px;font-weight:900}
     .mf-st .ill4{position:absolute;left:100px;bottom:0;width:820px;height:470px;background:var(--mt);border:5px solid var(--nv);border-bottom:0;border-radius:36px 36px 0 0;overflow:hidden;animation:mfUp .8s .4s both}
-    .mf-st .ill4 img{position:absolute;left:-20px;top:-30px;width:860px}
     /* M4 環繞 */
     .mf-st .hub{position:absolute;left:670px;top:250px;width:520px;height:520px;border-radius:50%;border:6px solid var(--nv);overflow:hidden;background:var(--mt);box-shadow:16px 16px 0 var(--or);animation:mfPopc .9s .2s both cubic-bezier(.34,1.4,.64,1)}
-    .mf-st .hub img{position:absolute;left:-80px;top:-30px;height:620px}
     .mf-st .ring{position:absolute;left:600px;top:180px;width:660px;height:660px;border-radius:50%;border:4px dashed var(--nv);animation:mfSpin 40s linear infinite}
+    /* L2 尋寶路線 */
+    .mf-st .path{position:absolute;left:0;top:0;width:1600px;height:900px}
+    .mf-st .path path{stroke-dasharray:14 16;animation:mfDash 1.6s .6s both}
+    @keyframes mfDash{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+    .mf-st .pin{position:absolute;width:58px;height:58px;border-radius:50%;background:var(--c);border:4px solid var(--nv);color:#fff;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;animation:mfPopc .5s both cubic-bezier(.34,1.56,.64,1)}
+    .mf-st .badge{position:absolute;right:80px;top:50px;width:380px;height:380px;border-radius:50%;overflow:hidden;border:6px solid var(--nv);box-shadow:14px 14px 0 var(--or);background:var(--mt);animation:mfPopc .8s .2s both cubic-bezier(.34,1.56,.64,1)}
     /* N3 翻牌 */
     .mf-st .fc{position:absolute;width:330px;height:380px;perspective:1200px}
     .mf-st .fi{position:absolute;inset:0;transform-style:preserve-3d;animation:mfFlip .8s both}
@@ -4189,24 +4192,25 @@
   const mfHead = (I, x, y, w) => `<div style="position:absolute;left:${x}px;top:${y}px${w ? `;width:${w}px` : ''}"><span class="ey">${I.ey}</span><br><h1 class="ttl ${I.t.length > 4 ? 'sm' : ''}">${I.t}</h1><p class="sub">${I.s}</p></div>`;
   const MF = {
     checkin: { ey: '開場 01 ・ REGISTRATION', t: '報到', s: '完成繳費與簽到，領取今年度團員裝備', it: [['💰', '繳交團費', '報到處完成繳費與簽到'], ['👕', '領取團服', '依登記尺寸領取'], ['📅', '領取年曆', '今年度醫護團年曆'], ['🎗️', '領取飄帶', '進香期間配戴識別']],
-      h: I => `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}${mfCir(1460, -60, 200, 'var(--mt)', 'popc')}<div class="dots float" style="left:640px;top:60px"></div>${mfSq(1050, 120, 170)}<div class="tri spin" style="left:700px;top:720px"></div>${mfCl(720, 300, 170)}
-        ${mfHead(I, 100, 90)}<div class="bag"><div class="cross"></div><div class="lbl">我的報到包</div></div>
-        ${[[830, 170], [1010, 90], [1200, 110], [1370, 200]].map((p, i) => `<div class="itm" style="--c:${MF_C[i]};left:${p[0]}px;top:${p[1]}px;animation-delay:${.8 + i * .3}s">${I.it[i][0]}</div>`).join('')}
-        <div class="lst">${I.it.map((x, i) => `<div class="row" style="--c:${MF_C[i]};animation-delay:${.9 + i * .3}s"><div class="n">${i + 1}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
-        <div style="position:absolute;left:100px;top:790px;font-size:21px;font-weight:700;color:#8a5a2b;background:#fff4e2;border:3px solid var(--nv);border-radius:14px;padding:10px 18px;animation:mfUp .5s 2.2s both">💡 團長致詞準時開始，未完成繳費者請於午餐時段補辦</div>` },
+      h: I => `${mfCir(-110, 640, 320, 'var(--mt)', 'popc')}<div class="dots float" style="left:640px;top:60px"></div>${mfSq(760, 330, 160)}<div class="tri float2" style="left:1460px;top:470px"></div>${mfCl(560, 220, 180)}
+        <div class="badge"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 100, 70)}
+        <svg class="path" viewBox="0 0 1600 900"><path d="M170 560 C 330 470, 470 760, 640 640 S 930 470, 1060 600 S 1300 760, 1440 640" fill="none" stroke="#22335A" stroke-width="6" stroke-linecap="round"/></svg>
+        ${[[140, 530], [600, 610], [1030, 570], [1410, 610]].map((p, i) => `<div class="pin" style="--c:${MF_C[i]};left:${p[0]}px;top:${p[1]}px;animation-delay:${.9 + i * .35}s">${i + 1}</div>`).join('')}
+        ${[[90, 610], [500, 690], [880, 650], [1240, 690]].map((p, i) => `<div class="card" style="--c:${MF_C[i]};position:absolute;left:${p[0]}px;top:${p[1]}px;width:300px;animation-delay:${1 + i * .35}s"><span class="n">0${i + 1}</span><div class="ic">${I.it[i][0]}</div><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}
+        <div style="position:absolute;left:100px;top:375px;font-size:21px;font-weight:700;color:#8a5a2b;background:#fff4e2;border:3px solid var(--nv);border-radius:14px;padding:10px 18px;animation:mfUp .5s 2.4s both">💡 團長致詞準時開始，未完成繳費者請於午餐時段補辦</div>` },
     chief: { ey: '開場 02 ・ WELCOME', t: '團長致詞', s: '歡迎加入丁未年醫護團，<br>認識今年的夥伴與任務', it: [['🎤', '團長致詞', '歡迎與年度期許'], ['🤝', '貴賓介紹', '感謝蒞臨指導的貴賓'], ['🏥', '醫護團簡介', '醫護團的成立與服務']],
-      h: I => `<div class="pn" style="left:60px;top:60px;width:820px;height:500px;background:var(--mt);animation-delay:.1s"><div class="burst"></div><img src="${MF_IMG}" alt=""></div>
+      h: I => `<div class="pn" style="left:60px;top:60px;width:820px;height:500px;background:var(--mt);animation-delay:.1s"><div class="burst"></div><img src="${I.img || MF_IMG}" alt=""></div>
         <div class="bub" style="left:500px;top:90px">歡迎大家！</div>
         <div class="pn" style="left:920px;top:60px;width:620px;height:500px;background:#FBF3E2;padding:50px;animation-delay:.3s"><span class="ey">${I.ey}</span><br><h1 class="ttl sm">${I.t}</h1><p class="sub">${I.s}</p></div>
         ${I.it.map((x, i) => `<div class="pn ip" style="--c:${MF_C[i]};left:${60 + i * 500}px;top:600px;width:480px;height:240px;animation-delay:${.8 + i * .2}s"><span class="e">${x[0]}</span><div class="n">${i + 1}</div><b>${x[1]}</b><p>${x[2]}</p></div>`).join('')}` },
     cmdr: { ey: '開場 03 ・ BRIEFING', t: '指揮官致詞', s: '進香期間的紀律、分工與聯絡方式', it: [['📜', '團規說明', '進香期間共同遵守的規範'], ['📻', '小隊長運作', '分組編制與聯絡窗口']],
       h: I => `${mfCir(-90, -90, 230, 'var(--or)', 'popc')}<div class="dots float" style="left:560px;top:70px"></div>${mfSq(300, 40, 170)}<div class="tri spin" style="left:760px;top:210px"></div>${mfCl(820, 40, 180)}
-        <div class="side"><img src="${MF_IMG}" alt=""></div>${mfHead(I, 110, 80)}
+        <div class="side"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 110, 80)}
         <div class="clip">${I.it.map((x, i) => `<div class="li"><div class="bx"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L21 4" fill="none" stroke="${MF_C[i]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:${1.2 + i * .5}s"/></svg></div><div><b>${x[1]}</b><p>${x[2]}</p></div><span class="e">${x[0]}</span></div>`).join('')}
         <div style="margin-top:34px;font-size:24px;font-weight:900;color:var(--pk);animation:mfUp .5s 2.4s both">✔ 聽完就能上路！</div></div>` },
     lunch: { ey: '午間 04 ・ LUNCH BREAK', t: '午餐時間', s: '用餐休息，下午課程準時開始', it: [['🍱', '用餐', '休息補充體力'], ['🧹', '整理場地', '布置下午課程場地'], ['💰', '補辦繳費', '尚未繳費者請於此時完成']],
       h: I => `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}<div class="dots float2" style="left:560px;top:70px"></div><div class="tri spin" style="left:880px;top:180px"></div>${mfCl(700, 320, 170)}
-        ${mfHead(I, 100, 90, 700)}<div class="ill4"><img src="${MF_IMG}" alt=""></div>
+        ${mfHead(I, 100, 90, 700)}<div class="ill4"><img src="${I.img || MF_IMG}" alt=""></div>
         <div class="ph"><div class="scr"><div class="bar"><img src="${MF_IMG}" alt="">白沙屯拱天宮醫護團</div><div class="ms">
         <div class="b" style="animation-delay:.9s">午餐時間到囉 🍱 這段時間請完成：</div>
         ${I.it.map((x, i) => `<div class="b" style="--c:${MF_C[i]};animation-delay:${1.5 + i * .55}s"><span class="t">${i + 1}</span>${x[0]} ${x[1]}｜${x[2]}</div>`).join('')}
@@ -4214,20 +4218,20 @@
         <div class="b me" style="animation-delay:3.9s">收到！吃飽再出發 💪</div></div></div></div>` },
     worship: { ey: '下午 05 ・ CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安', it: [['🚩', '全體集合', '團員依序就位'], ['🙏', '團拜', '向媽祖行禮祈福'], ['🛡️', '祈求平安', '護佑進香順利圓滿']],
       h: I => `${mfCir(-100, -100, 260, 'var(--pk)', 'popc')}${mfCir(1440, 720, 280, 'var(--or)', 'popc')}<div class="dots float" style="left:1350px;top:60px"></div>${mfCl(1180, 60, 170)}<div class="tri spin" style="left:1440px;top:420px"></div>
-        <div class="ring"></div><div class="hub"><img src="${MF_IMG}" alt=""></div>${mfHead(I, 90, 60, 560)}
+        <div class="ring"></div><div class="hub"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 90, 60, 560)}
         ${[[90, 470], [90, 680], [1250, 420]].map((p, i) => `<div class="card" style="--c:${MF_C[i]};position:absolute;left:${p[0]}px;top:${p[1]}px;width:${i === 2 ? 300 : 470}px;animation-delay:${1 + i * .2}s"><span class="n">0${i + 1}</span><div class="ic">${I.it[i][0]}</div><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
     review: { ey: '下午 06 ・ REVIEW', t: '複習急救課程', s: '實作前，複習急救的核心觀念與流程', it: [['❤️', 'CPR', '心肺復甦術'], ['⚡', 'AED', '自動體外心臟電擊去顫器'], ['🩹', '包紮固定', '傷口處理與骨折固定'], ['🚑', '大傷作業', '重大傷患處置']],
-      h: I => `${mfCir(-90, -90, 230, 'var(--or)', 'popc')}${mfCir(1440, 720, 280, 'var(--pk)', 'popc')}<div class="dots float" style="left:1300px;top:70px"></div>${mfSq(760, 90, 170)}<div class="tri spin" style="left:1060px;top:110px"></div>${mfCl(1140, 250, 170)}
-        ${mfHead(I, 100, 70)}
+      h: I => `${mfCir(-90, -90, 230, 'var(--or)', 'popc')}${mfCir(1440, 720, 280, 'var(--pk)', 'popc')}<div class="dots float" style="left:700px;top:90px"></div>${mfSq(700, 290, 170)}<div class="tri spin" style="left:960px;top:250px"></div>
+        <div class="mini"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 100, 70)}
         ${I.it.map((x, i) => `<div class="fc" style="left:${100 + i * 365}px;top:420px;--c:${MF_C[i]}"><div class="fi" style="animation-delay:${.9 + i * .3}s"><div class="bk">?</div><div class="fr"><div class="e">${x[0]}</div><span class="n">STEP 0${i + 1}</span><b>${x[1]}</b><p>${x[2]}</p></div></div></div>`).join('')}` },
     practice: { ey: '下午 07 ・ HANDS-ON', t: '實作', s: '分組實際操作，由教官現場指導與講評', it: [['❤️', 'CPR + AED', '心肺復甦與電擊器操作'], ['🩹', '包紮固定', '傷口包紮與骨折固定'], ['🚑', '大傷作業', '重大傷患處置流程'], ['📝', '總結講評', '教官回饋與重點整理']],
       h: I => `${mfCir(-100, 700, 300, 'var(--or)', 'popc')}<div class="dots float" style="left:640px;top:70px"></div>${mfSq(300, 330, 170)}<div class="tri spin" style="left:1420px;top:780px"></div>${mfCl(820, 250, 180)}
-        <div class="mini"><img src="${MF_IMG}" alt=""></div>${mfHead(I, 100, 70)}
+        <div class="mini"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 100, 70)}
         <div class="line"></div><div class="train">🚑</div>
         ${[260, 620, 980, 1340].map((x, i) => `<div class="st" style="--c:${MF_C[i]};left:${x}px;animation-delay:${.8 + i * .35}s">${I.it[i][0]}</div><div class="lb" style="--c:${MF_C[i]};left:${x}px;animation-delay:${1 + i * .35}s"><span class="tg">第 ${i + 1} 站</span><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
     closing: { ey: '結尾 08 ・ CLOSING', t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['🎤', '團長講話', '總結與進香叮嚀'], ['📸', '合影留念', '全體團員大合照']],
       h: I => `${mfCir(-80, -80, 220, 'var(--or)', 'popc')}<div class="dots float2" style="left:70px;top:780px"></div>${mfSq(560, 40, 170)}<div class="tri spin" style="left:760px;top:700px"></div>${mfCir(820, 30, 90, 'var(--pk)')}${mfCl(1340, 780, 190)}
-        <div class="pol"><div class="tape"></div><img src="${MF_IMG}" alt=""><div class="cap">丁未年，一起出發！</div></div>${mfHead(I, 90, 90, 720)}
+        <div class="pol"><div class="tape"></div><img src="${I.img || MF_IMG}" alt=""><div class="cap">丁未年，一起出發！</div></div>${mfHead(I, 90, 90, 720)}
         ${[[90, 560, -4], [440, 600, 3]].map((p, i) => `<div class="note" style="--c:${['#FBD0DF', '#FDD9B0'][i]};--r:${p[2]}deg;left:${p[0]}px;top:${p[1]}px;animation-delay:${.9 + i * .25}s"><span class="n" style="color:${MF_C[i]}">0${i + 1}</span><b>${I.it[i][0]} ${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` }
   };
   function mfFit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); document.querySelectorAll('#big-ov .mf-st').forEach(st => st.style.setProperty('--mfk', k)); }
