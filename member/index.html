@@ -3946,19 +3946,35 @@
   });
   const BIG_SLIDE_CSS = `
     .ps{position:absolute;inset:0;display:flex;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-    .ps-intro{background:#f3eee6;color:#1a1614;flex-direction:column;padding:5.2vw 0 9vh 6.25vw;box-sizing:border-box}
-    .in-blk{position:absolute;right:0;top:0;bottom:0;width:32.5vw;background:#C9414F;overflow:hidden}
-    .in-bn{position:absolute;right:2.5vw;bottom:-4vw;font-size:26vw;font-weight:900;color:#f3eee6;line-height:1;font-family:Georgia,"Times New Roman",serif;font-style:italic}
-    .in-side{position:absolute;right:3.75vw;top:3.75vw;color:#fff;text-align:right;font-size:1.1vw;letter-spacing:.2vw;line-height:1.8;font-weight:700}
-    .in-t{width:56vw;position:relative}
-    .in-t small{font-size:1.1vw;letter-spacing:.25vw;font-weight:700;border-bottom:.2vw solid #1a1614;padding-bottom:.4vw}
-    .in-t h1{font-size:12.5vw;font-weight:900;margin:1.9vw 0 0;line-height:1;letter-spacing:-.25vw}
-    .in-t h1.lg{font-size:8vw;line-height:1.1}
-    .in-t p{font-size:1.9vw;margin:1.5vw 0 0;line-height:1.5;color:#4a403a}
-    .in-g{margin-top:auto;width:56vw;display:grid;grid-template-columns:1fr 1fr;column-gap:3.75vw}
-    .in-c{display:flex;gap:1.25vw;align-items:baseline;padding:1.1vw 0;border-bottom:1px solid #cfc4b6}
-    .in-c .n{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:2.75vw;color:#C9414F;width:3.75vw;flex:none}
-    .in-c b{font-size:2vw;display:block;font-weight:900}.in-c span{font-size:1.15vw;color:#7a6e66}
+    .ps-intro{background:#fff;color:#14213d;flex-direction:column;padding:2.9vw 5vw 0;box-sizing:border-box}
+    .in-hd{display:flex;justify-content:space-between;align-items:center;animation:inFade .6s both}
+    .in-lg{display:flex;align-items:center;gap:.7vw;font-size:1.05vw;font-weight:700;letter-spacing:.06vw}.in-lg img{width:2vw;height:2vw;border-radius:.4vw;box-shadow:0 .1vw .4vw rgba(20,33,61,.15);background:#fff}
+    .in-pg{font-size:.95vw;color:#9aa1b3;letter-spacing:.06vw}
+    .in-t{margin-top:2.6vw}
+    .in-ey{display:inline-block;font-size:1.06vw;letter-spacing:.25vw;color:#C9414F;font-weight:800;animation:inUp .6s .1s both}
+    .in-t h1{font-size:6.25vw;font-weight:900;margin:.5vw 0 0;color:#14213d;line-height:1.15;animation:inUp .7s .2s both}
+    .in-t p{font-size:1.6vw;color:#5a6378;margin:.8vw 0 0;line-height:1.6;animation:inUp .7s .32s both}
+    .in-ln{height:.3vw;width:6vw;margin-top:1.6vw;background:linear-gradient(90deg,#C9414F,#EF8E3B);border-radius:.2vw;transform-origin:left;animation:inGrow .8s .45s both}
+    .in-g{display:grid;gap:1.4vw;margin-top:3.2vw}
+    .in-c{border:1px solid #e4e7ee;border-radius:.8vw;padding:2vw 1.8vw;border-top:.32vw solid #C9414F;background:#fff;position:relative;animation:inCard .7s both;transition:transform .25s,box-shadow .25s}
+    .in-c:hover{transform:translateY(-.3vw);box-shadow:0 1vw 2.4vw rgba(20,33,61,.1)}
+    .in-c .ib{width:3.5vw;height:3.5vw;border-radius:.65vw;background:#14213d;color:#fff;display:flex;align-items:center;justify-content:center}
+    .in-c .ib svg{width:1.9vw;height:1.9vw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .in-c .k{position:absolute;right:1.6vw;top:1.6vw;font-size:1vw;font-weight:800;color:#C9414F}
+    .in-c b{display:block;font-size:1.75vw;margin:1.1vw 0 .25vw}.in-c span.d{font-size:1.06vw;color:#6b7489}
+    .in-band{position:absolute;left:0;right:0;bottom:0;height:9.4vw;background:#14213d;color:#fff;display:flex;align-items:flex-start;padding:2vw 5vw 0;gap:3.75vw;box-sizing:border-box;animation:inBand .8s .15s both}
+    .in-band:before{content:'';position:absolute;left:0;right:0;top:0;height:.3vw;background:linear-gradient(90deg,#C9414F,#EF8E3B);transform-origin:left;animation:inGrow 1s .6s both}
+    .in-kpi{border-top:.2vw solid #EF8E3B;padding-top:.7vw;min-width:7vw}.in-kpi b{font-size:3.25vw;font-weight:900;display:block;line-height:1}.in-kpi span{font-size:1.06vw;color:#a9b4cf}
+    .in-tabs{margin-left:auto;display:flex;gap:.4vw;margin-top:1.2vw}
+    .in-tabs span{font-size:1vw;padding:.6vw 1.25vw;color:#8d99b5;letter-spacing:.06vw;border-radius:.25vw}
+    .in-tabs span.on{color:#fff;background:#C9414F;font-weight:700;animation:inPulse 2.4s 1.2s infinite}
+    .in-tabs span.dn{color:#c7cfe2}.in-tabs span.dn:after{content:' ✓';color:#EF8E3B}
+    @keyframes inFade{from{opacity:0}to{opacity:1}}
+    @keyframes inUp{from{opacity:0;transform:translateY(1.6vw)}to{opacity:1;transform:none}}
+    @keyframes inGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes inCard{from{opacity:0;transform:translateY(2.4vw) scale(.97)}to{opacity:1;transform:none}}
+    @keyframes inBand{from{transform:translateY(100%)}to{transform:none}}
+    @keyframes inPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,65,79,.55)}60%{box-shadow:0 0 0 .7vw rgba(201,65,79,0)}}
     .ps-cover{background:linear-gradient(135deg,#C9414F 0%,#E0634B 50%,#EF8E3B 100%);color:#FFF8F2;align-items:center;padding:0 7vw;gap:4vw}
     .ps-cover:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 16px,rgba(255,255,255,0) 19px,rgba(255,255,255,0) 33px,rgba(255,255,255,.055) 36px);pointer-events:none}
     .ps-ct{flex:1;position:relative}.ps-car{width:17vw;height:auto;display:block;margin-bottom:3vw;filter:drop-shadow(0 .8vw 1.4vw rgba(80,10,0,.35))}
@@ -4061,15 +4077,39 @@
   }
   // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
   // 系統教學前後的流程頁（一頁介紹，不放時間地點）
+  const IN_IC = {
+    wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+    cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    plus: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>',
+    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    team: '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4l-5 4.5M12 12l5 4.5"/>',
+    food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+    tidy: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3 0 1.25 1 2.5 2.5 2.5z"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    band: '<rect x="2" y="7" width="20" height="10" rx="5" transform="rotate(-45 12 12)"/><path d="M10 10h.01M14 14h.01M10 14h.01M14 10h.01"/>',
+    amb: '<path d="M10 17h4V5H2v12h3M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8 8v4M6 10h4"/>',
+    check: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>',
+    cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>'
+  };
+  const IN_SEC = ['開場', '系統教學', '午餐', '下午課程', '結尾'];
+  // 系統教學前後的流程頁（K3 企業風：白底卡片＋深藍資訊列，進場有動畫）
   const BIG_INTRO = {
-    checkin: { n: '01', ey: 'OPENING — REGISTRATION', t: '報到', s: '完成繳費與簽到，領取今年度團員裝備。團長致詞準時開始，未完成繳費者請於午餐時段補辦。', it: [['繳交團費', '報到處完成繳費與簽到'], ['領取團服', '依登記尺寸領取'], ['領取年曆', '今年度醫護團年曆'], ['領取飄帶', '進香期間配戴識別']] },
-    chief: { n: '02', ey: 'OPENING — WELCOME', t: '團長致詞', s: '歡迎加入丁未年醫護團，認識今年的夥伴與任務。', it: [['團長致詞', '歡迎與年度期許'], ['貴賓介紹', '感謝蒞臨指導的貴賓'], ['醫護團簡介', '醫護團的成立與服務']] },
-    cmdr: { n: '03', ey: 'OPENING — BRIEFING', t: '指揮官致詞', s: '進香期間的紀律、分工與聯絡方式。', it: [['團規說明', '進香期間共同遵守的規範'], ['小隊長運作', '分組編制與聯絡窗口']] },
-    lunch: { n: '04', ey: 'BREAK — LUNCH', t: '午餐時間', s: '用餐休息，下午課程準時開始。', it: [['用餐', '休息補充體力'], ['整理場地', '布置下午課程場地'], ['補辦繳費', '尚未繳費者請於此時完成']] },
-    worship: { n: '05', ey: 'AFTERNOON — CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安。', it: [['全體集合', '團員依序就位'], ['團拜', '向媽祖行禮祈福'], ['祈求平安', '護佑進香順利圓滿']] },
-    review: { n: '06', ey: 'AFTERNOON — REVIEW', t: '複習急救課程', s: '實作前，複習急救的核心觀念與流程。', it: [['CPR', '心肺復甦術'], ['AED', '自動體外心臟電擊去顫器'], ['包紮固定', '傷口處理與骨折固定'], ['大傷作業', '重大傷患處置']] },
-    practice: { n: '07', ey: 'AFTERNOON — HANDS-ON', t: '實作', s: '分組實際操作，由教官現場指導與講評。', it: [['CPR + AED', '心肺復甦與電擊器操作'], ['包紮固定', '傷口包紮與骨折固定'], ['大傷作業', '重大傷患處置流程'], ['總結講評', '教官回饋與重點整理']] },
-    closing: { n: '08', ey: 'CLOSING — FAREWELL', t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['團長講話', '總結與進香叮嚀'], ['合影留念', '全體團員大合照']] }
+    checkin: { sec: 0, ey: '01 ・ REGISTRATION', t: '報到', s: '完成繳費與簽到，領取今年度團員裝備。團長致詞準時開始，未完成繳費者請於午餐時段補辦。', kpi: [[4, '報到項目']], it: [['wallet', '繳交團費', '報到處完成繳費與簽到'], ['shirt', '領取團服', '依登記尺寸領取'], ['cal', '領取年曆', '今年度醫護團年曆'], ['award', '領取飄帶', '進香期間配戴識別']] },
+    chief: { sec: 0, ey: '02 ・ WELCOME', t: '團長致詞', s: '歡迎加入丁未年醫護團，認識今年的夥伴與任務。', kpi: [[3, '議程']], it: [['mic', '團長致詞', '歡迎與年度期許'], ['users', '貴賓介紹', '感謝蒞臨指導的貴賓'], ['plus', '醫護團簡介', '醫護團的成立與服務']] },
+    cmdr: { sec: 0, ey: '03 ・ BRIEFING', t: '指揮官致詞', s: '進香期間的紀律、分工與聯絡方式。', kpi: [[2, '說明重點']], it: [['doc', '團規說明', '進香期間共同遵守的規範'], ['team', '小隊長運作', '分組編制與聯絡窗口']] },
+    lunch: { sec: 2, ey: '04 ・ LUNCH BREAK', t: '午餐時間', s: '用餐休息，下午課程準時開始。', kpi: [[3, '午間安排']], it: [['food', '用餐', '休息補充體力'], ['tidy', '整理場地', '布置下午課程場地'], ['wallet', '補辦繳費', '尚未繳費者請於此時完成']] },
+    worship: { sec: 3, ey: '05 ・ CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安。', kpi: [[3, '團拜流程']], it: [['flag', '全體集合', '團員依序就位'], ['flame', '團拜', '向媽祖行禮祈福'], ['shield', '祈求平安', '護佑進香順利圓滿']] },
+    review: { sec: 3, ey: '06 ・ REVIEW', t: '複習急救課程', s: '實作前，複習急救的核心觀念與流程。', kpi: [[4, '複習主題']], it: [['heart', 'CPR', '心肺復甦術'], ['zap', 'AED', '自動體外心臟電擊去顫器'], ['band', '包紮固定', '傷口處理與骨折固定'], ['amb', '大傷作業', '重大傷患處置']] },
+    practice: { sec: 3, ey: '07 ・ HANDS-ON', t: '實作', s: '分組實際操作，由教官現場指導與講評。', kpi: [[4, '實作項目']], it: [['heart', 'CPR + AED', '心肺復甦與電擊器操作'], ['band', '包紮固定', '傷口包紮與骨折固定'], ['amb', '大傷作業', '重大傷患處置流程'], ['check', '總結講評', '教官回饋與重點整理']] },
+    closing: { sec: 4, ey: '08 ・ CLOSING', t: '團長講話・合影留念', s: '今天辛苦了，進香路上見！', kpi: [[2, '結尾流程']], it: [['mic', '團長講話', '總結與進香叮嚀'], ['cam', '合影留念', '全體團員大合照']] }
   };
   const BIG_PAL = [['#C9414F', '#fdecee'], ['#E0634B', '#fdf0eb'], ['#EF8E3B', '#fef4e8'], ['#16a34a', '#eafaf0'], ['#2563eb', '#ebf2fe'], ['#7c3aed', '#f2edfe']];
   const BIG_VIDS = {
@@ -4185,9 +4225,10 @@
   function bigSlideHTML(k, eid) {
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.4613"><div class="iph-b"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號選單畫面"></div></div></div>`;
     if (BIG_INTRO[k]) { const I = BIG_INTRO[k], pg = String(BIG_SLIDES.indexOf(k) + 1).padStart(2, '0');
-      return `<div class="ps ps-intro"><div class="in-blk"></div><div class="in-bn">${I.n}</div><div class="in-side">白沙屯拱天宮醫護團<br>丁未年 行前教育訓練<br>${pg} / ${BIG_SLIDES.length}</div>
-        <div class="in-t"><small>${I.ey}</small><h1 class="${I.t.length > 4 ? 'lg' : ''}">${I.t}</h1><p>${I.s}</p></div>
-        <div class="in-g">${I.it.map((x, i) => `<div class="in-c"><span class="n">${i + 1}</span><div><b>${x[0]}</b><span>${x[1]}</span></div></div>`).join('')}</div></div>`; }
+      return `<div class="ps ps-intro"><div class="in-hd"><div class="in-lg"><img src="/member/pres/logo.png?v=1" alt="">白沙屯拱天宮醫護團</div><span class="in-pg">丁未年 行前教育訓練 ・ ${pg} / ${BIG_SLIDES.length}</span></div>
+        <div class="in-t"><span class="in-ey">${I.ey}</span><h1>${I.t}</h1><p>${I.s}</p><div class="in-ln"></div></div>
+        <div class="in-g" style="grid-template-columns:repeat(${Math.max(I.it.length, 3)},1fr)">${I.it.map((x, i) => `<div class="in-c" style="animation-delay:${(.5 + i * .12).toFixed(2)}s"><span class="k">0${i + 1}</span><div class="ib"><svg viewBox="0 0 24 24">${IN_IC[x[0]]}</svg></div><b>${x[1]}</b><span class="d">${x[2]}</span></div>`).join('')}</div>
+        <div class="in-band">${I.kpi.map(q => `<div class="in-kpi"><b data-cnt="${q[0]}">0</b><span>${q[1]}</span></div>`).join('')}<div class="in-tabs">${IN_SEC.map((x, i) => `<span class="${i === I.sec ? 'on' : i < I.sec ? 'dn' : ''}">${x}</span>`).join('')}</div></div></div>`; }
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
       <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" src="/member/pres/join.mp4?v=1217b" poster="/member/pres/join-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`;
     if (k === 'demo') return `<div class="ps ps-join ps-demo"><div class="ps-h"><small>STEP 09・實際操作</small><h1>打開 LINE，直接用</h1></div>
@@ -4273,6 +4314,7 @@
       ov.dataset.page = slideKey; bigCurPop = null;
       ov.innerHTML = `<style>#big-ov{position:fixed;inset:0;z-index:20000;overflow:hidden;background:#fdf6f2}${BIG_SLIDE_CSS}</style>${bigSlideHTML(slideKey, eid)}${bigNav()}<button class="ps-x" id="bg-x">✕ 關閉（Esc）</button>${bigZoomHTML()}`;
       $('bg-x').onclick = closeBigDraw; bigNavWire(ov);
+      ov.querySelectorAll('[data-cnt]').forEach(el => { const n = +el.dataset.cnt, t0 = performance.now() + 700; const f = t => { const q = Math.min(1, Math.max(0, (t - t0) / 700)); el.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       ov.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => bigZoomSet(true)); $('ps-zoom').onclick = () => bigZoomSet(false);
       const mv = $('ps-mv');
       if (mv) { const bs = [...ov.querySelectorAll('[data-seek]')];
