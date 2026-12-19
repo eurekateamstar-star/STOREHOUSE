@@ -1928,9 +1928,10 @@
     return '';
   }
   let twMapData = null, rmSel = null;
-  async function openRosterMap() {
+  // 地圖本體（縣市上色＋人數）：名冊管理和簡報都用這一份
+  async function rosterMapParts() {
     const rosterCache = rosVis();
-    if (!twMapData) { try { twMapData = await (await fetch('/guardian/twmap.json')).json(); } catch (e) { return toast('地圖載入失敗'); } }
+    if (!twMapData) { twMapData = await (await fetch('/guardian/twmap.json')).json(); }
     const groups = {}; const none = [];
     rosterCache.forEach(r => { const c = cityOf(rv(r, 'address')); if (c) (groups[c] = groups[c] || []).push(r); else none.push(r); });
     const max = Math.max(1, ...Object.values(groups).map(g => g.length));
@@ -1947,8 +1948,12 @@
       const xy = c.inset ? [(c.inset[0][0] + c.inset[1][0]) / 2, (c.inset[0][1] + c.inset[1][1]) / 2 + 22] : (LBL[name] || c.c);
       return `<text x="${xy[0]}" y="${xy[1] + (n ? -3 : 3)}" class="rm-l">${name.replace(/[縣市]$/, '')}</text>` + (n ? `<text x="${xy[0]}" y="${xy[1] + 11}" class="rm-l rm-n">${n}</text>` : '');
     }).join('');
+    return { svg, groups, none, M, rosterCache, rank: Object.entries(groups).sort((a, b) => b[1].length - a[1].length) };
+  }
+  async function openRosterMap() {
+    let P; try { P = await rosterMapParts(); } catch (e) { return toast('地圖載入失敗'); }
+    const { svg, groups, none, M, rosterCache, rank } = P;
     const ov = document.createElement('div'); ov.className = 'rm-ov';
-    const rank = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
     ov.innerHTML = `<div class="rm-box"><div class="rm-hd"><b>🗺 團員縣市分布</b><button class="rm-x">✕</button></div>
       <div class="rm-sub">依名冊「地址」判斷縣市・${rosterCache.length - none.length} 人有地址${none.length ? `，<a href="#" class="rm-none">${none.length} 人沒填或看不出縣市</a>` : ''}</div>
       <svg viewBox="0 0 ${M.W} ${M.H}" class="rm-svg">${svg}</svg>
@@ -3888,13 +3893,30 @@
     setTimeout(() => { const ban = L.querySelector('.bfx-ban'); ban.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], { duration: 400, fill: 'forwards' }); }, 2600);
     setTimeout(() => { L.remove(); }, 3100); setTimeout(done, 1700);
   }
+  // ===== STEP 02 右下：團員縣市分布（簡報版只顯示人數，不顯示姓名、電話、地址）=====
+  let bigMapSvg = '', bigMapP = null;
+  async function bigMapLoad() {
+    try { bigMapP = await rosterMapParts(); bigMapSvg = `<svg viewBox="0 0 ${bigMapP.M.W} ${bigMapP.M.H}">${bigMapP.svg}</svg>`;
+      const v = document.querySelector('#bd-map .bd-mapv'); if (v) v.innerHTML = bigMapSvg; } catch (e) {}
+  }
+  function bigMapOpen() {
+    const ov = $('big-ov'); if (!ov || !bigMapP) return;
+    const { svg, M, rank, rosterCache, none } = bigMapP, tot = rosterCache.length - none.length;
+    const f = document.createElement('div'); f.className = 'ps-map'; f.id = 'ps-map';
+    f.innerHTML = `<div class="pm-box"><div class="pm-l"><small>白沙屯拱天宮醫護團</small><h2>團員從哪裡來？</h2><p>依名冊地址・${tot} 人・${rank.length} 個縣市</p>
+      <div class="pm-rank">${rank.map(([c, g], i) => `<button data-c="${esc(c)}"><i>${i + 1}</i>${esc(c)}<b>${g.length}</b><span style="width:${Math.round(g.length / rank[0][1].length * 100)}%"></span></button>`).join('')}</div></div>
+      <svg viewBox="0 0 ${M.W} ${M.H}" class="pm-svg">${svg}</svg></div><button class="pm-x">✕ 關閉（Esc）</button>`;
+    ov.appendChild(f);
+    const pick = c => f.querySelectorAll('[data-c]').forEach(e => e.classList.toggle('on', e.dataset.c === c));
+    f.onclick = ev => { if (ev.target.closest('.pm-x') || ev.target === f) return f.remove(); const c = ev.target.closest('[data-c]'); if (c) pick(c.dataset.c); };
+  }
   const bigVidBlobs = new Map();
   function bigVidBlob(src) { if (!bigVidBlobs.has(src)) bigVidBlobs.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { bigVidBlobs.delete(src); throw e; })); return bigVidBlobs.get(src); }
   const bigIsFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if ($('ps-map')) { $('ps-map').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
   function bigGo(d) { if (!bigEid) return; const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); }
   document.addEventListener('keydown', e => {
@@ -3983,6 +4005,18 @@
     .ps-spd{grid-column:span 2;display:flex;align-items:center;gap:.6vw;font-size:1.05vw;font-weight:900;color:#8a6a60}
     .ps-spd button{border:none;cursor:pointer;background:#fff;color:#5b4842;font-family:inherit;font-weight:900;font-size:1.1vw;padding:.35vw 1.1vw;border-radius:99px;box-shadow:0 .25vw .8vw rgba(120,50,30,.1)}
     .ps-spd button.on{background:#C9414F;color:#fff}
+    .bd-map{position:absolute;right:2.2vw;bottom:7vh;width:13vw;border:none;cursor:pointer;background:#fff;border-radius:1.2vw;padding:.8vw .8vw 1vw;box-shadow:0 .6vw 1.6vw rgba(150,70,40,.16);display:flex;flex-direction:column;align-items:center;font-family:inherit;color:#2B1E1B;transition:transform .2s}
+    .bd-map:hover{transform:translateY(-.3vw)}.bd-mapv{display:block;width:100%;height:14vw}.bd-mapv svg{width:100%;height:100%}.bd-mapv .rm-l{display:none}
+    .bd-map b{font-size:1.25vw;font-weight:900;margin-top:.3vw}.bd-map small{font-size:.85vw;color:#C9414F;font-weight:900}
+    .ps-map{position:absolute;inset:0;z-index:60;background:rgba(43,30,27,.55);display:flex;align-items:center;justify-content:center;animation:bfxfade .25s both}
+    .pm-box{display:flex;gap:3vw;align-items:center;background:#fffaf7;border-radius:2vw;padding:2.5vw 3vw;height:86vh;box-sizing:border-box;box-shadow:0 2vw 5vw rgba(0,0,0,.35)}
+    .pm-l{width:26vw;align-self:stretch;display:flex;flex-direction:column}.pm-l small{color:#C9414F;font-weight:900;letter-spacing:.3em;font-size:1vw}.pm-l h2{margin:.4vw 0 .2vw;font-size:3vw;font-weight:900}.pm-l p{margin:0 0 1.2vw;color:#8a6a60;font-weight:800;font-size:1.1vw}
+    .pm-rank{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.45vw}
+    .pm-rank button{position:relative;display:flex;align-items:center;gap:.8vw;border:none;background:#fff;border-radius:.8vw;padding:.55vw 1vw;font-family:inherit;font-size:1.3vw;font-weight:900;color:#2B1E1B;cursor:pointer;overflow:hidden;text-align:left}
+    .pm-rank button span{position:absolute;left:0;bottom:0;height:.3vw;background:linear-gradient(90deg,#f6a078,#8c1e32)}.pm-rank i{font-style:normal;color:#C9414F;width:1.6vw}.pm-rank b{margin-left:auto;font-size:1.6vw}
+    .pm-rank button.on{box-shadow:0 0 0 .2vw #C9414F}.pm-svg{height:100%;width:auto}.pm-svg .rm-l{font-size:11px;font-weight:900;fill:#2B1E1B;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}.pm-svg .rm-n{font-size:14px;fill:#8c1e32}
+    .pm-svg [data-c].on{stroke:#2B1E1B;stroke-width:2.5}
+    .pm-x{position:absolute;right:1vw;bottom:1.4vh;border:none;cursor:pointer;background:rgba(43,30,27,.85);color:#fff;font-family:inherit;font-weight:900;font-size:1vw;padding:.55vw 1.2vw;border-radius:99px}
     .ps-fs{right:calc(1vw + max(110px,8.5vw))!important;opacity:.9!important;background:#C9414F!important}.ps-fs.hide{display:none}
     .ps-x{position:absolute;bottom:1.4vh;right:1vw;z-index:30;border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:.4vw 1vw;font:inherit;font-size:max(12px,.9vw);cursor:pointer;opacity:.4}.ps-x:hover{opacity:1}`;
   function bigNav() { return `<div class="ps-nav"><button data-bgo="-1" aria-label="上一頁">‹</button>${BIG_SLIDES.map((_, i) => `<i data-bpg="${i}" class="${i === bigPage ? 'on' : ''}"></i>`).join('')}<button data-bgo="1" aria-label="下一頁">›</button></div><button class="ps-x ps-fs" data-bfs>⛶ 全螢幕</button>`; }
@@ -4118,7 +4152,8 @@
       return `<div class="ps ps-bind"><div class="bd-top"><div class="ps-h"><small>STEP 02・綁定團員專區</small><h1>誰已經綁定好了？</h1></div>
         <div class="bd-prog"><b>${nB}<small>/ ${all.length} 人已綁定</small></b><div class="bd-bar"><i style="width:${pct}%"></i></div></div>
         <button class="bd-qr" data-zoom aria-label="放大 QR Code"><img src="/member/pres/qr.png?v=1217b" alt=""><span>點我放大</span></button></div>
-        <div class="bd-grid">${cards}</div></div>`;
+        <div class="bd-grid">${cards}</div>
+        <button class="bd-map" id="bd-map" aria-label="團員分布圖"><span class="bd-mapv">${bigMapSvg || ''}</span><b>🗺 團員分布</b><small>點開看</small></button></div>`;
     }
     return '';
   }
@@ -4206,6 +4241,7 @@
       const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
       ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {}
+        const mb = $('bd-map'); if (mb) { mb.onclick = () => bigMapP ? bigMapOpen() : bigMapLoad().then(bigMapOpen); if (!bigMapSvg) bigMapLoad(); }
         setTimeout(bigBindFx, 400); }
       return;
     }
