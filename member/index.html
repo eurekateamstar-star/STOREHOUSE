@@ -3740,7 +3740,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['checkin', 'chief', 'cmdr', 'cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic', 'lunch', 'worship', 'review', 'practice', 'closing'];
+  const BIG_SLIDES = ['hero', 'checkin', 'chief', 'cmdr', 'cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic', 'lunch', 'worship', 'review', 'practice', 'closing'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3946,6 +3946,8 @@
   });
   const BIG_SLIDE_CSS = `
     .ps{position:absolute;inset:0;display:flex;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+    .ps-hero{background:#FBF3E2;overflow:hidden}.ps-hero img{width:100%;height:100%;object-fit:cover;animation:heroIn 1.2s both,heroZoom 14s 1.2s ease-in-out infinite alternate}
+    @keyframes heroIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes heroZoom{from{transform:none}to{transform:scale(1.04)}}
     .ps-intro{background:#fff;color:#14213d;flex-direction:column;padding:2.9vw 5vw 0;box-sizing:border-box}
     .in-hd{display:flex;justify-content:space-between;align-items:center;animation:inFade .6s both}
     .in-lg{display:flex;align-items:center;gap:.7vw;font-size:1.05vw;font-weight:700;letter-spacing:.06vw}.in-lg img{width:2vw;height:2vw;border-radius:.4vw;box-shadow:0 .1vw .4vw rgba(20,33,61,.15);background:#fff}
@@ -4224,6 +4226,7 @@
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
   function bigSlideHTML(k, eid) {
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.4613"><div class="iph-b"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號選單畫面"></div></div></div>`;
+    if (k === 'hero') return `<div class="ps ps-hero"><img src="/member/pres/hero.jpg?v=1" alt="白沙屯拱天宮進香醫護團 丁未年行前教育訓練暨團拜"></div>`;
     if (BIG_INTRO[k]) { const I = BIG_INTRO[k], pg = String(BIG_SLIDES.indexOf(k) + 1).padStart(2, '0');
       return `<div class="ps ps-intro"><div class="in-hd"><div class="in-lg"><img src="/member/pres/logo.png?v=1" alt="">白沙屯拱天宮醫護團</div><span class="in-pg">丁未年 行前教育訓練 ・ ${pg} / ${BIG_SLIDES.length}</span></div>
         <div class="in-t"><span class="in-ey">${I.ey}</span><h1>${I.t}</h1><p>${I.s}</p><div class="in-ln"></div></div>
