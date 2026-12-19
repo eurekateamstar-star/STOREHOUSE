@@ -3740,7 +3740,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic'];
+  const BIG_SLIDES = ['cover', 'checkin', 'chief', 'cmdr', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic', 'lunch', 'worship', 'review', 'practice', 'closing'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -3946,6 +3946,20 @@
   });
   const BIG_SLIDE_CSS = `
     .ps{position:absolute;inset:0;display:flex;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+    .ps-intro{background:#fdf6f2;align-items:stretch}
+    .in-l{width:40vw;flex:none;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 70%,#EF8E3B));color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 4.5vw;position:relative;overflow:hidden}
+    .in-l:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) 16px,rgba(255,255,255,0) 19px,rgba(255,255,255,0) 33px,rgba(255,255,255,.06) 36px);pointer-events:none}
+    .in-ic{font-size:5.2vw;line-height:1;width:11vw;height:11vw;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:2.5vw;position:relative}
+    .in-l small{font-size:1.5vw;letter-spacing:.5vw;font-weight:800;opacity:.85;position:relative}
+    .in-l h1{font-size:4.8vw;line-height:1.15;margin:.8vw 0 0;font-weight:900;position:relative;text-shadow:0 .3vw 1.2vw rgba(0,0,0,.15)}
+    .in-l p{font-size:1.8vw;margin:1.6vw 0 0;opacity:.95;position:relative}
+    .in-r{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vw 6vw;gap:2vw}
+    .in-its{display:flex;flex-direction:column;gap:1.4vw}
+    .in-it{display:flex;align-items:center;gap:1.6vw;background:#fff;border-radius:1.4vw;padding:1.5vw 2vw;box-shadow:0 .3vw 1.4vw rgba(120,40,20,.08);border-left:.6vw solid var(--c)}
+    .in-it .n{font-size:1.3vw;font-weight:900;color:var(--c);letter-spacing:.1vw}
+    .in-it .e{font-size:2.6vw;width:4.6vw;height:4.6vw;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+    .in-it b{font-size:2.6vw;font-weight:900;color:#3a2a26}
+    .in-note{font-size:1.5vw;color:#7a5a50;background:#fff6e6;border-radius:1vw;padding:1.1vw 1.6vw;line-height:1.5}
     .ps-cover{background:linear-gradient(135deg,#C9414F 0%,#E0634B 50%,#EF8E3B 100%);color:#FFF8F2;align-items:center;padding:0 7vw;gap:4vw}
     .ps-cover:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 16px,rgba(255,255,255,0) 19px,rgba(255,255,255,0) 33px,rgba(255,255,255,.055) 36px);pointer-events:none}
     .ps-ct{flex:1;position:relative}.ps-car{width:17vw;height:auto;display:block;margin-bottom:3vw;filter:drop-shadow(0 .8vw 1.4vw rgba(80,10,0,.35))}
@@ -4047,6 +4061,17 @@
     ov.querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { bigPage = +b.dataset.bpg; renderBigDraw(); });
   }
   // 教學影片頁：章節 [開始秒數, 圖示, 標題, 說明]
+  // 系統教學前後的流程頁（一頁介紹，不放時間地點）
+  const BIG_INTRO = {
+    checkin: { ey: '開場・01', ic: '📝', c: 0, t: '報到', s: '先完成報到，領取今天的裝備', it: [['💰', '繳團費'], ['👕', '領團服'], ['📅', '領年曆'], ['🎗️', '領飄帶']], note: '團長致詞會準時開始；還沒繳團費的團員，請在午餐時間再完成' },
+    chief: { ey: '開場・02', ic: '🎤', c: 1, t: '團長致詞', s: '歡迎大家加入今年的醫護團', it: [['👏', '團長致詞'], ['🤝', '貴賓介紹'], ['🏥', '醫護團簡介']] },
+    cmdr: { ey: '開場・03', ic: '🧭', c: 2, t: '指揮官致詞', s: '進香路上怎麼分工、怎麼聯絡', it: [['📜', '團規說明'], ['👥', '小隊長運作簡介']] },
+    lunch: { ey: '午間', ic: '🍱', c: 2, t: '午餐時間', s: '吃飽休息一下，下午繼續', it: [['🍱', '用餐'], ['🧹', '整理場地'], ['💰', '還沒繳團費的請這時候完成']] },
+    worship: { ey: '下午・01', ic: '🙏', c: 0, t: '醫護團團拜', s: '全體團員一起向媽祖團拜', it: [['👥', '全體團員集合'], ['🙏', '向媽祖團拜'], ['🕊️', '祈求進香一路平安']] },
+    review: { ey: '下午・02', ic: '📖', c: 4, t: '複習急救課程', s: '實作前，先把急救重點複習一遍', it: [['❤️', 'CPR'], ['⚡', 'AED'], ['🩹', '包紮固定'], ['🚑', '大傷作業']] },
+    practice: { ey: '下午・03', ic: '🩺', c: 3, t: '實作', s: '分組動手做，做完一起講評', it: [['❤️', 'CPR + AED'], ['🩹', '包紮固定'], ['🚑', '大傷作業'], ['📝', '總結講評']] },
+    closing: { ey: '結尾', ic: '📸', c: 5, t: '團長講話<br>合影留念', s: '今天辛苦了，進香路上見！', it: [['🎤', '醫護團團長講話'], ['📸', '全體合影留念']] }
+  };
   const BIG_PAL = [['#C9414F', '#fdecee'], ['#E0634B', '#fdf0eb'], ['#EF8E3B', '#fef4e8'], ['#16a34a', '#eafaf0'], ['#2563eb', '#ebf2fe'], ['#7c3aed', '#f2edfe']];
   const BIG_VIDS = {
     video: { step: 'STEP 03・團員使用教學', tabs: [
@@ -4160,6 +4185,9 @@
   const bigZoomHTML = () => `<div class="ps-zoom ${bigZoom ? 'on' : ''}" id="ps-zoom"><img src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><p>用手機相機掃描・點任意處關閉</p></div>`;
   function bigSlideHTML(k, eid) {
     if (k === 'cover') return `<div class="ps ps-cover"><div class="ps-ct"><img class="ps-car" src="/member/car-mazu.png" alt="醫護團媽祖車"><small>白 沙 屯 拱 天 宮 醫 護 團</small><h1>116年醫護團<br>行前教育系統教學</h1><p>團員專區：從加入、抽籤到出勤，一次學會</p></div><div class="iph ps-phone" style="--ar:.4613"><div class="iph-b"><img src="/member/pres/cover-phone.jpg?v=1217b" alt="LINE 官方帳號選單畫面"></div></div></div>`;
+    if (BIG_INTRO[k]) { const I = BIG_INTRO[k], [cc, bg] = BIG_PAL[I.c];
+      return `<div class="ps ps-intro" style="--c:${cc};--bg:${bg}"><div class="in-l"><span class="in-ic">${I.ic}</span><small>${I.ey}</small><h1>${I.t}</h1><p>${I.s}</p></div>
+        <div class="in-r"><div class="in-its">${I.it.map((x, i) => `<div class="in-it"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="e">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>${I.note ? `<div class="in-note">💡 ${I.note}</div>` : ''}</div></div>`; }
     if (k === 'qr') return `<div class="ps ps-join ps-qr"><div class="ps-h"><small>STEP 01・新團員加入</small><h1>掃 QR，加入團員專區</h1></div>
       <div class="ps-jb"><div><img class="ps-poster" data-zoom src="/member/pres/poster.jpg?v=1217b" alt="加入會員中心 QR Code"><div class="ps-hint">點 QR 可以放大</div></div>${bigStepsHTML()}<div class="iph" style="--ar:.525"><div class="iph-b"><video class="ps-vid" src="/member/pres/join.mp4?v=1217b" poster="/member/pres/join-poster.jpg?v=1217b" controls playsinline preload="metadata"></video></div></div></div></div>`;
     if (k === 'demo') return `<div class="ps ps-join ps-demo"><div class="ps-h"><small>STEP 09・實際操作</small><h1>打開 LINE，直接用</h1></div>
