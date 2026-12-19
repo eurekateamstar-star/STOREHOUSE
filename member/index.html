@@ -3801,6 +3801,26 @@
     } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
     presBoot(false);
   }
+  // 框框裡的網頁要 LINE 登入：先借團員專區的登入；還是要登入時改成跳小視窗，登入好自動重新載入
+  function liveLoginWire(fr, url, liffId) {
+    if (!fr || !liffId) return;
+    const pop = () => {
+      const key = `LIFF_STORE:${liffId}:accessToken`; let was = null; try { was = localStorage.getItem(key); } catch (e) {}
+      const w = window.open(url, 'dmlogin', 'width=460,height=760'); if (!w) return toast('瀏覽器擋了彈出視窗，請允許後再按一次');
+      toast('請在跳出的小視窗完成 LINE 登入', 3000);
+      const t = setInterval(() => { let ok = false; try { const v = localStorage.getItem(key); ok = !!v && v !== was; } catch (e) {}
+        if (ok || w.closed) { clearInterval(t); if (ok) setTimeout(() => { try { w.close(); } catch (e) {} fr.src = url; toast('✅ 已登入'); }, 1500); else fr.src = url; } }, 800);
+    };
+    const patch = () => { try { const L = fr.contentWindow && fr.contentWindow.liff; if (L && L.login && !L.__dm) { L.__dm = 1; L.login = () => pop(); } } catch (e) {} };
+    fr.addEventListener('load', () => { patch(); let n = 0; const t = setInterval(() => { patch(); if (++n > 40) clearInterval(t); }, 250); });
+  }
+  // 螢幕比較寬扁時（例如筆電），左邊卡片會超出畫面 → 整組等比例縮小到放得下
+  function bigFitChs() {
+    const el = document.querySelector('#big-ov .ps-chs'), jb = el && el.closest('.ps-jb'); if (!el || !jb) return; el.style.zoom = '';
+    const lim = Math.min(jb.clientHeight, innerHeight * .92 - jb.getBoundingClientRect().top), h = el.getBoundingClientRect().height;   // 卡片在中間，比可用高度高就上下都會超出（蓋到分頁、換頁鈕）
+    if (h > lim && lim > 50) el.style.zoom = Math.max(.5, (lim - 8) / h).toFixed(3);
+  }
+  addEventListener('resize', () => { if (bigEid) bigFitChs(); });
   function bigDemoWire(ov) {
     const sl = ov.querySelector('.ps-demo'), fw = $('dm-fw'), fr = $('dm-if');
     const fit = () => { if (!fw || !fr) return; const W = fw.clientWidth, H = fw.clientHeight, sc = W / 390; fr.style.height = (H / sc) + 'px'; fr.style.transform = `scale(${sc})`; };
@@ -4109,7 +4129,14 @@
         [null, '📅', '每天的行程', '選第幾天，看經過的宮廟和時間'],
         [null, '📍', '點地點看介紹', '宮廟、休息點、醫護站的說明'],
         [null, '❓', '你是哪一種香燈腳？', '五個問題，測出你在隊伍裡的位置'],
-        [null, '📤', '分享結果', '存圖、傳 LINE、Facebook、Instagram']] }] } };
+        [null, '📤', '分享結果', '存圖、傳 LINE、Facebook、Instagram']] },
+      { label: '全民醫護證', sub: '實際操作', img: 'tab-guardian.jpg', h1: '做一張自己的全民醫護證', live: '/guardian/', liff: '2011820105-k0FCAoxQ', ar: .4613, chaps: [
+        [null, '✍️', '填名字', '自動帶入 LINE 名稱，可以改'],
+        [null, '🧑‍🤝‍🧑', '選身分', '香燈腳、進香志工、醫護人員…'],
+        [null, '✅', '勾守護技能', 'CPR＋AED、止血包紮、中暑處理…'],
+        [null, '📷', '換大頭照', '用 LINE 頭像，或上傳自己的照片'],
+        [null, '🎫', '產生醫護證', '有專屬編號，下載存到手機'],
+        [null, '📤', '分享出去', '傳給親友，邀大家一起當守護員']] }] } };
   // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
   const BIG_DEMO = [
     { ic: '👥', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7, liff: LIFF_ID },
@@ -4137,6 +4164,7 @@
           <div class="dm-app" id="dm-app"><div class="dm-bar"><button data-demo="-1">‹ LINE</button><b id="dm-t"></b><span></span></div><div class="dm-fw" id="dm-fw"><iframe id="dm-if" title="網頁示範"></iframe></div></div>
         </div></div></div></div></div>`;
     if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
+      if (V.live && V.liff) demoShareLogin(V.liff);   // 框框載入前先借好 LINE 登入
       const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
       return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
       <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}${V.live ? `<div style="grid-column:span 2"><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button></div>` : `<div class="ps-spd">播放速度 ${[1, 1.5, 2, 3].map(r => `<button data-spd="${r}" class="${(bigSpd[V.src] || 1) === r ? 'on' : ''}">${r}×</button>`).join('')}</div>`}</div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=${V.v || '1217b'}" poster="/member/pres/${V.src}-poster.jpg?v=${V.v || '1217b'}" controls playsinline preload="metadata"></video>${V.bgm ? `<audio id="ps-bgm" src="/member/pres/${V.bgm}?v=${V.v || '1217b'}" loop preload="auto"></audio>` : ''}`}</div></div></div></div>`; }
@@ -4232,12 +4260,15 @@
         mv.addEventListener('loadedmetadata', () => { if (bigSpd[vsrc]) { mv.defaultPlaybackRate = mv.playbackRate = bigSpd[vsrc]; } });   // 換成整支下載的版本後保持速度
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (((BIG_VIDS[slideKey] || {}).tabs ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : BIG_VIDS[slideKey]) || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'demo') bigDemoWire(ov);
+      bigFitChs(); requestAnimationFrame(bigFitChs);
       ov.querySelectorAll('[data-livefull]').forEach(b => b.onclick = () => {   // 進香島：切成電腦版全螢幕（另一個框，用電腦版版面），按鈕或 Esc 回到簡報
         const f = document.createElement('div'); f.className = 'ps-lvf'; f.id = 'ps-lvf';
         f.innerHTML = `<iframe src="${b.dataset.livefull}" title="全螢幕" allow="autoplay; fullscreen"></iframe><button>✕ 回到簡報（Esc）</button>`;
         ov.appendChild(f); f.querySelector('button').onclick = () => f.remove();
         const d = document.documentElement; if (!bigIsFs()) try { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {}
       });
+      const lvT = (BIG_VIDS[slideKey] && BIG_VIDS[slideKey].tabs) ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : null;
+      if (lvT && lvT.live && lvT.liff) liveLoginWire($('ps-live'), lvT.live, lvT.liff);
       const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
       ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {}
