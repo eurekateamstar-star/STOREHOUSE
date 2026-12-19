@@ -4024,16 +4024,16 @@
     /* 團拜站位圖 */
     .mf-st .alt{position:absolute;left:560px;top:28px;width:480px;height:64px;border:4px solid var(--nv);border-radius:16px;background:#E43B4E;color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:8px 8px 0 #FFD45C;animation:mfPopc .6s .2s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .alt i{font-style:normal;animation:mfFlo 2.4s ease-in-out infinite}
-    .mf-st .wr{position:absolute;left:430px;width:740px;display:flex;align-items:center;gap:18px;background:#fff;border:3.5px solid var(--nv);border-radius:18px;box-shadow:7px 7px 0 var(--c);padding:10px 20px;animation:mfWalk .55s both cubic-bezier(.34,1.4,.64,1)}
+    .mf-st .wr{position:absolute;left:430px;width:740px;display:flex;align-items:center;gap:16px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 var(--c);padding:6px 18px;animation:mfWalk .55s both cubic-bezier(.34,1.4,.64,1)}
     @keyframes mfWalk{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
-    .mf-st .wr .ic{width:52px;height:52px;border-radius:50%;background:var(--c);border:3px solid var(--nv);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
-    .mf-st .wr .wl{min-width:150px;font-size:25px;font-weight:900;white-space:nowrap}.mf-st .wr .wl small{display:block;font-size:15px;color:#5a6788;font-weight:700}
+    .mf-st .wr .ic{width:46px;height:46px;border-radius:50%;background:var(--c);border:3px solid var(--nv);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+    .mf-st .wr .wl{min-width:190px;font-size:25px;font-weight:900;white-space:nowrap}.mf-st .wr .wl small{display:inline;font-size:20px;color:#5a6788;font-weight:800;margin-left:4px}.mf-st .wr .wl small:before{content:'｜'}
     .mf-st .wr .nm{display:flex;flex-wrap:wrap;gap:8px}.mf-st .wr .nm span{background:#FBF3E2;border:2.5px solid var(--nv);border-radius:99px;padding:3px 16px;font-size:22px;font-weight:800;color:#1f3f9a}
     .mf-st .wr.big{border-width:4px;background:#FFF4CC}.mf-st .wr.big .nm span{font-size:28px;background:#fff}
-    .mf-st .ls{position:absolute;width:190px;background:#fff;border:3.5px solid var(--nv);border-radius:18px;box-shadow:7px 7px 0 #FFD45C;padding:12px 14px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
-    .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:22px;font-weight:900;padding:2px 0;margin-bottom:8px}
-    .mf-st .ls div{font-size:20px;font-weight:800;padding:3px 0;display:flex;gap:8px;align-items:center}
-    .mf-st .emc{position:absolute;left:1220px;top:120px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
+    .mf-st .ls{position:absolute;width:175px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:8px 12px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
+    .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900;padding:1px 0;margin-bottom:4px}
+    .mf-st .ls div{font-size:18px;font-weight:800;padding:1px 0;display:flex;gap:8px;align-items:center}
+    .mf-st .emc{position:absolute;left:880px;top:104px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
     .mf-st .wsp-ed{position:absolute;right:30px;bottom:30px;border:3px solid var(--nv);background:#fff;border-radius:99px;padding:8px 18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;opacity:.5}.mf-st .wsp-ed:hover{opacity:1}
     #wsp-edf{position:fixed;inset:0;z-index:20050;background:rgba(20,25,45,.55);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
     #wsp-edf .bx{background:#fff;border-radius:18px;padding:22px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -4256,20 +4256,20 @@
   const wspNames = v => String(v || '').split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean);
   function wspHTML() {
     const W = wspData(), nm = (v, d) => { const a = wspNames(v); return (a.length ? a : [d || '（未設定）']).map(x => `<span>${esc(x)}</span>`).join(''); };
-    const row = (y, c, ic, lb, sm, v, d, i, big) => `<div class="wr ${big ? 'big' : ''}" style="--c:${c};top:${y}px;animation-delay:${.6 + i * .22}s"><div class="ic">${ic}</div><div class="wl">${lb}${sm ? `<small>${sm}</small>` : ''}</div><div class="nm">${nm(v, d)}</div></div>`;
+    const row = (y, c, ic, lb, sm, v, d, i, big) => `<div class="wr ${big ? 'big' : ''}" style="--c:${c};top:${y}px;animation-delay:${.9 + i * .22}s"><div class="ic">${ic}</div><div class="wl">${lb}${sm ? `<small>${sm}</small>` : ''}</div><div class="nm">${nm(v, d)}</div></div>`;
     const ls = wspNames(W.lisheng), lsc = (x, y, i) => `<div class="ls" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b>禮生${ls[i] ? `・${esc(ls[i])}` : ''}</b><div>💵 財帛</div><div>🍎 水果</div><div>🌼 花</div></div>`;
     return `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}${mfCir(1450, 740, 260, 'var(--or)', 'popc')}<div class="dots float" style="left:60px;top:780px"></div>
       <div style="position:absolute;left:70px;top:40px"><span class="ey">下午 05 ・ CEREMONY</span><br><h1 class="ttl sm">團拜站位</h1><p class="sub" style="font-size:22px">全體團員向媽祖團拜<br>祈求進香一路平安</p></div>
       <div class="alt"><i>🏮</i>拱天宮正殿・媽祖<i>🏮</i></div>
-      ${lsc(150, 380, 0)}${W.emcee ? `<div class="emc">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc">🎤 司儀</div>'}${lsc(1210, 200, 1)}${lsc(1210, 440, 2)}
-      ${row(112, '#E43B4E', '👑', '主祭官', '', W.chief, '團長', 0, 1)}
-      ${row(200, '#F28C28', '🔥', '奉香排面', '', W.incense, '', 1)}
-      ${row(288, '#3EC9B0', '🌼', '第一排', '花籃', W.flower, '', 2)}
-      ${row(376, '#F06A9B', '🍎', '第二排', '水果', W.fruit, '', 3)}
-      ${row(464, '#2F7FE0', '💵', '第三排', '財帛', W.money, '', 4)}
-      ${row(552, '#7c3aed', '🩺', '第四排', '', W.r4, '教・官・團', 5)}
-      ${row(640, '#16a34a', '👥', '第五排', '', W.r5, '醫護團隊 團員', 6)}
-      <div style="position:absolute;left:430px;top:735px;width:740px;text-align:center;font-size:20px;font-weight:800;color:#5a6788;animation:mfUp .5s 2.4s both">⬆ 面向正殿，依序排好</div>
+      ${lsc(450, 165, 0)}${W.emcee ? `<div class="emc">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc">🎤 司儀</div>'}${lsc(800, 165, 1)}${lsc(990, 165, 2)}
+      <div style="position:absolute;left:640px;top:200px;width:140px;text-align:center;font-size:18px;font-weight:800;color:#8a7068;line-height:1.5;animation:mfUp .5s 1s both">⬆ 面向正殿<br>禮生、司儀<br>站最前面</div>
+      ${row(340, '#E43B4E', '👑', '主祭官', '', W.chief, '團長', 0, 1)}
+      ${row(416, '#F28C28', '🔥', '奉香排面', '', W.incense, '', 1)}
+      ${row(492, '#3EC9B0', '🌼', '第一排', '花籃', W.flower, '', 2)}
+      ${row(568, '#F06A9B', '🍎', '第二排', '水果', W.fruit, '', 3)}
+      ${row(644, '#2F7FE0', '💵', '第三排', '財帛', W.money, '', 4)}
+      ${row(720, '#7c3aed', '🩺', '第四排', '', W.r4, '教・官・團', 5)}
+      ${row(796, '#16a34a', '👥', '第五排', '', W.r5, '醫護團隊 團員', 6)}
       <button class="wsp-ed" data-wsp>✏️ 編輯名單</button>`;
   }
   function wspEdit() {
