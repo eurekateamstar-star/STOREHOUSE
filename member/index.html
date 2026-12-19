@@ -3740,7 +3740,7 @@
   // ===================== 大螢幕投影：抽籤即時看板 =====================
   let bigEid = null, bigPrev = null, bigFeed = [], bigPopT = null;
   // 簡報模式：大螢幕像 PPT 一樣翻頁（← → 或簡報筆），抽籤看板是其中一頁；要加頁就加在 BIG_SLIDES
-  const BIG_SLIDES = ['hero', 'checkin', 'chief', 'cmdr', 'cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic', 'lunch', 'worship', 'review', 'practice', 'closing'];
+  const BIG_SLIDES = ['hero', 'checkin', 'chief', 'cmdr', 'cover', 'qr', 'bind', 'video', 'board', 'record', 'offline', 'admin', 'warehouse', 'whadmin', 'demo', 'educard', 'oapublic', 'lunch', 'worship', 'stance', 'review', 'practice', 'closing'];
   let bigZoom = false, bigBound = null;
   let bigPage = BIG_SLIDES.indexOf('board');
   function openBigDraw(eid, page) {
@@ -4235,7 +4235,11 @@
         ${I.it.map((x, i) => `<div class="b" style="--c:${MF_C[i]};animation-delay:${1.5 + i * .55}s"><span class="t">${i + 1}</span>${x[0]} ${x[1]}｜${x[2]}</div>`).join('')}
         <div class="b" style="animation-delay:3.3s">下午課程準時開始，別遲到喔！</div>
         <div class="b me" style="animation-delay:3.9s">收到！吃飽再出發 💪</div></div></div></div>` },
-    worship: { ey: '下午 05 ・ CEREMONY', t: '團拜站位', s: '', it: [], h: () => wspHTML() },
+    worship: { ey: '下午 05 ・ CEREMONY', t: '醫護團團拜', s: '全體團員向媽祖團拜，祈求進香一路平安', it: [['🚩', '全體集合', '團員依序就位'], ['🙏', '團拜', '向媽祖行禮祈福'], ['🛡️', '祈求平安', '護佑進香順利圓滿']],
+      h: I => `${mfCir(-100, -100, 260, 'var(--pk)', 'popc')}${mfCir(1440, 720, 280, 'var(--or)', 'popc')}<div class="dots float" style="left:1350px;top:60px"></div>${mfCl(1180, 60, 170)}<div class="tri spin" style="left:1440px;top:420px"></div>
+        <div class="ring"></div><div class="hub"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 90, 60, 560)}
+        ${[[90, 470], [90, 680], [1250, 420]].map((p, i) => `<div class="card" style="--c:${MF_C[i]};position:absolute;left:${p[0]}px;top:${p[1]}px;width:${i === 2 ? 300 : 470}px;animation-delay:${1 + i * .2}s"><span class="n">0${i + 1}</span><div class="ic">${I.it[i][0]}</div><b>${I.it[i][1]}</b><p>${I.it[i][2]}</p></div>`).join('')}` },
+    stance: { ey: '下午 05 ・ CEREMONY', t: '團拜站位', s: '', it: [], h: () => wspHTML() },
     review: { ey: '下午 06 ・ REVIEW', t: '複習急救課程', s: '實作前，複習急救的核心觀念與流程', it: [['❤️', 'CPR', '心肺復甦術'], ['⚡', 'AED', '自動體外心臟電擊去顫器'], ['🩹', '包紮固定', '傷口處理與骨折固定'], ['🚑', '大傷作業', '重大傷患處置']],
       h: I => `${mfCir(-90, -90, 230, 'var(--or)', 'popc')}${mfCir(1440, 720, 280, 'var(--pk)', 'popc')}<div class="dots float" style="left:700px;top:90px"></div>${mfSq(700, 290, 170)}<div class="tri spin" style="left:960px;top:250px"></div>
         <div class="mini"><img src="${I.img || MF_IMG}" alt=""></div>${mfHead(I, 100, 70)}
