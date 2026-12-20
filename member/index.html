@@ -4304,11 +4304,16 @@
   function presSend() {
     if (projOn) projRender();
     if (!PRES_CH || presRemote || !bigEid || !(PRES_PROJ || projOn)) return;
-    PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0] });
+    PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0], tab: bigTab[BIG_SLIDES[bigPage]] || 0 });
+  }
+  function presVid(ev) {   // 影片播放、暫停、跳段、換速度 → 另一個視窗跟著做
+    const mv = ev && ev.target; if (!mv || !PRES_CH || !bigEid || presRemote || (mv._rem && Date.now() - mv._rem < 700)) return;
+    PRES_CH.postMessage({ t: 'vid', eid: bigEid, page: bigPage, tab: bigTab[BIG_SLIDES[bigPage]] || 0, time: mv._want != null ? mv._want : mv.currentTime, paused: mv.paused, rate: mv.playbackRate });
   }
   function presApply(m) {
     presRemote = true;
-    try { if (m.page !== bigPage) { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, m.page)); renderBigDraw(); } let g = 0; while (mfStepInfo()[0] < m.step && g++ < 30 && mfStep()); }
+    try { const tk = BIG_SLIDES[m.page], tabCh = BIG_VIDS[tk] && BIG_VIDS[tk].tabs && (bigTab[tk] || 0) !== (m.tab || 0); if (tabCh) bigTab[tk] = m.tab || 0;
+      if (m.page !== bigPage || tabCh) { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, m.page)); const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); } let g = 0; while (mfStepInfo()[0] < m.step && g++ < 30 && mfStep()); }
     finally { presRemote = false; } if (projOn) projRender();
   }
   if (PRES_CH) PRES_CH.onmessage = ev => {
@@ -4316,6 +4321,12 @@
     if (m.t === 'sync' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn)) { if (projOn) projSeen = true; presApply(m); }
     else if (m.t === 'ready' && projOn && m.eid === bigEid) { projSeen = true; presSend(); projRender(); }
     else if (m.t === 'close' && PRES_PROJ) { try { window.close(); } catch (e) {} }
+    else if (m.t === 'vid' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn) && m.page === bigPage && (bigTab[BIG_SLIDES[bigPage]] || 0) === (m.tab || 0)) {
+      const mv = $('ps-mv'); if (!mv) return; mv._rem = Date.now();
+      if (m.rate && mv._spd && Math.abs(mv.playbackRate - m.rate) > .01) mv._spd(m.rate);
+      if (Math.abs((mv.currentTime || 0) - m.time) > .8 && mv._seek) mv._seek(m.time);
+      if (m.paused) { if (!mv.paused) mv.pause(); } else if (mv.paused) mv.play().catch(() => {});
+    }
   };
   const PV_CSS = `
     #big-ov.pv{transform:translate(1.5vw,4vh) scale(.68);transform-origin:0 0;border-radius:14px;box-shadow:0 0 0 3px #F28C28,0 24px 70px rgba(0,0,0,.55)}#big-ov.pv .ps-proj,#big-ov.pv .ps-fs,#big-ov.pv #bg-x{display:none!important}
@@ -4647,7 +4658,10 @@
         const setSpd = r => { mv.defaultPlaybackRate = r; mv.playbackRate = r; bigSpd[vsrc] = r; ov.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('on', +x.dataset.spd === r)); syncBgm(); };
         ov.querySelectorAll('[data-spd]').forEach(x => x.onclick = () => setSpd(+x.dataset.spd));
         if (bigSpd[vsrc]) setSpd(bigSpd[vsrc]);
-        mv.addEventListener('loadedmetadata', () => { if (bigSpd[vsrc]) { mv.defaultPlaybackRate = mv.playbackRate = bigSpd[vsrc]; } });   // 換成整支下載的版本後保持速度
+        mv.addEventListener('loadedmetadata', () => { if (bigSpd[vsrc]) { mv.defaultPlaybackRate = mv.playbackRate = bigSpd[vsrc]; } });
+        mv._seek = x => { if (mv.readyState >= 1 && canSeek(x)) mv.currentTime = x; else mv._want = x; }; mv._spd = setSpd;
+        if (projOn) { mv.muted = true; if (bgm) bgm.muted = true; }   // 簡報者檢視：這台只看畫面，聲音由大螢幕出
+        if (projOn || PRES_PROJ) ['play', 'pause', 'seeked', 'ratechange'].forEach(ev => mv.addEventListener(ev, presVid));   // 換成整支下載的版本後保持速度
         mv.ontimeupdate = () => { const t = mv.currentTime; let k = -1; (((BIG_VIDS[slideKey] || {}).tabs ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : BIG_VIDS[slideKey]) || { chaps: [] }).chaps.forEach((c, i) => { if (t >= c[0] - .3) k = i; }); bs.forEach((b, i) => b.classList.toggle('on', i === k)); }; }
       if (slideKey === 'demo') bigDemoWire(ov);
       bigFitChs(); requestAnimationFrame(bigFitChs);
@@ -4660,7 +4674,7 @@
       const lvT = (BIG_VIDS[slideKey] && BIG_VIDS[slideKey].tabs) ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : null;
       if (lvT && lvT.live && lvT.liff) liveLoginWire($('ps-live'), lvT.live, lvT.liff);
       const lv = $('ps-live'); if (lv) { const fw = lv.parentElement, fit = () => { const sc = fw.clientWidth / 390; lv.style.height = (fw.clientHeight / sc) + 'px'; lv.style.transform = `scale(${sc})`; }; fit(); requestAnimationFrame(fit); addEventListener('resize', fit); }
-      ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); });
+      ov.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { bigTab[slideKey] = +b.dataset.btab; ov.dataset.page = ''; renderBigDraw(); presSend(); });
       if (slideKey === 'bind') { bigFitBind(); try { document.fonts.ready.then(bigFitBind); } catch (e) {}
         const mb = $('bd-map'); if (mb) { mb.onclick = () => bigMapP ? bigMapOpen() : bigMapLoad().then(bigMapOpen); if (!bigMapSvg) bigMapLoad(); }
         setTimeout(bigBindFx, 400); }
