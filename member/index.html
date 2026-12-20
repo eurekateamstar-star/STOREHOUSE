@@ -4308,7 +4308,7 @@
   }
   function presVid(ev) {   // 影片播放、暫停、跳段、換速度 → 另一個視窗跟著做
     const mv = ev && ev.target; if (!mv || !PRES_CH || !bigEid || presRemote || (mv._rem && Date.now() - mv._rem < 700)) return;
-    PRES_CH.postMessage({ t: 'vid', eid: bigEid, page: bigPage, tab: bigTab[BIG_SLIDES[bigPage]] || 0, time: mv._want != null ? mv._want : mv.currentTime, paused: mv.paused, rate: mv.playbackRate });
+    PRES_CH.postMessage({ t: 'vid', eid: bigEid, page: bigPage, tab: bigTab[BIG_SLIDES[bigPage]] || 0, idx: [...document.querySelectorAll('#big-ov video')].indexOf(mv), time: mv._want != null ? mv._want : mv.currentTime, paused: mv.paused, rate: mv.playbackRate });
   }
   function presApply(m) {
     presRemote = true;
@@ -4322,9 +4322,9 @@
     else if (m.t === 'ready' && projOn && m.eid === bigEid) { projSeen = true; presSend(); projRender(); }
     else if (m.t === 'close' && PRES_PROJ) { try { window.close(); } catch (e) {} }
     else if (m.t === 'vid' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn) && m.page === bigPage && (bigTab[BIG_SLIDES[bigPage]] || 0) === (m.tab || 0)) {
-      const mv = $('ps-mv'); if (!mv) return; mv._rem = Date.now();
-      if (m.rate && mv._spd && Math.abs(mv.playbackRate - m.rate) > .01) mv._spd(m.rate);
-      if (Math.abs((mv.currentTime || 0) - m.time) > .8 && mv._seek) mv._seek(m.time);
+      const mv = document.querySelectorAll('#big-ov video')[m.idx >= 0 ? m.idx : 0]; if (!mv) return; mv._rem = Date.now();
+      if (m.rate && Math.abs(mv.playbackRate - m.rate) > .01) { if (mv._spd) mv._spd(m.rate); else mv.playbackRate = m.rate; }
+      if (Math.abs((mv.currentTime || 0) - m.time) > .8) { if (mv._seek) mv._seek(m.time); else try { mv.currentTime = m.time; } catch (e) {} }
       if (m.paused) { if (!mv.paused) mv.pause(); } else if (mv.paused) mv.play().catch(() => {});
     }
   };
@@ -4637,6 +4637,7 @@
       ov.dataset.page = slideKey; bigCurPop = null;
       ov.innerHTML = `<style>#big-ov{position:fixed;inset:0;z-index:20000;overflow:hidden;background:#fdf6f2}${BIG_SLIDE_CSS}</style>${bigSlideHTML(slideKey, eid)}${bigNav()}<button class="ps-x" id="bg-x">✕ 關閉（Esc）</button>${bigZoomHTML()}`;
       $('bg-x').onclick = closeBigDraw; bigNavWire(ov);
+      if (projOn || PRES_PROJ) ov.querySelectorAll('video:not(#ps-mv)').forEach(v => { if (projOn) v.muted = true; ['play', 'pause', 'seeked', 'ratechange'].forEach(e => v.addEventListener(e, presVid)); });
       mfFit(); { const wb = ov.querySelector('[data-wsp]'); if (wb) wb.onclick = wspEdit; const st = ov.querySelector('.mf-st'); if (st) { if (st.querySelector('.stp')) st.insertAdjacentHTML('beforeend', '<div class="mf-hint">點一下 / → 下一步 ▸</div>'); st.onclick = e => { if (e.target.closest('button,input,a')) return; bigGo(1); }; } }
       ov.querySelectorAll('[data-cnt]').forEach(el => { const n = +el.dataset.cnt, t0 = performance.now() + 700; const f = t => { const q = Math.min(1, Math.max(0, (t - t0) / 700)); el.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       ov.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => bigZoomSet(true)); $('ps-zoom').onclick = () => bigZoomSet(false);
