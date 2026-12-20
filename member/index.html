@@ -3930,8 +3930,9 @@
       <div class="pm-rank">${rank.map(([c, g], i) => `<button data-c="${esc(c)}"><i>${i + 1}</i>${esc(c)}<b>${g.length}</b><span style="width:${Math.round(g.length / rank[0][1].length * 100)}%"></span></button>`).join('')}</div></div>
       <svg viewBox="0 0 ${M.W} ${M.H}" class="pm-svg">${svg}</svg></div><button class="pm-x">✕ 關閉（Esc）</button>`;
     ov.appendChild(f);
-    const pick = c => f.querySelectorAll('[data-c]').forEach(e => e.classList.toggle('on', e.dataset.c === c));
-    f.onclick = ev => { if (ev.target.closest('.pm-x') || ev.target === f) return f.remove(); const c = ev.target.closest('[data-c]'); if (c) pick(c.dataset.c); };
+    const pick = c => f.querySelectorAll('[data-c]').forEach(e => e.classList.toggle('on', e.dataset.c === c)); f._pick = pick;
+    f.onclick = ev => { if (ev.target.closest('.pm-x') || ev.target === f) { f.remove(); presSend(); return; } const c = ev.target.closest('[data-c]'); if (c) { pick(c.dataset.c); presSend(); } };
+    presSend();
   }
   const bigVidBlobs = new Map();
   function bigVidBlob(src) { if (!bigVidBlobs.has(src)) bigVidBlobs.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { bigVidBlobs.delete(src); throw e; })); return bigVidBlobs.get(src); }
@@ -3939,7 +3940,7 @@
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if (projOn) { projEnd(); return; } if ($('wsp-edf')) { $('wsp-edf').remove(); return; } if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if ($('ps-map')) { $('ps-map').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if (projOn) { projEnd(); return; } if ($('wsp-edf')) { $('wsp-edf').remove(); return; } if ($('ps-lvf')) { $('ps-lvf').remove(); presSend(); return; } if ($('ps-map')) { $('ps-map').remove(); presSend(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { const ch = bigZoom !== on; bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); if (ch) presSend(); }
   function bigGo(d) { if (!bigEid) return; if (d > 0 && mfStep()) { presSend(); return; } const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); presSend(); }
   document.addEventListener('keydown', e => {
@@ -4308,7 +4309,7 @@
   function presSend() {
     if (projOn) projRender();
     if (!PRES_CH || presRemote || !bigEid || !(PRES_PROJ || projOn)) return;
-    PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0], tab: bigTab[BIG_SLIDES[bigPage]] || 0, zoom: !!bigZoom });
+    PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0], tab: bigTab[BIG_SLIDES[bigPage]] || 0, zoom: !!bigZoom, map: $('ps-map') ? ((($('ps-map').querySelector('[data-c].on') || {}).dataset || {}).c || '') : null, lvf: !!$('ps-lvf') });
   }
   // 聲音：大螢幕視窗的影片要從哪個喇叭出來（電腦喇叭 / 投影機・電視 HDMI）、音量多大；設定存在這台電腦
   let projSinks = null;
@@ -4331,7 +4332,11 @@
   function presApply(m) {
     presRemote = true;
     try { const tk = BIG_SLIDES[m.page], tabCh = BIG_VIDS[tk] && BIG_VIDS[tk].tabs && (bigTab[tk] || 0) !== (m.tab || 0); if (tabCh) bigTab[tk] = m.tab || 0;
-      if (m.page !== bigPage || tabCh) { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, m.page)); const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); } let g = 0; while (mfStepInfo()[0] < m.step && g++ < 30 && mfStep()); if (!!m.zoom !== !!bigZoom) bigZoomSet(!!m.zoom); }
+      if (m.page !== bigPage || tabCh) { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, m.page)); const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); } let g = 0; while (mfStepInfo()[0] < m.step && g++ < 30 && mfStep()); if (!!m.zoom !== !!bigZoom) bigZoomSet(!!m.zoom);
+      if (m.map === null) { const f = $('ps-map'); if (f) f.remove(); }
+      else if (m.map !== undefined) { const go = () => { if (!$('ps-map')) bigMapOpen(); const f = $('ps-map'); if (f && f._pick) f._pick(m.map); };
+        if (bigMapP) go(); else if (typeof bigMapLoad === 'function') bigMapLoad().then(() => { presRemote = true; try { go(); } finally { presRemote = false; } }); }
+      if (!m.lvf) { const f = $('ps-lvf'); if (f) f.remove(); } else if (!$('ps-lvf')) { const b = document.querySelector('#big-ov [data-livefull]'); if (b) b.click(); } }
     finally { presRemote = false; } if (projOn) projRender();
   }
   if (PRES_CH) PRES_CH.onmessage = ev => {
@@ -4737,7 +4742,7 @@
       ov.querySelectorAll('[data-livefull]').forEach(b => b.onclick = () => {   // 進香島：切成電腦版全螢幕（另一個框，用電腦版版面），按鈕或 Esc 回到簡報
         const f = document.createElement('div'); f.className = 'ps-lvf'; f.id = 'ps-lvf';
         f.innerHTML = `<iframe src="${b.dataset.livefull}" title="全螢幕" allow="autoplay; fullscreen"></iframe><button>✕ 回到簡報（Esc）</button>`;
-        ov.appendChild(f); f.querySelector('button').onclick = () => f.remove();
+        ov.appendChild(f); f.querySelector('button').onclick = () => { f.remove(); presSend(); }; presSend();
         const d = document.documentElement; if (!bigIsFs()) try { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {}
       });
       const lvT = (BIG_VIDS[slideKey] && BIG_VIDS[slideKey].tabs) ? BIG_VIDS[slideKey].tabs[bigTab[slideKey] || 0] : null;
