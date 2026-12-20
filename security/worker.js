@@ -69,7 +69,7 @@ async function handleReq(req, env, ctx) {
 
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     // 限速（防止有人寫程式狂打，把免費額度灌爆）：每個 IP 每分鐘上限；LINE webhook 不限
-    if (req.method === 'POST') { const pth = new URL(req.url).pathname, ip = req.headers.get('CF-Connecting-IP') || '';
+    if (req.method === 'POST') { const pth = new URL(req.url).pathname, ip = (req.headers.get('CF-Worker') && req.headers.get('X-Bst-Client-IP')) || req.headers.get('CF-Connecting-IP') || '';
       if (ip && pth !== '/webhook') try {
         const pub = ['/edu-hit', '/views', '/usage', '/guardian-no', '/guardian-img', '/'].includes(pth);
         const L = pub ? env.RL_PUB : env.RL;
