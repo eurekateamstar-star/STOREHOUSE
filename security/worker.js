@@ -71,7 +71,7 @@ async function handleReq(req, env, ctx) {
     // 限速（防止有人寫程式狂打，把免費額度灌爆）：每個 IP 每分鐘上限；LINE webhook 不限
     if (req.method === 'POST') { const pth = new URL(req.url).pathname, ip = (req.headers.get('CF-Worker') && req.headers.get('X-Bst-Client-IP')) || req.headers.get('CF-Connecting-IP') || '';
       if (ip && pth !== '/webhook') try {
-        const pub = ['/edu-hit', '/views', '/usage', '/guardian-no', '/guardian-img', '/'].includes(pth);
+        const pub = ['/edu-hit', '/views', '/usage', '/guardian-no', '/guardian-img', '/', '/refer'].includes(pth);
         const L = pub ? env.RL_PUB : env.RL;
         if (L && !(await L.limit({ key: (pub ? pth : 'all') + '|' + ip })).success) { mAdd('route', '限速擋下 ' + pth, 1);
           return new Response(JSON.stringify({ error: '太頻繁了，請稍後再試' }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': '60' } }); }
@@ -214,6 +214,7 @@ async function handleReq(req, env, ctx) {
     if (path === '/wh-members') return whMembersRoute(req, env, json);
     if (path === '/whtake') return whTakeRoute(req, env, json);
     if (path === '/edu-hit') return eduHitRoute(req, env, json);
+    if (path === '/refer') return referRoute(req, env, json);
     if (path === '/edu-stats') return eduStatsRoute(req, env, json);
     if (path === '/views') return viewsRoute(req, env, json);
     if (path === '/usage') return usageRoute(req, env, json);
@@ -1487,6 +1488,31 @@ async function viewsRoute(req, env, json) {
   const p = typeof b.p === 'string' && /^[a-z0-9_-]{1,20}$/.test(b.p) ? b.p : '';
   if (!p) return json({ error: 'bad page' }, 400);
   try { return json(await locHub(env).viewsHit(p, !!b.n, !!b.u)); } catch (e) { return json({ error: 'failed' }, 500); }
+}
+// ===== 新進團員推薦函：推薦人姓名要在團員名冊上才收件（名冊不外流，只回「有／沒有」） =====
+const REF_INFORM_K = ['mission', 'uniform', 'fee', 'training', 'duty', 'fitness', 'rules'], REF_DECL_K = ['explained', 'understood', 'mentor', 'consent'];
+async function referRoute(req, env, json) {
+  try {
+    const b = await req.json().catch(() => ({}));
+    const str = (k, n, req1) => { const v = typeof b[k] === 'string' ? b[k].trim() : ''; if (v.length > n || (req1 && !v)) throw new Error('bad ' + k); return v; };
+    const yn = k => { const v = str(k, 4, true); if (v !== '有' && v !== '沒有') throw new Error('bad ' + k); return v; };
+    const allTrue = (m, keys) => { if (!m || typeof m !== 'object') return false; const o = {}; for (const k of keys) { if (m[k] !== true) return false; o[k] = true; } return o; };
+    const age = Number(b.age); if (!Number.isInteger(age) || age < 16 || age > 90) return json({ ok: false, error: '年齡不正確' }, 400);
+    const inform = allTrue(b.inform, REF_INFORM_K), declare = allTrue(b.declare, REF_DECL_K);
+    if (!inform || !declare) return json({ ok: false, error: '告知確認及聲明都要勾選' }, 400);
+    const d = { refName: str('refName', 20, true), name: str('name', 20, true), age, contact: str('contact', 40, true), job: str('job', 300, true), health: str('health', 300, true),
+      pilgrim: yn('pilgrim'), pilgrimNote: str('pilgrimNote', 100), walk: yn('walk'), walkNote: str('walkNote', 100), medical: yn('medical'), certExp: str('certExp', 300),
+      whyRecommend: str('whyRecommend', 500, true), character: str('character', 500, true), whyFit: str('whyFit', 500, true), inform, declare, status: 'pending' };
+    const tok = await saToken(env);
+    const roster = (await memo('roster', 300e3, () => fsList(tok, 'member_roster'))).filter(x => !x.left);
+    const me = roster.find(x => normName(x.name) && normName(x.name) === normName(d.refName));
+    if (!me) return json({ ok: false, code: 'notMember', error: '推薦人姓名不在團員名冊上' }, 400);
+    d.refRosterId = me.id;
+    const fields = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, tv(v)])); fields.createdAt = { timestampValue: new Date().toISOString() };
+    const r = await fetch(`${FS}/roster_referrals`, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) });
+    if (!r.ok) throw new Error('write ' + r.status);
+    return json({ ok: true });
+  } catch (e) { return json({ ok: false, error: /^bad /.test(e.message) ? '有欄位沒填好' : '送出失敗，請稍後再試' }, /^bad /.test(e.message) ? 400 : 500); }
 }
 async function eduHitRoute(req, env, json) {
   try {

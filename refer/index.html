@@ -83,6 +83,7 @@
   .sec-err { display: none; color: var(--red); font-size: 12px; font-weight: 700; margin: -2px 2px 12px; }
   .sec-err.on { display: block; }
 </style>
+<script src="../wfix.js?v=1"></script>
 <script src="/usage.js" data-page="refer"></script>
 <script>window.bstUsage && bstUsage.clicks({ '#btn-submit': 'refer_submit' });</script>
 </head>
@@ -98,7 +99,7 @@
   <form id="f" novalidate>
     <div class="card">
       <h2>🙋 推薦人</h2>
-      <div class="field"><label>推薦人姓名<span class="req">*</span><span class="hint">請填名冊上的本名</span></label><input name="refName" maxlength="20" autocomplete="name"><div class="err">請填寫推薦人姓名</div></div>
+      <div class="field"><label>推薦人姓名<span class="req">*</span><span class="hint">請填名冊上的本名</span></label><input name="refName" maxlength="20" autocomplete="name"><div class="err" id="err-refName">請填寫推薦人姓名</div></div>
     </div>
 
     <div class="card">
@@ -174,17 +175,7 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-  const app = initializeApp({
-    apiKey: "AIzaSyA_5hmnIBCeLszWW8kIjgOZelv-c6-ALfY",
-    authDomain: "linebot-firebase-b1242.firebaseapp.com",
-    projectId: "linebot-firebase-b1242",
-    storageBucket: "linebot-firebase-b1242.firebasestorage.app",
-    messagingSenderId: "1002268658683",
-    appId: "1:1002268658683:web:739adcd7819f8c9393595e"
-  });
-  const db = getFirestore(app);
+  const API = 'https://bst-auth.eurekateamstar.workers.dev/refer';
   const $ = id => document.getElementById(id);
   const f = $('f');
   const toast = (m, ms = 2200) => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); };
@@ -193,6 +184,7 @@
     box.querySelectorAll('.chip').forEach(x => x !== c && x.classList.remove('on')); c.classList.add('on'); box.parentElement.classList.remove('bad');
   }));
   f.querySelectorAll('input,textarea').forEach(i => i.addEventListener('input', () => i.closest('.field') && i.closest('.field').classList.remove('bad')));
+  f.elements.refName.addEventListener('input', () => { $('err-refName').textContent = '請填寫推薦人姓名'; });
   f.querySelectorAll('.chk input').forEach(i => i.addEventListener('change', () => { i.closest('.chk').classList.remove('bad'); }));
   const chip = k => { const c = document.querySelector(`[data-chips="${k}"] .chip.on`); return c ? c.textContent : ''; };
   const checks = id => Object.fromEntries([...document.querySelectorAll(`#${id} input`)].map(i => [i.dataset.k, i.checked]));
@@ -216,13 +208,18 @@
 
     const btn = $('btn-submit'); btn.disabled = true; btn.textContent = '送出中…';
     try {
-      await addDoc(collection(db, 'roster_referrals'), {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         refName: v('refName'), name: v('name'), age, contact: v('contact'), job: v('job'), health: v('health'),
         pilgrim: chip('pilgrim'), pilgrimNote: v('pilgrimNote'), walk: chip('walk'), walkNote: v('walkNote'), medical: chip('medical'), certExp: v('certExp'),
         whyRecommend: v('whyRecommend'), character: v('character'), whyFit: v('whyFit'),
         inform: checks('sec-inform'), declare: checks('sec-declare'),
-        status: 'pending', createdAt: serverTimestamp(),
-      });
+      }) });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) {
+        btn.disabled = false; btn.textContent = '送出推薦函';
+        if (j.code === 'notMember') { const fl = f.elements.refName.closest('.field'); $('err-refName').textContent = '團員名冊上找不到這個名字，請填名冊上的本名（全名）'; fl.classList.add('bad'); fl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('推薦人不在團員名冊上', 3000); }
+        return toast(j.error || '送出失敗，請稍後再試', 3000);
+      }
       f.classList.add('hidden'); $('done').classList.remove('hidden');
       $('done-name').textContent = `${v('refName')}，謝謝你推薦「${v('name')}」！`;
       window.scrollTo(0, 0);
