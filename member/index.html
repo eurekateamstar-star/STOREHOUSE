@@ -4310,6 +4310,20 @@
     if (!PRES_CH || presRemote || !bigEid || !(PRES_PROJ || projOn)) return;
     PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0], tab: bigTab[BIG_SLIDES[bigPage]] || 0 });
   }
+  // 聲音：大螢幕視窗的影片要從哪個喇叭出來（電腦喇叭 / 投影機・電視 HDMI）、音量多大；設定存在這台電腦
+  let projSinks = null;
+  const sinkGet = () => { try { return localStorage.getItem('bstSink') || ''; } catch (e) { return ''; } };
+  const volGet = () => { try { const v = localStorage.getItem('bstVol'); return v == null ? 1 : +v; } catch (e) { return 1; } };
+  function projAudio() {   // 大螢幕視窗：套用喇叭和音量
+    if (!PRES_PROJ) return; const id = sinkGet(), v = volGet();
+    document.querySelectorAll('#big-ov video, #big-ov audio').forEach(el => { try { if (el.setSinkId && el.sinkId !== id) el.setSinkId(id).catch(() => {}); } catch (e) {} if (el.id !== 'ps-mv' || !$('ps-bgm')) el.volume = v; });
+    const bgm = $('ps-bgm'), mv = $('ps-mv'); if (bgm && mv) { mv.volume = v; bgm.volume = v; }
+  }
+  async function projLoadSinks(ask) {
+    try { if (ask) { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); }
+      projSinks = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch (e) { projSinks = projSinks || []; }
+    projRender();
+  }
   function presVid(ev) {   // 影片播放、暫停、跳段、換速度 → 另一個視窗跟著做
     const mv = ev && ev.target; if (!mv || !PRES_CH || !bigEid || presRemote || (mv._rem && Date.now() - mv._rem < 700)) return;
     PRES_CH.postMessage({ t: 'vid', eid: bigEid, page: bigPage, tab: bigTab[BIG_SLIDES[bigPage]] || 0, idx: [...document.querySelectorAll('#big-ov video')].indexOf(mv), time: mv._want != null ? mv._want : mv.currentTime, paused: mv.paused, rate: mv.playbackRate });
@@ -4325,6 +4339,7 @@
     if (m.t === 'sync' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn)) { if (projOn) projSeen = true; presApply(m); }
     else if (m.t === 'ready' && projOn && m.eid === bigEid) { projSeen = true; presSend(); projRender(); }
     else if (m.t === 'ctl-ready' && PRES_PROJ && m.eid === bigEid) presSend();
+    else if (m.t === 'audio' && PRES_PROJ) projAudio();
     else if (m.t === 'close' && PRES_PROJ) { if (projMain) { projMain = false; PRES_PROJ = false; const c = $('proj-css'); if (c) c.remove(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} } else { try { window.close(); } catch (e) {} } }
     else if (m.t === 'vid' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn) && m.page === bigPage && (bigTab[BIG_SLIDES[bigPage]] || 0) === (m.tab || 0)) {
       const mv = document.querySelectorAll('#big-ov video')[m.idx >= 0 ? m.idx : 0]; if (!mv) return; mv._rem = Date.now();
@@ -4340,6 +4355,7 @@
     #pres-ctl .h{display:flex;justify-content:space-between;font-size:14px;opacity:.8}#pres-ctl .w{background:#F28C28;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.5}
     #pres-ctl .lb{font-size:12px;opacity:.6;margin-top:8px}#pres-ctl .cur{font-size:22px;font-weight:900}#pres-ctl .st{font-size:14px;color:#FFD45C;min-height:20px}#pres-ctl .nx{font-size:16px;font-weight:700;opacity:.9}
     #pres-ctl .bt{display:flex;gap:10px;margin-top:12px}#pres-ctl button{border:none;border-radius:12px;font:inherit;font-weight:900;cursor:pointer}#pres-ctl .bt button{flex:1;height:70px;font-size:28px;background:#fff;color:#22335A}#pres-ctl .bt .go{flex:2;background:#F28C28;color:#fff}
+    #pres-ctl .vol{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}#pres-ctl .vol input{flex:1;accent-color:#F28C28}
     #pres-ctl select{margin-top:10px;border-radius:10px;padding:8px;font:inherit;font-size:14px}#pres-ctl .ft{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:12px}#pres-ctl .ft button{padding:10px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}#pres-ctl .tip{font-size:12px;opacity:.55;text-align:center}
     #pres-notes{position:fixed;left:1.5vw;width:68vw;top:calc(4vh + 68vh + 2.2vh);bottom:4vh;z-index:21000;display:flex;flex-direction:column;background:#22335A;border-radius:14px;padding:10px 14px 12px;box-sizing:border-box;font-family:"Noto Sans TC",sans-serif}
     #pres-notes .nh{display:flex;justify-content:space-between;color:#FFD45C;font-size:13px;font-weight:800;margin-bottom:6px}#pres-notes .nh span{color:#9fb0d6;font-weight:600}
@@ -4403,11 +4419,18 @@
       <div class="lb">下一頁</div><div class="nx">${nk ? esc(PRES_NAME[nk] || nk) : '（最後一頁）'}</div>
       <div class="bt"><button data-pg="-1">◀</button><button class="go" data-pg="1">▶</button></div>
       <select id="pc-jump">${BIG_SLIDES.map((x, i) => `<option value="${i}" ${i === bigPage ? 'selected' : ''}>${i + 1}. ${esc(PRES_NAME[x] || x)}</option>`).join('')}</select>
+      <div class="lb">🔊 大螢幕的聲音從哪裡出來</div>
+      <select id="pc-sink">${(() => { const id = sinkGet(), L = projSinks || [], named = L.some(d => d.label);
+        return `<option value="">系統預設喇叭</option>` + L.filter(d => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications').map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === id ? 'selected' : ''}>${esc(d.label || '喇叭 ' + (i + 1))}</option>`).join('') + (named ? '' : '<option value="__ask">🔍 顯示喇叭名稱（會詢問麥克風權限，只用來讀名稱）</option>'); })()}</select>
+      <div class="vol"><span>🔈</span><input id="pc-vol" type="range" min="0" max="1" step="0.05" value="${volGet()}"><span>🔊</span></div>
       <div class="ft"><button data-pc="hide">縮小（大螢幕不受影響）</button><button data-pc="end">結束投影</button></div>
       <div class="tip">簡報筆、← → 也可以翻頁（這個視窗要在前面）</div>`;
     c.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => bigGo(+b.dataset.pg));
     $('pc-jump').onchange = e => { bigPage = +e.target.value; renderBigDraw(); presSend(); };
     c.querySelector('[data-pc="end"]').onclick = projEnd;
+    if (projSinks === null && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) { projSinks = []; projLoadSinks(false); }
+    $('pc-sink').onchange = e => { const v = e.target.value; if (v === '__ask') { projLoadSinks(true); return; } try { localStorage.setItem('bstSink', v); } catch (x) {} PRES_CH && PRES_CH.postMessage({ t: 'audio' }); toast('🔊 已切換大螢幕的喇叭'); };
+    $('pc-vol').oninput = e => { try { localStorage.setItem('bstVol', e.target.value); } catch (x) {} PRES_CH && PRES_CH.postMessage({ t: 'audio' }); };
     c.querySelector('[data-pc="hide"]').onclick = () => {
       ['pres-bg', 'pres-ctl', 'pres-notes'].forEach(id => { const x = $(id); if (x) x.style.display = 'none'; }); $('big-ov').style.visibility = 'hidden';
       let m = $('pres-mini'); if (!m) { m = document.createElement('button'); m.id = 'pres-mini'; m.textContent = '🖥 回到簡報者檢視'; document.body.appendChild(m); }
@@ -4662,6 +4685,7 @@
       ov.dataset.page = slideKey; bigCurPop = null;
       ov.innerHTML = `<style>#big-ov{position:fixed;inset:0;z-index:20000;overflow:hidden;background:#fdf6f2}${BIG_SLIDE_CSS}</style>${bigSlideHTML(slideKey, eid)}${bigNav()}<button class="ps-x" id="bg-x">✕ 關閉（Esc）</button>${bigZoomHTML()}`;
       $('bg-x').onclick = closeBigDraw; bigNavWire(ov);
+      if (PRES_PROJ) setTimeout(projAudio, 0);
       if (projOn || PRES_PROJ) ov.querySelectorAll('video:not(#ps-mv)').forEach(v => { if (projOn) v.muted = true; ['play', 'pause', 'seeked', 'ratechange'].forEach(e => v.addEventListener(e, presVid)); });
       mfFit(); { const wb = ov.querySelector('[data-wsp]'); if (wb) wb.onclick = wspEdit; const st = ov.querySelector('.mf-st'); if (st) { if (st.querySelector('.stp')) st.insertAdjacentHTML('beforeend', '<div class="mf-hint">點一下 / → 下一步 ▸</div>'); st.onclick = e => { if (e.target.closest('button,input,a')) return; bigGo(1); }; } }
       ov.querySelectorAll('[data-cnt]').forEach(el => { const n = +el.dataset.cnt, t0 = performance.now() + 700; const f = t => { const q = Math.min(1, Math.max(0, (t - t0) / 700)); el.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
