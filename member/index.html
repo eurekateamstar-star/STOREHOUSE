@@ -616,6 +616,11 @@
         <div><b>📝 新人申請表</b><div class="sub">把連結傳給新人填寫，送出後會出現在這裡等你審核。</div></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="sbtn" id="btn-app-copy">🔗 複製連結</button><button class="sbtn violet" id="btn-app-open">開啟表單</button></div>
       </div>
+      <div class="app-bar card">
+        <div><b>📨 新進團員推薦函</b><div class="sub">由現有團員推薦親友，送出後由幹部及團長評估；通過後才請被推薦人填新人申請表。</div></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="sbtn" id="btn-ref-copy">🔗 複製連結</button><button class="sbtn violet" id="btn-ref-open">開啟表單</button></div>
+      </div>
+      <div id="ref-list"></div>
       <div id="app-list"></div>
       <div id="chg-list"></div>
       <div id="pending-list"></div>
@@ -682,7 +687,7 @@
 <div class="dlg-bg" id="dlg-bg">
   <div class="dlg">
     <h4 id="dlg-title"></h4>
-    <p id="dlg-msg"></p>
+    <p id="dlg-msg" style="white-space:pre-wrap;word-break:break-all"></p>
     <textarea class="inp hidden" id="dlg-input" rows="1" style="resize:vertical;font:inherit"></textarea>
     <div class="row2"><button class="btn ghost" id="dlg-no">取消</button><button class="btn" id="dlg-yes">確定</button></div>
   </div>
@@ -777,6 +782,8 @@
   const setRoster = L => { rosterAll = L; rosterCache = L.filter(r => !r.left); rosterLeft = L.filter(r => r.left); };
   let adminOn = false, usersCache = [], rosterCache = [], usersUnsub = null, rosterUnsub = null, appsCache = [], appsUnsub = null;
   const JOIN_URL = 'https://tsushin-buishatun.pages.dev/join/';
+  const REFER_URL = 'https://tsushin-buishatun.pages.dev/refer/';
+  let refsCache = [], refsUnsub = null;
 
   // ---------- 小工具 ----------
   function toast(msg, ms) {
@@ -1154,6 +1161,7 @@
       usersCache = s.docs.map(d => ({ id: d.id, ...d.data() }));
       updateAdminDot(); if (adminOn) renderAdmin(); if (bigEid && BIG_SLIDES[bigPage] === 'bind') renderBigDraw();
     }, () => { usersUnsub = null; retryAdminWatch(); });
+    if (!refsUnsub) refsUnsub = onSnapshot(collection(db, 'roster_referrals'), s => { refsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); updateAdminDot(); if (adminOn) renderAdmin(); }, () => { refsUnsub = null; });
     if (!appsUnsub) appsUnsub = onSnapshot(collection(db, 'roster_applications'), s => {
       appsCache = s.docs.map(d => ({ id: d.id, ...d.data() }));
       updateAdminDot(); if (adminOn) renderAdmin();
@@ -1221,7 +1229,7 @@
     usersLive = false; rosterLive = false;
   }
   function updateAdminDot() {
-    const n = usersLive ? usersCache.filter(u => (u.status || 'pending') === 'pending').length + appsCache.filter(a => a.status === 'pending').length + rosterCache.filter(unseen).length
+    const n = usersLive ? usersCache.filter(u => (u.status || 'pending') === 'pending').length + appsCache.filter(a => a.status === 'pending').length + refsCache.filter(r => r.status === 'pending').length + rosterCache.filter(unseen).length
       : pendUsersB.length + pendAppsB.length;
     $('admin-dot').textContent = n; $('admin-dot').classList.toggle('hidden', !n);
   }
@@ -1232,7 +1240,7 @@
     const pend = usersCache.filter(u => (u.status || 'pending') === 'pending');
     $('st-roster').textContent = (rosterLive || rosterCache.length) ? rosVis().length : '…';
     $('st-bound').textContent = (rosterLive || rosterCache.length) ? rosVis().filter(r => r.boundUserId).length : '…';
-    const pendApps = appsCache.filter(a => a.status === 'pending').length + usersCache.filter(u => u.idChangeReq && u.idChangeReq.status === 'pending').length;
+    const pendApps = appsCache.filter(a => a.status === 'pending').length + refsCache.filter(r => r.status === 'pending' || r.status === 'review').length + usersCache.filter(u => u.idChangeReq && u.idChangeReq.status === 'pending').length;
     $('st-pending').textContent = pend.length + pendApps;
     $('st-users').textContent = (usersLive || usersCache.length) ? usersCache.filter(u => u.status === 'approved' && !devOff(u)).length : '…';
     { const n = rosterCache.filter(unseen).length; $('tab-roster-c').textContent = n; $('tab-roster-c').classList.toggle('hidden', !n); }
@@ -1368,7 +1376,7 @@
       ${opts.map((d, i) => `<option value="${i ? d : ''}" ${(usDay || '') === (i ? d : '') ? 'selected' : ''}>${i ? d.slice(5).replace('-', '/') : '今天'}</option>`).join('')}</select></div>`; };
   const RDP = { me: '團員專區', wa: '倉庫管理', re: '救護紀錄表', at: '出席調查表單' };
   const RDC = { users: '帳號資料', member_roster: '名冊', events: '出席調查', events_responses: '出席回覆', events_admin: '排班／抽籤', warehouse_items: '倉庫物品', warehouse_boxes: '倉庫箱子', warehouse_logs: '進出紀錄',
-    records: '救護紀錄', roster_applications: '新人申請', settings: '設定', meta: '系統設定', usage_daily: '使用統計', usage_meta: '使用統計' };
+    records: '救護紀錄', roster_applications: '新人申請', roster_referrals: '推薦函', settings: '設定', meta: '系統設定', usage_daily: '使用統計', usage_meta: '使用統計' };
   const rdL = k => { const m = k.match(/^rd_([a-z]{2})_(.+)$/); return m ? `${RDP[m[1]] || m[1]}・${RDC[m[2]] || m[2]}` : k; };
   function usBrowserReads() {
     if (!usData) { if (!usBusy && !usErr) loadUsage(); return '<div class="us-h">瀏覽器讀取：誰讀的</div><div class="us-empty">讀取中…</div>'; }
@@ -1733,6 +1741,63 @@
       return { r, mId, mName, mBday, score: mId * 2 + mName + mBday };
     }).filter(c => c.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
   }
+  // ===== 新進團員推薦函：評估中 / 通過（請被推薦人填新人申請表）/ 不通過 =====
+  const REF_INFORM = [['mission', '成立理念、服務宗旨及團隊文化'], ['uniform', '團服規定及團隊資產管理'], ['fee', '團費繳交及相關費用'], ['training', '行前教育訓練參與要求'], ['duty', '進香執勤方式、工作分配及作息'], ['fitness', '長時間徒步的體能需求與配合'], ['rules', '團隊管理規章及成員責任']];
+  const REF_ST = { pending: ['🆕 新推薦', '#d97706'], review: ['🕒 評估中', '#2563eb'], approved: ['✅ 評估通過', '#16a34a'], rejected: ['❌ 不通過', '#dc2626'] };
+  function renderRefs() {
+    const el = $('ref-list'); if (!el) return;
+    const sorted = refsCache.slice().sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+    const open = sorted.filter(r => r.status === 'pending' || r.status === 'review'), done = sorted.filter(r => r.status === 'approved' || r.status === 'rejected');
+    const it = (t, v) => v ? `<div>${esc(t)}：<b>${esc(v)}</b></div>` : '';
+    const blk = (t, v) => v ? `<div style="margin:8px 0 0"><div style="font-size:12px;color:var(--sub);font-weight:800">${esc(t)}</div><div style="white-space:pre-wrap;line-height:1.6">${esc(v)}</div></div>` : '';
+    const card = r => {
+      const st = REF_ST[r.status] || REF_ST.pending, inRoster = rosterCache.some(x => (x.name || '').trim() === (r.refName || '').trim());
+      const miss = REF_INFORM.filter(([k]) => !(r.inform || {})[k]);
+      return `<div class="card p-card">
+        <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+          <div style="font-size:17px; font-weight:900;">${esc(r.name || '(未填)')}${r.age ? `<span style="font-size:13px;color:var(--sub);font-weight:700">（${esc(r.age)} 歲）</span>` : ''} <span class="pill" style="background:${st[1]}1a;color:${st[1]}">${st[0]}</span></div>
+          <div style="font-size:12px; color:var(--sub); white-space:nowrap;">${esc(fmtAt(tsMs(r.createdAt)))}</div>
+        </div>
+        <div style="margin:6px 0 2px;font-size:14px">推薦人：<b>${esc(r.refName || '')}</b> ${inRoster ? '<span class="pill" style="background:#dcfce7;color:#166534">✓ 名冊團員</span>' : '<span class="pill red">⚠ 名冊查無此名</span>'}</div>
+        <div class="app-grid">${it('聯絡方式', r.contact)}${it('曾參與白沙屯進香', [r.pilgrim, r.pilgrimNote].filter(Boolean).join('・'))}${it('長途徒步經驗', [r.walk, r.walkNote].filter(Boolean).join('・'))}${it('醫療／護理／救護背景', r.medical)}</div>
+        ${miss.length ? `<div class="pill red" style="margin-top:6px">⚠ 未確認：${esc(miss.map(m => m[1]).join('、'))}</div>` : '<div style="font-size:12px;color:#16a34a;font-weight:800;margin-top:6px">✓ 7 項規章皆已告知・4 項聲明皆已確認</div>'}
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:#7c3aed">看完整推薦函</summary>
+          ${blk('職業及工作背景', r.job)}${blk('健康及體能狀況', r.health)}${blk('相關證照及救護服務經驗', r.certExp)}
+          ${blk('為什麼推薦', r.whyRecommend)}${blk('個性、責任感及團隊合作', r.character)}${blk('為什麼適合醫護團', r.whyFit)}
+          ${r.reviewedBy ? `<div style="margin-top:8px;font-size:12px;color:var(--sub)">評估：${esc(r.reviewedBy)}${r.reviewNote ? `・${esc(r.reviewNote)}` : ''}</div>` : ''}
+        </details>
+        <div class="p-actions">${r.status === 'pending' ? `<button class="sbtn" data-ref-st="review" data-id="${r.id}">🕒 評估中</button>` : ''}
+          ${r.status === 'approved' ? `<button class="sbtn violet" data-ref-join="${r.id}">🔗 傳新人申請表給他</button>` : ''}
+          ${r.status !== 'approved' ? `<button class="sbtn violet" data-ref-st="approved" data-id="${r.id}">✅ 評估通過</button>` : ''}
+          ${r.status !== 'rejected' ? `<button class="sbtn" data-ref-st="rejected" data-id="${r.id}" style="color:#dc2626">❌ 不通過</button>` : ''}</div>
+      </div>`;
+    };
+    el.innerHTML = (open.length ? `<div class="grp-t">📨 推薦函待評估（${open.length}）</div>` + open.map(card).join('') : '')
+      + (done.length ? `<details class="card" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:900">📁 已評估的推薦函（${done.length}）</summary>${done.map(card).join('')}</details>` : '');
+    el.querySelectorAll('[data-ref-st]').forEach(b => b.onclick = e => { e.stopPropagation(); refSetStatus(b.dataset.id, b.dataset.refSt); });
+    el.querySelectorAll('[data-ref-join]').forEach(b => b.onclick = e => { e.stopPropagation(); refSendJoin(refsCache.find(x => x.id === b.dataset.refJoin)); });
+  }
+  async function refSetStatus(id, st) {
+    const r = refsCache.find(x => x.id === id); if (!r) return;
+    let note = '';
+    if (st === 'approved' || st === 'rejected') {
+      const ans = await dialog({ title: st === 'approved' ? `「${r.name}」評估通過？` : `「${r.name}」評估不通過？`, msg: '可以留下評估意見（選填，只有管理員看得到）', input: { placeholder: '評估意見（選填）' }, okText: st === 'approved' ? '通過' : '不通過', danger: st === 'rejected' });
+      if (ans === null) return; note = typeof ans === 'string' ? ans : '';
+    }
+    try { await updateDoc(doc(db, 'roster_referrals', id), { status: st, reviewNote: note, reviewedBy: user.realName || '', reviewedAt: serverTimestamp() }); toast(REF_ST[st][0]); if (st === 'approved') refSendJoin(r); }
+    catch (e) { toast('❌ 操作失敗（請確認 Firestore 規則已發布）'); }
+  }
+  async function refSendJoin(r) {
+    if (!r) return;
+    const msg = `${r.name} 您好，您的醫護團推薦已評估通過！請填寫新人資料，完成建檔：\n${JOIN_URL}`;
+    try { await navigator.clipboard.writeText(msg); } catch (e) {}
+    await dialog({ title: '下一步：請被推薦人填新人申請表', msg: `已複製下面這段訊息，貼給「${r.name}」或推薦人「${r.refName}」即可：\n\n${msg}`, okText: '好' });
+  }
+  $('btn-ref-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(REFER_URL); toast('🔗 已複製推薦函連結'); }
+    catch (e) { await dialog({ title: '新進團員推薦函連結', msg: REFER_URL, okText: '好' }); }
+  };
+  $('btn-ref-open').onclick = () => { try { if (inLine()) { liff.openWindow({ url: REFER_URL, external: true }); return; } } catch (e) {} window.open(REFER_URL, '_blank'); };
   function renderApps() {
     const apps = appsCache.filter(a => a.status === 'pending').sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
     const el = $('app-list');
@@ -1827,7 +1892,7 @@
     } catch (e) { toast('❌ 修改失敗：' + (e.message || e)); }
   }
   function renderPending() {
-    renderApps(); renderChgReqs();
+    renderRefs(); renderApps(); renderChgReqs();
     const list = usersCache.filter(u => (u.status || 'pending') === 'pending').sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
     const el = $('pending-list');
     if (!list.length) { el.innerHTML = '<div class="card empty">🎉 目前沒有待審核的 LINE 帳號</div>'; return; }

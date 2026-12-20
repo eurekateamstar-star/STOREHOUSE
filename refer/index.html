@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#D65A68">
+<title>白沙屯拱天宮醫護團 - 新進團員推薦函</title>
+<meta property="og:title" content="白沙屯拱天宮醫護團｜新進團員推薦函">
+<meta property="og:description" content="由現有團員推薦親友加入，送出後由幹部及團長評估。">
+<style>
+  :root {
+    --primary: #D65A68; --accent: #F08339; --gold: #B68D40;
+    --ink: #1f2430; --sub: #6b7280; --line: #ece7e5;
+    --green: #16a34a; --red: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #f6f3f2; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  body::before { content: ''; position: fixed; top: -20%; left: -20%; width: 80%; height: 70%; z-index: -1;
+    background: radial-gradient(circle, rgba(214,90,104,0.16) 0%, rgba(255,255,255,0) 70%); }
+  body::after { content: ''; position: fixed; bottom: -20%; right: -20%; width: 80%; height: 70%; z-index: -1;
+    background: radial-gradient(circle, rgba(240,131,57,0.14) 0%, rgba(255,255,255,0) 70%); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+
+  .hero { position: relative; overflow: hidden; border-radius: 26px; padding: 26px 22px 22px; color: #fff;
+    background: linear-gradient(135deg, #D65A68 0%, #E97452 55%, #F08339 100%); box-shadow: 0 18px 36px rgba(214,90,104,0.30); }
+  .hero::after { content: ''; position: absolute; right: -70px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,0.11); }
+  .hero::before { content: ''; position: absolute; left: -40px; bottom: -80px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.07); }
+  .hero .org { font-size: 12px; font-weight: 800; letter-spacing: 3px; opacity: 0.9; position: relative; z-index: 1; }
+  .hero h1 { margin: 6px 0 8px; font-size: 28px; font-weight: 900; letter-spacing: 1px; position: relative; z-index: 1; }
+  .hero p { margin: 0; font-size: 14px; line-height: 1.7; opacity: 0.95; position: relative; z-index: 1; }
+  .steps { display: flex; gap: 6px; margin-top: 16px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .steps span { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); }
+
+  .card { background: rgba(255,255,255,0.88); border: 1px solid #fff; border-radius: 22px; box-shadow: 0 10px 30px rgba(31,38,135,0.07);
+    padding: 18px 16px 6px; margin-top: 16px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .card h2 { margin: 0 0 14px; font-size: 15px; font-weight: 900; color: var(--gold); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+  .grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 12px; }
+  .full { grid-column: 1 / -1; }
+  @media (max-width: 420px) { .grid { grid-template-columns: minmax(0,1fr); } }
+
+  .field { margin-bottom: 14px; min-width: 0; }
+  .field label { display: block; font-size: 13px; font-weight: 800; color: #4b5563; margin: 0 0 6px 2px; }
+  .field label .req { color: var(--primary); margin-left: 2px; }
+  .field label .hint { font-weight: 600; color: #9ca3af; font-size: 12px; margin-left: 4px; }
+  .field input, .field textarea { width: 100%; max-width: 100%; display: block; padding: 12px 14px; font-size: 16px; border-radius: 14px;
+    border: 1.5px solid #e5e7eb; background: #fff; outline: none; font-family: inherit; color: var(--ink); -webkit-appearance: none; appearance: none; }
+  .field input[type=date] { height: 48px; text-align: left; }
+  .field textarea { min-height: 76px; resize: vertical; }
+  .field input:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(214,90,104,0.10); }
+  .field.bad input, .field.bad textarea, .field.bad .chips { border-color: var(--red); }
+  .field .err { display: none; color: var(--red); font-size: 12px; font-weight: 700; margin: 5px 2px 0; }
+  .field.bad .err { display: block; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; border-radius: 14px; border: 1.5px solid transparent; }
+  .chip { border: 1.5px solid #e5e7eb; background: #fff; color: #374151; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 800;
+    cursor: pointer; font-family: inherit; min-width: 48px; }
+  .chip.on { border-color: var(--primary); background: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(214,90,104,0.25); }
+  .chip-other { margin-top: 8px; }
+
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.7; color: #4b5563; padding: 4px 2px 14px; cursor: pointer; }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+
+  .submit { width: 100%; border: none; border-radius: 16px; padding: 16px; margin-top: 18px; font-size: 17px; font-weight: 900; color: #fff; cursor: pointer;
+    background: linear-gradient(90deg, var(--primary), var(--accent)); box-shadow: 0 12px 26px rgba(214,90,104,0.32); font-family: inherit; letter-spacing: 1px; }
+  .submit:disabled { opacity: 0.6; }
+  .foot { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 16px; line-height: 1.7; }
+
+  .done { text-align: center; padding: 34px 20px 28px; }
+  .done .ic { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 42px;
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0); box-shadow: 0 10px 24px rgba(22,163,74,0.2); }
+  .done h2 { justify-content: center; color: var(--ink); font-size: 22px; }
+  .done p { color: var(--sub); font-size: 14px; line-height: 1.8; margin: 0 0 6px; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(31,36,48,0.94); color: #fff;
+    padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700; z-index: 99; display: none; max-width: 88vw; text-align: center; }
+
+  .yn { display: flex; gap: 8px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.6; color: #374151; padding: 10px 12px; margin: 0 0 8px; border-radius: 14px; background: #fff; border: 1.5px solid #ece7e5; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--primary); flex-shrink: 0; }
+  .chk.bad { border-color: var(--red); }
+  .note { font-size: 13px; line-height: 1.7; color: #6b5a3a; background: #fff8eb; border: 1px solid #f6e2b8; border-radius: 14px; padding: 10px 12px; margin: 0 0 14px; }
+  .sec-err { display: none; color: var(--red); font-size: 12px; font-weight: 700; margin: -2px 2px 12px; }
+  .sec-err.on { display: block; }
+</style>
+<script src="/usage.js" data-page="refer"></script>
+<script>window.bstUsage && bstUsage.clicks({ '#btn-submit': 'refer_submit' });</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="org">白沙屯拱天宮醫護團</div>
+    <h1>新進團員推薦函</h1>
+    <p>醫護團未來原則上不再開放一般報名，新團員須由現有團員正式推薦，才會列入評估。請推薦人先向被推薦人說明清楚醫護團的理念與規範，再填寫這份推薦函。</p>
+    <div class="steps"><span>① 推薦人填寫</span><span>② 幹部及團長評估</span><span>③ 通過後填新人資料</span></div>
+  </div>
+
+  <form id="f" novalidate>
+    <div class="card">
+      <h2>🙋 推薦人</h2>
+      <div class="field"><label>推薦人姓名<span class="req">*</span><span class="hint">請填名冊上的本名</span></label><input name="refName" maxlength="20" autocomplete="name"><div class="err">請填寫推薦人姓名</div></div>
+    </div>
+
+    <div class="card">
+      <h2>👤 被推薦人基本資料</h2>
+      <div class="grid">
+        <div class="field"><label>姓名<span class="req">*</span></label><input name="name" maxlength="20"><div class="err">請填寫姓名</div></div>
+        <div class="field"><label>年齡<span class="req">*</span></label><input name="age" type="number" inputmode="numeric" min="16" max="90" placeholder="例如 35"><div class="err">請填寫年齡（16～90）</div></div>
+        <div class="field full"><label>聯絡方式<span class="req">*</span><span class="hint">手機或 LINE ID</span></label><input name="contact" maxlength="40" placeholder="0912-345678 / LINE：xxxx"><div class="err">請填寫聯絡方式</div></div>
+        <div class="field full"><label>職業及工作背景<span class="req">*</span></label><textarea name="job" maxlength="300" placeholder="例如：急診護理師 8 年，目前在 OO 醫院"></textarea><div class="err">請填寫職業及工作背景</div></div>
+        <div class="field full"><label>健康及體能狀況<span class="req">*</span></label><textarea name="health" maxlength="300" placeholder="例如：身體健康、平常有慢跑習慣；或有膝蓋舊傷需注意"></textarea><div class="err">請填寫健康及體能狀況</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🚶 進香及救護經歷</h2>
+      <div class="field" data-chips="pilgrim"><label>是否曾參與白沙屯媽祖進香？<span class="req">*</span></label>
+        <div class="chips"><button type="button" class="chip">有</button><button type="button" class="chip">沒有</button></div><div class="err">請選擇</div></div>
+      <div class="field"><label>進香經驗說明<span class="hint">走過幾年、全程或部分</span></label><input name="pilgrimNote" maxlength="100"></div>
+      <div class="field" data-chips="walk"><label>過去是否有長途徒步經驗？<span class="req">*</span></label>
+        <div class="chips"><button type="button" class="chip">有</button><button type="button" class="chip">沒有</button></div><div class="err">請選擇</div></div>
+      <div class="field"><label>徒步經驗說明</label><input name="walkNote" maxlength="100" placeholder="例如：大甲媽遶境全程、登山健行"></div>
+      <div class="field" data-chips="medical"><label>是否具備醫療、護理或緊急救護相關背景？<span class="req">*</span></label>
+        <div class="chips"><button type="button" class="chip">有</button><button type="button" class="chip">沒有</button></div><div class="err">請選擇</div></div>
+      <div class="field"><label>相關證照及救護服務經驗</label><textarea name="certExp" maxlength="300" placeholder="例如：EMT-1、護理師執照；救護志工 3 年"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>💬 推薦原因</h2>
+      <div class="field"><label>為什麼推薦這位朋友加入醫護團？<span class="req">*</span></label><textarea name="whyRecommend" maxlength="500"></textarea><div class="err">請填寫推薦原因</div></div>
+      <div class="field"><label>被推薦人的個性、責任感及團隊合作能力<span class="req">*</span></label><textarea name="character" maxlength="500"></textarea><div class="err">請填寫</div></div>
+      <div class="field"><label>為什麼認為他適合加入醫護團？<span class="req">*</span></label><textarea name="whyFit" maxlength="500"></textarea><div class="err">請填寫</div></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 團隊理念及管理規章告知確認</h2>
+      <div class="note">請逐項確認，您已向被推薦人<b>詳細說明</b>以下內容：</div>
+      <div id="sec-inform">
+        <label class="chk"><input type="checkbox" data-k="mission">醫護團的成立理念、服務宗旨及團隊文化。</label>
+        <label class="chk"><input type="checkbox" data-k="uniform">團服規定及團隊資產管理方式。</label>
+        <label class="chk"><input type="checkbox" data-k="fee">團費繳交及相關費用規範。</label>
+        <label class="chk"><input type="checkbox" data-k="training">行前教育訓練的參與要求。</label>
+        <label class="chk"><input type="checkbox" data-k="duty">進香期間的執勤方式、工作分配及生活作息。</label>
+        <label class="chk"><input type="checkbox" data-k="fitness">長時間徒步進香的體能需求與團隊配合方式。</label>
+        <label class="chk"><input type="checkbox" data-k="rules">團隊管理規章及成員應盡的責任。</label>
+      </div>
+      <div class="sec-err" id="err-inform">每一項都需要確認已說明</div>
+    </div>
+
+    <div class="card">
+      <h2>✍️ 推薦人確認聲明</h2>
+      <div id="sec-declare">
+        <label class="chk"><input type="checkbox" data-k="explained">本人已向被推薦人完整說明上述事項。</label>
+        <label class="chk"><input type="checkbox" data-k="understood">被推薦人已了解醫護團的理念、規範及進香勤務要求。</label>
+        <label class="chk"><input type="checkbox" data-k="mentor">本人願意協助被推薦人了解團隊文化，並陪伴其適應團隊運作。</label>
+        <label class="chk"><input type="checkbox" data-k="consent">被推薦人已同意提供以上個人資料，僅供醫護團入團評估使用。</label>
+      </div>
+      <div class="sec-err" id="err-declare">請勾選所有聲明</div>
+    </div>
+
+    <div class="note" style="margin-top:16px">送出後由團隊幹部及團長進行評估，<b>填寫推薦函不代表正式錄取</b>。評估通過後，才會請被推薦人填寫新人資料，進行建檔及加入程序。</div>
+    <button class="submit" id="btn-submit" type="submit">送出推薦函</button>
+    <div class="foot">送出後如需修改，請聯絡團內幹部。<br>© 2026 白沙屯慈昕醫護文化協會 版權所有</div>
+  </form>
+
+  <div class="card done hidden" id="done">
+    <div class="ic">📨</div>
+    <h2>推薦函已送出！</h2>
+    <p id="done-name"></p>
+    <p>幹部及團長會進行評估，結果會再跟你聯絡。<br>評估通過後，才會請被推薦人填寫新人資料。</p>
+    <p style="font-size:11px; color:#b0a8a6; margin-top:14px;">© 2026 白沙屯慈昕醫護文化協會 版權所有</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  const app = initializeApp({
+    apiKey: "AIzaSyA_5hmnIBCeLszWW8kIjgOZelv-c6-ALfY",
+    authDomain: "linebot-firebase-b1242.firebaseapp.com",
+    projectId: "linebot-firebase-b1242",
+    storageBucket: "linebot-firebase-b1242.firebasestorage.app",
+    messagingSenderId: "1002268658683",
+    appId: "1:1002268658683:web:739adcd7819f8c9393595e"
+  });
+  const db = getFirestore(app);
+  const $ = id => document.getElementById(id);
+  const f = $('f');
+  const toast = (m, ms = 2200) => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); };
+
+  document.querySelectorAll('[data-chips] .chips').forEach(box => box.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    box.querySelectorAll('.chip').forEach(x => x !== c && x.classList.remove('on')); c.classList.add('on'); box.parentElement.classList.remove('bad');
+  }));
+  f.querySelectorAll('input,textarea').forEach(i => i.addEventListener('input', () => i.closest('.field') && i.closest('.field').classList.remove('bad')));
+  f.querySelectorAll('.chk input').forEach(i => i.addEventListener('change', () => { i.closest('.chk').classList.remove('bad'); }));
+  const chip = k => { const c = document.querySelector(`[data-chips="${k}"] .chip.on`); return c ? c.textContent : ''; };
+  const checks = id => Object.fromEntries([...document.querySelectorAll(`#${id} input`)].map(i => [i.dataset.k, i.checked]));
+
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
+    const bad = [];
+    const mark = (n, ok) => { const el = f.elements[n] ? f.elements[n].closest('.field') : document.querySelector(`[data-chips="${n}"]`); el.classList.toggle('bad', !ok); if (!ok) bad.push(el); };
+    const age = parseInt(v('age'), 10);
+    mark('refName', !!v('refName')); mark('name', !!v('name')); mark('age', age >= 16 && age <= 90); mark('contact', !!v('contact'));
+    mark('job', !!v('job')); mark('health', !!v('health'));
+    ['pilgrim', 'walk', 'medical'].forEach(k => mark(k, !!chip(k)));
+    mark('whyRecommend', !!v('whyRecommend')); mark('character', !!v('character')); mark('whyFit', !!v('whyFit'));
+    ['inform', 'declare'].forEach(sec => {
+      const all = [...document.querySelectorAll(`#sec-${sec} input`)], miss = all.filter(i => !i.checked);
+      miss.forEach(i => i.closest('.chk').classList.add('bad')); $('err-' + sec).classList.toggle('on', miss.length > 0);
+      if (miss.length) bad.push($('sec-' + sec));
+    });
+    if (bad.length) { bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('還有欄位沒填好'); }
+
+    const btn = $('btn-submit'); btn.disabled = true; btn.textContent = '送出中…';
+    try {
+      await addDoc(collection(db, 'roster_referrals'), {
+        refName: v('refName'), name: v('name'), age, contact: v('contact'), job: v('job'), health: v('health'),
+        pilgrim: chip('pilgrim'), pilgrimNote: v('pilgrimNote'), walk: chip('walk'), walkNote: v('walkNote'), medical: chip('medical'), certExp: v('certExp'),
+        whyRecommend: v('whyRecommend'), character: v('character'), whyFit: v('whyFit'),
+        inform: checks('sec-inform'), declare: checks('sec-declare'),
+        status: 'pending', createdAt: serverTimestamp(),
+      });
+      f.classList.add('hidden'); $('done').classList.remove('hidden');
+      $('done-name').textContent = `${v('refName')}，謝謝你推薦「${v('name')}」！`;
+      window.scrollTo(0, 0);
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false; btn.textContent = '送出推薦函';
+      toast('送出失敗，請稍後再試');
+    }
+  };
+</script>
+</body>
+</html>

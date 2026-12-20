@@ -139,6 +139,28 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ===== 新進團員推薦函（公開表單，由現有團員填寫；只有管理員能看、能評估） =====
+    function chkMap(m, keys) { return m is map && m.keys().hasOnly(keys) && m.size() == keys.size(); }
+    match /roster_referrals/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['refName', 'name', 'age', 'contact', 'job', 'health',
+            'pilgrim', 'pilgrimNote', 'walk', 'walkNote', 'medical', 'certExp', 'whyRecommend', 'character', 'whyFit',
+            'inform', 'declare', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.refName is string && request.resource.data.refName.size() > 0 && request.resource.data.refName.size() <= 20
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.age is int && request.resource.data.age >= 16 && request.resource.data.age <= 90
+        && shortStr(request.resource.data, 'contact', 40) && shortStr(request.resource.data, 'job', 300)
+        && shortStr(request.resource.data, 'health', 300) && shortStr(request.resource.data, 'pilgrim', 4)
+        && shortStr(request.resource.data, 'pilgrimNote', 100) && shortStr(request.resource.data, 'walk', 4)
+        && shortStr(request.resource.data, 'walkNote', 100) && shortStr(request.resource.data, 'medical', 4)
+        && shortStr(request.resource.data, 'certExp', 300) && shortStr(request.resource.data, 'whyRecommend', 500)
+        && shortStr(request.resource.data, 'character', 500) && shortStr(request.resource.data, 'whyFit', 500)
+        && chkMap(request.resource.data.inform, ['mission', 'uniform', 'fee', 'training', 'duty', 'fitness', 'rules'])
+        && chkMap(request.resource.data.declare, ['explained', 'understood', 'mentor', 'consent']);
+      allow read, update, delete: if isAdmin();
+    }
+
     // ===== 出席調查：公開表單，不用登入就能回覆；只有管理員看得到回覆 =====
     match /events/{eid} {
       allow get: if true;
