@@ -3798,8 +3798,9 @@
         if (!snap.exists()) { presBoot(false); return dialog({ title: '找不到這份簡報', msg: '對應的活動可能已經刪除了。', okText: '知道了' }); }
         if (!eventsCache.some(x => x.id === eid)) eventsCache = [{ id: eid, ...snap.data() }, ...eventsCache];
       }
-      startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, PRES_PROJ ? PRES_P0 : 0); if (PRES_PROJ && PRES_CH) setTimeout(() => PRES_CH.postMessage({ t: 'ready', eid }), 400);
-      if (PRES_PROJ && !$('proj-css')) { const st = document.createElement('style'); st.id = 'proj-css'; st.textContent = '#big-ov .ps-nav{display:none!important}'; document.head.appendChild(st); }   // 大螢幕：翻頁點點交給遙控器，不擋到倍速按鈕
+      startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, (PRES_PROJ || PRES_CTL) ? PRES_P0 : 0); if (PRES_PROJ && PRES_CH) setTimeout(() => PRES_CH.postMessage({ t: 'ready', eid }), 400);
+      if (PRES_PROJ) projCss();   // 大螢幕：翻頁點點交給遙控器，不擋到倍速按鈕
+      if (PRES_CTL) setTimeout(projStartCtl, 200);
     } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
     presBoot(false);
   }
@@ -4298,7 +4299,9 @@
   // ===== 雙螢幕（像 PowerPoint 簡報者檢視）：大螢幕開獨立視窗只負責顯示；這台電腦左邊是目前畫面、右邊是遙控器，兩邊同步 =====
   const PRES_NAME = { hero: '主視覺', checkin: '報到', chief: '團長致詞', cmdr: '指揮官致詞', cover: '系統教學封面', qr: 'STEP 01 加入團員專區', bind: 'STEP 02 綁定', video: 'STEP 03 團員使用教學', board: '抽籤看板', record: 'STEP 04 救護紀錄單', offline: 'STEP 05 離線填寫', admin: 'STEP 06 管理員', warehouse: 'STEP 07 倉庫', whadmin: 'STEP 08 倉庫管理', demo: 'STEP 09 實際操作', educard: 'STEP 10 衛教', oapublic: 'STEP 11 官方 LINE', lunch: '午餐時間', worship: '醫護團團拜', stance: '團拜站位', review: '複習急救課程', practice: '實作', closing: '團長講話・合影' };
   const PRES_CH = ('BroadcastChannel' in window) ? new BroadcastChannel('bst-pres') : null;
-  const PRES_PROJ = (() => { try { return new URLSearchParams(location.search).get('proj') === '1'; } catch (e) { return false; } })();
+  let PRES_PROJ = (() => { try { return new URLSearchParams(location.search).get('proj') === '1'; } catch (e) { return false; } })();
+  const PRES_CTL = (() => { try { return new URLSearchParams(location.search).get('ctl') === '1'; } catch (e) { return false; } })();
+  let projMain = false;   // 這個視窗自己全螢幕到投影機（遙控器是另外開的小視窗）
   const PRES_P0 = (() => { try { return +new URLSearchParams(location.search).get('p') || 0; } catch (e) { return 0; } })();
   let projOn = false, projWin = null, projT0 = 0, projTick = null, presRemote = false, projSeen = false;
   function mfStepInfo() { const st = document.querySelector('#big-ov .mf-st'); if (!st) return [0, 0]; const all = [...st.querySelectorAll('.stp')].map(e => +e.dataset.s || 0), on = [...st.querySelectorAll('.stp.on')].map(e => +e.dataset.s || 0); return [on.length ? Math.max(...on) : 0, all.length ? Math.max(...all) : 0]; }
@@ -4321,7 +4324,8 @@
     const m = ev.data || {};
     if (m.t === 'sync' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn)) { if (projOn) projSeen = true; presApply(m); }
     else if (m.t === 'ready' && projOn && m.eid === bigEid) { projSeen = true; presSend(); projRender(); }
-    else if (m.t === 'close' && PRES_PROJ) { try { window.close(); } catch (e) {} }
+    else if (m.t === 'ctl-ready' && PRES_PROJ && m.eid === bigEid) presSend();
+    else if (m.t === 'close' && PRES_PROJ) { if (projMain) { projMain = false; PRES_PROJ = false; const c = $('proj-css'); if (c) c.remove(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} } else { try { window.close(); } catch (e) {} } }
     else if (m.t === 'vid' && bigEid && m.eid === bigEid && (PRES_PROJ || projOn) && m.page === bigPage && (bigTab[BIG_SLIDES[bigPage]] || 0) === (m.tab || 0)) {
       const mv = document.querySelectorAll('#big-ov video')[m.idx >= 0 ? m.idx : 0]; if (!mv) return; mv._rem = Date.now();
       if (m.rate && Math.abs(mv.playbackRate - m.rate) > .01) { if (mv._spd) mv._spd(m.rate); else mv.playbackRate = m.rate; }
@@ -4341,19 +4345,38 @@
     #pres-notes .nh{display:flex;justify-content:space-between;color:#FFD45C;font-size:13px;font-weight:800;margin-bottom:6px}#pres-notes .nh span{color:#9fb0d6;font-weight:600}
     #pres-notes textarea{flex:1;resize:none;border:none;border-radius:10px;background:#FFFDF6;color:#22335A;font:inherit;font-size:clamp(15px,1.25vw,22px);line-height:1.55;padding:10px 14px;outline:none}
     #pres-mini{position:fixed;right:16px;bottom:16px;z-index:21000;border:none;border-radius:99px;padding:12px 18px;background:#22335A;color:#fff;font-weight:900;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}`;
+  function projCss() { if (!$('proj-css')) { const st = document.createElement('style'); st.id = 'proj-css'; st.textContent = '#big-ov .ps-nav{display:none!important}'; document.head.appendChild(st); } }
   async function openProjector() {
     const eid = bigEid; if (!eid) return;
+    // 有第二個螢幕：這個視窗直接全螢幕到投影機，遙控器（簡報者檢視）開在這台電腦的螢幕
+    if ('getScreenDetails' in window) {
+      let sd = null; try { sd = await window.getScreenDetails(); } catch (e) {}
+      const cur = sd && sd.currentScreen, o = sd && sd.screens.find(x => x !== cur);
+      if (o) {
+        try { await document.documentElement.requestFullscreen({ screen: o }); }
+        catch (e) { toast('已允許使用多個螢幕，請再按一次「🖥 雙螢幕」', 4000); return; }
+        const w = window.open(`/member/?pres=${encodeURIComponent(eid)}&ctl=1&p=${bigPage}`, 'bstctl', `popup,left=${cur.availLeft},top=${cur.availTop},width=${cur.availWidth},height=${cur.availHeight}`);
+        PRES_PROJ = true; projMain = true; projCss(); { const ov = $('big-ov'); if (ov) { ov.dataset.page = ''; renderBigDraw(); } } presSend();
+        if (!w) toast('⚠️ 遙控器視窗被擋住了，請允許這個網站開新視窗', 5000);
+        return;
+      }
+    }
+    // 沒偵測到第二個螢幕：另外開大螢幕視窗，自己拖過去按全螢幕
     projWin = window.open(`/member/?pres=${encodeURIComponent(eid)}&proj=1&p=${bigPage}`, 'bstproj', 'popup,width=1280,height=720');
     if (!projWin) { toast('⚠️ 瀏覽器擋住了彈出視窗，請允許這個網站開新視窗'); return; }
+    projStartCtl();
+  }
+  function projStartCtl() {
     projOn = true; projSeen = false; projT0 = Date.now();
     if (!$('pv-css')) { const st = document.createElement('style'); st.id = 'pv-css'; st.textContent = PV_CSS; document.head.appendChild(st); }
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     $('big-ov').classList.add('pv');
     let bg = $('pres-bg'); if (!bg) { bg = document.createElement('div'); bg.id = 'pres-bg'; document.body.appendChild(bg); } bg.style.display = 'block';
     let c = $('pres-ctl'); if (!c) { c = document.createElement('div'); c.id = 'pres-ctl'; document.body.appendChild(c); } c.style.display = 'flex';
+    { const ov = $('big-ov'); if (ov) { ov.dataset.page = ''; renderBigDraw(); } }   // 重畫一次：預覽的影片改成靜音、接上同步
     projRender();
     clearInterval(projTick); projTick = setInterval(() => { const t = $('pc-tm'); if (t) { const s = Math.floor((Date.now() - projT0) / 1000); t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } const w = $('pc-w'); if (w && projSeen) w.remove(); }, 1000);
-    try { if ('getScreenDetails' in window) { const sd = await window.getScreenDetails(); const o = sd.screens.find(s => s !== sd.currentScreen); if (o) { projWin.moveTo(o.availLeft, o.availTop); projWin.resizeTo(o.availWidth, o.availHeight); } } } catch (e) {}
+    if (PRES_CTL && PRES_CH) [300, 1200, 3000].forEach(t => setTimeout(() => PRES_CH.postMessage({ t: 'ctl-ready', eid: bigEid }), t));
   }
   let pnKey = null, pnT = null;
   function pnGet(k) { const e = eventsCache.find(x => x.id === bigEid) || {}; return (e.presNotes || {})[k] || ''; }
@@ -4367,6 +4390,7 @@
   }
   function projEnd() {
     if (PRES_CH) PRES_CH.postMessage({ t: 'close' }); try { projWin && projWin.close(); } catch (e) {}
+    if (PRES_CTL) { try { window.close(); } catch (e) {} }
     projOn = false; clearInterval(projTick); ['pres-bg', 'pres-ctl', 'pres-mini', 'pres-notes'].forEach(id => { const x = $(id); if (x) x.style.display = 'none'; });
     const ov = $('big-ov'); if (ov) { ov.classList.remove('pv'); ov.style.visibility = ''; }
   }
