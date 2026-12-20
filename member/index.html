@@ -3940,7 +3940,7 @@
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bigEid) { if (projOn) { projEnd(); return; } if ($('wsp-edf')) { $('wsp-edf').remove(); return; } if ($('ps-lvf')) { $('ps-lvf').remove(); return; } if ($('ps-map')) { $('ps-map').remove(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
-  function bigZoomSet(on) { bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); }
+  function bigZoomSet(on) { const ch = bigZoom !== on; bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); if (ch) presSend(); }
   function bigGo(d) { if (!bigEid) return; if (d > 0 && mfStep()) { presSend(); return; } const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); presSend(); }
   document.addEventListener('keydown', e => {
     if (!bigEid || e.target.closest && e.target.closest('input,textarea,select')) return;
@@ -4308,7 +4308,7 @@
   function presSend() {
     if (projOn) projRender();
     if (!PRES_CH || presRemote || !bigEid || !(PRES_PROJ || projOn)) return;
-    PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0], tab: bigTab[BIG_SLIDES[bigPage]] || 0 });
+    PRES_CH.postMessage({ t: 'sync', eid: bigEid, page: bigPage, step: mfStepInfo()[0], tab: bigTab[BIG_SLIDES[bigPage]] || 0, zoom: !!bigZoom });
   }
   // 聲音：大螢幕視窗的影片要從哪個喇叭出來（電腦喇叭 / 投影機・電視 HDMI）、音量多大；設定存在這台電腦
   let projSinks = null;
@@ -4331,7 +4331,7 @@
   function presApply(m) {
     presRemote = true;
     try { const tk = BIG_SLIDES[m.page], tabCh = BIG_VIDS[tk] && BIG_VIDS[tk].tabs && (bigTab[tk] || 0) !== (m.tab || 0); if (tabCh) bigTab[tk] = m.tab || 0;
-      if (m.page !== bigPage || tabCh) { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, m.page)); const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); } let g = 0; while (mfStepInfo()[0] < m.step && g++ < 30 && mfStep()); }
+      if (m.page !== bigPage || tabCh) { bigPage = Math.max(0, Math.min(BIG_SLIDES.length - 1, m.page)); const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); } let g = 0; while (mfStepInfo()[0] < m.step && g++ < 30 && mfStep()); if (!!m.zoom !== !!bigZoom) bigZoomSet(!!m.zoom); }
     finally { presRemote = false; } if (projOn) projRender();
   }
   if (PRES_CH) PRES_CH.onmessage = ev => {
