@@ -3799,6 +3799,7 @@
         if (!eventsCache.some(x => x.id === eid)) eventsCache = [{ id: eid, ...snap.data() }, ...eventsCache];
       }
       startAdminWatch(); watchEventResponses(eid); openBigDraw(eid, PRES_PROJ ? PRES_P0 : 0); if (PRES_PROJ && PRES_CH) setTimeout(() => PRES_CH.postMessage({ t: 'ready', eid }), 400);
+      if (PRES_PROJ && !$('proj-css')) { const st = document.createElement('style'); st.id = 'proj-css'; st.textContent = '#big-ov .ps-nav{display:none!important}'; document.head.appendChild(st); }   // 大螢幕：翻頁點點交給遙控器，不擋到倍速按鈕
     } catch (err) { dialog({ title: '開啟失敗', msg: String(err.message || err), okText: '知道了' }); }
     presBoot(false);
   }
@@ -4329,7 +4330,7 @@
     }
   };
   const PV_CSS = `
-    #big-ov.pv{transform:translate(1.5vw,4vh) scale(.68);transform-origin:0 0;border-radius:14px;box-shadow:0 0 0 3px #F28C28,0 24px 70px rgba(0,0,0,.55)}#big-ov.pv .ps-proj,#big-ov.pv .ps-fs,#big-ov.pv #bg-x{display:none!important}
+    #big-ov.pv{transform:translate(1.5vw,4vh) scale(.68);transform-origin:0 0;border-radius:14px;box-shadow:0 0 0 3px #F28C28,0 24px 70px rgba(0,0,0,.55)}#big-ov.pv .ps-proj,#big-ov.pv .ps-fs,#big-ov.pv #bg-x,#big-ov.pv .ps-nav{display:none!important}
     #pres-bg{position:fixed;inset:0;z-index:19990;background:#141a2b}
     #pres-ctl{position:fixed;right:1.5vw;top:4vh;bottom:4vh;width:26.5vw;z-index:21000;background:#22335A;color:#fff;border-radius:18px;font-family:"Noto Sans TC",sans-serif;padding:18px 20px;box-sizing:border-box;flex-direction:column;gap:6px;overflow:auto}
     #pres-ctl .h{display:flex;justify-content:space-between;font-size:14px;opacity:.8}#pres-ctl .w{background:#F28C28;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.5}
