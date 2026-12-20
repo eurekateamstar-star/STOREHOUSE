@@ -1744,6 +1744,67 @@
   // ===== 新進團員推薦函：評估中 / 通過（請被推薦人填新人申請表）/ 不通過 =====
   const REF_INFORM = [['mission', '成立理念、服務宗旨及團隊文化'], ['uniform', '團服規定及團隊資產管理'], ['fee', '團費繳交及相關費用'], ['training', '行前教育訓練參與要求'], ['duty', '進香執勤方式、工作分配及作息'], ['fitness', '長時間徒步的體能需求與配合'], ['rules', '團隊管理規章及成員責任']];
   const REF_ST = { pending: ['🆕 新推薦', '#d97706'], review: ['🕒 評估中', '#2563eb'], approved: ['✅ 評估通過', '#16a34a'], rejected: ['❌ 不通過', '#dc2626'] };
+  // ===== 正式推薦函／申請表圖片：畫成一張 PNG，存圖或分享給團長（可列印簽核） =====
+  function letterCanvas({ title, sections, foot }) {
+    const W = 1080, P = 64, FF = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif', LH = 1.55;
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    const wrap = (t, w, sz, bold) => { ctx.font = `${bold ? 700 : 400} ${sz}px ${FF}`; const out = []; String(t || '—').split('\n').forEach(par => { let line = ''; for (const ch of par) { if (ctx.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } out.push(line); }); return out; };
+    const KW = 210, VW = W - P * 2 - KW - 24, ops = []; let y = 0;
+    const push = (h, fn) => { ops.push([y, fn]); y += h; };
+    push(16, (c, y0) => { c.fillStyle = '#C9414F'; c.fillRect(0, y0, W, 16); }); y += 40;
+    push(64, (c, y0) => { c.fillStyle = '#1f2430'; c.font = `900 50px ${FF}`; c.textAlign = 'center'; c.fillText(title.split('').join(' '), W / 2, y0 + 48); c.textAlign = 'left'; });
+    push(56, (c, y0) => { c.fillStyle = '#8a7068'; c.font = `500 24px ${FF}`; c.textAlign = 'center'; c.fillText('白 沙 屯 拱 天 宮 醫 護 團', W / 2, y0 + 30); c.textAlign = 'left'; });
+    sections.forEach(s => {
+      y += 18; push(48, (c, y0) => { c.fillStyle = '#C9414F'; c.font = `900 30px ${FF}`; c.fillText(s.h, P, y0 + 34); });
+      if (s.rows) s.rows.forEach(([k, v]) => { const L = wrap(v, VW, 26), h = Math.max(1, L.length) * 26 * LH + 22;
+        push(h, (c, y0) => { c.fillStyle = '#faf2ec'; c.fillRect(P, y0, KW, h); c.strokeStyle = '#d8cfc8'; c.lineWidth = 2; c.strokeRect(P, y0, W - P * 2, h); c.beginPath(); c.moveTo(P + KW, y0); c.lineTo(P + KW, y0 + h); c.stroke();
+          c.fillStyle = '#3a2a26'; c.font = `700 26px ${FF}`; c.fillText(k, P + 16, y0 + 11 + 26); c.font = `400 26px ${FF}`; c.fillStyle = '#1f2430'; L.forEach((l, i) => c.fillText(l, P + KW + 16, y0 + 11 + 26 + i * 26 * LH)); }); });
+      if (s.checks) s.checks.forEach(([ok, t]) => { const L = wrap(t, W - P * 2 - 56, 26), h = L.length * 26 * LH + 8;
+        push(h, (c, y0) => { c.font = `700 28px ${FF}`; c.fillStyle = ok ? '#16a34a' : '#dc2626'; c.fillText(ok ? '☑' : '☐', P, y0 + 30); c.font = `400 26px ${FF}`; c.fillStyle = '#1f2430'; L.forEach((l, i) => c.fillText(l, P + 46, y0 + 30 + i * 26 * LH)); }); });
+    });
+    y += 24; push(44, (c, y0) => { c.fillStyle = '#8a7068'; c.font = `400 22px ${FF}`; c.fillText(foot || '', P, y0 + 28); });
+    y += 30; push(70, (c, y0) => { c.fillStyle = '#1f2430'; c.font = `700 26px ${FF}`; c.fillText('幹部評估：', P, y0 + 40); c.fillText('團長：', W / 2 + 40, y0 + 40); c.strokeStyle = '#999'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(P + 140, y0 + 46); c.lineTo(W / 2 - 20, y0 + 46); c.moveTo(W / 2 + 130, y0 + 46); c.lineTo(W - P, y0 + 46); c.stroke(); });
+    y += 40; cv.width = W; cv.height = Math.ceil(y);
+    ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, W, cv.height); ctx.textBaseline = 'alphabetic';
+    ops.forEach(([y0, fn]) => fn(ctx, y0));
+    return cv;
+  }
+  async function letterShow(cv, fname) {
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], fname, { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: fname }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const url = URL.createObjectURL(blob), o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:30000;background:rgba(20,25,45,.85);display:flex;flex-direction:column;align-items:center;padding:14px;overflow:auto';
+    o.innerHTML = `<div style="color:#fff;font-weight:900;font-size:15px;margin:4px 0 10px;text-align:center">📤 轉傳給團長<br><span style="font-weight:600;font-size:13px;opacity:.85">手機：長按圖片 → 儲存或分享到 LINE／電腦：按下載</span></div>
+      <img src="${url}" style="width:min(560px,100%);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);-webkit-touch-callout:default">
+      <div style="display:flex;gap:10px;margin:14px 0 30px"><a href="${url}" download="${esc(fname)}" style="background:#7c3aed;color:#fff;border-radius:12px;padding:12px 18px;font-weight:900;text-decoration:none">⬇ 下載圖片</a><button style="border:none;border-radius:12px;padding:12px 18px;font-weight:900;background:#fff">關閉</button></div>`;
+    o.querySelector('button').onclick = () => { o.remove(); URL.revokeObjectURL(url); };
+    document.body.appendChild(o);
+  }
+  const ymd = ms => { const d = new Date(ms || Date.now()); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`; };
+  function refLetter(r) {
+    const inRoster = rosterCache.some(x => (x.name || '').trim() === (r.refName || '').trim());
+    const cv = letterCanvas({ title: '新進團員推薦函', foot: `※ 填寫推薦函不代表正式錄取。　送出日期：${ymd(tsMs(r.createdAt))}`, sections: [
+      { h: '一、推薦人', rows: [['推薦人', `${r.refName || ''}${inRoster ? '（名冊團員）' : ''}`]] },
+      { h: '二、被推薦人基本資料', rows: [['姓名／年齡', `${r.name || ''}・${r.age || '—'} 歲`], ['聯絡方式', r.contact], ['職業背景', r.job], ['健康體能', r.health]] },
+      { h: '三、進香及救護經歷', rows: [['白沙屯進香', [r.pilgrim, r.pilgrimNote].filter(Boolean).join('・')], ['長途徒步', [r.walk, r.walkNote].filter(Boolean).join('・')], ['醫護背景', r.medical], ['證照經驗', r.certExp || '—']] },
+      { h: '四、推薦原因', rows: [['推薦原因', r.whyRecommend], ['個性合作', r.character], ['適合原因', r.whyFit]] },
+      { h: '五、團隊理念及管理規章告知確認', checks: REF_INFORM_FULL.map(([k, t]) => [!!(r.inform || {})[k], t]) },
+      { h: '六、推薦人確認聲明', checks: REF_DECL_FULL.map(([k, t]) => [!!(r.declare || {})[k], t]) }] });
+    letterShow(cv, `推薦函_${r.name || ''}.png`);
+  }
+  function appLetter(a) {
+    const cv = letterCanvas({ title: '新人入團申請表', foot: `※ 申請送出日期：${ymd(tsMs(a.createdAt))}　身分證已遮蔽，完整資料請至會員管理查看。`, sections: [
+      { h: '一、基本資料', rows: [['姓名', a.name], ['LINE 名稱', a.lineName || '—'], ['出生日期', a.birthdayRaw || a.birthday], ['身分證', maskId(a.idCard)], ['聯絡電話', a.phone], ['地址', a.address || '—'], ['現職工作', a.job], ['介紹人', a.introducer || '—']] },
+      { h: '二、緊急聯絡人', rows: [['姓名', a.emName], ['關係', a.emRelation], ['電話', a.emPhone]] },
+      { h: '三、證照與經歷', rows: [['證照', a.certText], ['進香工作經歷', a.education]] },
+      { h: '四、團服尺寸', rows: [['衣服', a.shirtSize], ['褲子', a.pantsSize]] },
+      ...(a.notes ? [{ h: '五、其他', rows: [['備註', a.notes]] }] : []),
+      { h: a.notes ? '六、個資同意' : '五、個資同意', checks: [[true, '申請人已閱讀並同意《個人資料蒐集、處理及利用告知暨同意書》']] }] });
+    letterShow(cv, `新人申請_${a.name || ''}.png`);
+  }
+  const REF_INFORM_FULL = [['mission', '醫護團的成立理念、服務宗旨及團隊文化'], ['uniform', '團服規定及團隊資產管理方式'], ['fee', '團費繳交及相關費用規範'], ['training', '行前教育訓練的參與要求'], ['duty', '進香期間的執勤方式、工作分配及生活作息'], ['fitness', '長時間徒步進香的體能需求與團隊配合方式'], ['rules', '團隊管理規章及成員應盡的責任']];
+  const REF_DECL_FULL = [['explained', '本人已向被推薦人完整說明上述事項'], ['understood', '被推薦人已了解醫護團的理念、規範及進香勤務要求'], ['mentor', '本人願意協助被推薦人了解團隊文化，並陪伴其適應團隊運作'], ['consent', '被推薦人已同意提供個人資料，僅供醫護團入團評估使用']];
   function renderRefs() {
     const el = $('ref-list'); if (!el) return;
     const sorted = refsCache.slice().sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
@@ -1766,7 +1827,7 @@
           ${blk('為什麼推薦', r.whyRecommend)}${blk('個性、責任感及團隊合作', r.character)}${blk('為什麼適合醫護團', r.whyFit)}
           ${r.reviewedBy ? `<div style="margin-top:8px;font-size:12px;color:var(--sub)">評估：${esc(r.reviewedBy)}${r.reviewNote ? `・${esc(r.reviewNote)}` : ''}</div>` : ''}
         </details>
-        <div class="p-actions">${r.status === 'pending' ? `<button class="sbtn" data-ref-st="review" data-id="${r.id}">🕒 評估中</button>` : ''}
+        <div class="p-actions"><button class="sbtn" data-ref-letter="${r.id}" style="background:#C9414F;color:#fff">📤 轉傳給團長</button>${r.status === 'pending' ? `<button class="sbtn" data-ref-st="review" data-id="${r.id}">🕒 評估中</button>` : ''}
           ${r.status === 'approved' ? `<button class="sbtn violet" data-ref-join="${r.id}">🔗 傳新人申請表給他</button>` : ''}
           ${r.status !== 'approved' ? `<button class="sbtn violet" data-ref-st="approved" data-id="${r.id}">✅ 評估通過</button>` : ''}
           ${r.status !== 'rejected' ? `<button class="sbtn" data-ref-st="rejected" data-id="${r.id}" style="color:#dc2626">❌ 不通過</button>` : ''}</div>
@@ -1775,6 +1836,7 @@
     el.innerHTML = (open.length ? `<div class="grp-t">📨 推薦函待評估（${open.length}）</div>` + open.map(card).join('') : '')
       + (done.length ? `<details class="card" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:900">📁 已評估的推薦函（${done.length}）</summary>${done.map(card).join('')}</details>` : '');
     el.querySelectorAll('[data-ref-st]').forEach(b => b.onclick = e => { e.stopPropagation(); refSetStatus(b.dataset.id, b.dataset.refSt); });
+    el.querySelectorAll('[data-ref-letter]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = refsCache.find(x => x.id === b.dataset.refLetter); if (r) refLetter(r); });
     el.querySelectorAll('[data-ref-join]').forEach(b => b.onclick = e => { e.stopPropagation(); refSendJoin(refsCache.find(x => x.id === b.dataset.refJoin)); });
   }
   async function refSetStatus(id, st) {
@@ -1814,10 +1876,11 @@
         <div class="app-grid">${it('生日', a.birthdayRaw || a.birthday)}${it('身分證', a.idCard)}${it('電話', a.phone)}${it('LINE', a.lineName)}
           ${it('緊急聯絡人', [a.emName, a.emRelation, a.emPhone].filter(Boolean).join('　'))}${it('尺寸', [a.shirtSize && '衣 ' + a.shirtSize, a.pantsSize && '褲 ' + a.pantsSize].filter(Boolean).join('　'))}
           ${it('地址', a.address)}${it('現職工作', a.job)}${it('介紹人', a.introducer)}${it('進香／工作經歷', a.education)}${it('備註', a.notes)}</div>
-        <div class="p-actions"><button class="sbtn violet" data-app-open="${a.id}">🔍 審查</button></div>
+        <div class="p-actions"><button class="sbtn" data-app-letter="${a.id}" style="background:#C9414F;color:#fff">📤 轉傳給團長</button><button class="sbtn violet" data-app-open="${a.id}">🔍 審查</button></div>
       </div>`;
     }).join('') + '<div class="grp-t">⏳ LINE 帳號待審核</div>';
     el.querySelectorAll('.app-card').forEach(c => c.onclick = () => approveApp(c.dataset.appOpen));
+    el.querySelectorAll('[data-app-letter]').forEach(b => b.onclick = e => { e.stopPropagation(); const a = appsCache.find(x => x.id === b.dataset.appLetter); if (a) appLetter(a); });
   }
   function approveApp(id) {
     const a = appsCache.find(x => x.id === id); if (!a) return;
