@@ -4355,6 +4355,7 @@
     #pres-ctl .h{display:flex;justify-content:space-between;font-size:14px;opacity:.8}#pres-ctl .w{background:#F28C28;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.5}
     #pres-ctl .lb{font-size:12px;opacity:.6;margin-top:8px}#pres-ctl .cur{font-size:22px;font-weight:900}#pres-ctl .st{font-size:14px;color:#FFD45C;min-height:20px}#pres-ctl .nx{font-size:16px;font-weight:700;opacity:.9}
     #pres-ctl .bt{display:flex;gap:10px;margin-top:12px}#pres-ctl button{border:none;border-radius:12px;font:inherit;font-weight:900;cursor:pointer}#pres-ctl .bt button{flex:1;height:70px;font-size:28px;background:#fff;color:#22335A}#pres-ctl .bt .go{flex:2;background:#F28C28;color:#fff}
+    #pres-ctl #pc-next{margin-top:6px}#pres-ctl .pc-thumb *{animation:none!important;transition:none!important}#pres-ctl .pc-thumb .mf-st .stp,#pres-ctl .pc-thumb .mf-st .stp *{opacity:1!important;visibility:visible!important}#pres-ctl .pc-thumb .mf-st .fi{transform:none!important}#pres-ctl .pc-thumb .ps-nav,#pres-ctl .pc-thumb .ps-x{display:none!important}
     #pres-ctl .vol{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}#pres-ctl .vol input{flex:1;accent-color:#F28C28}
     #pres-ctl select{margin-top:10px;border-radius:10px;padding:8px;font:inherit;font-size:14px}#pres-ctl .ft{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:12px}#pres-ctl .ft button{padding:10px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}#pres-ctl .tip{font-size:12px;opacity:.55;text-align:center}
     #pres-notes{position:fixed;left:1.5vw;width:68vw;top:calc(4vh + 68vh + 2.2vh);bottom:4vh;z-index:21000;display:flex;flex-direction:column;background:#22335A;border-radius:14px;padding:10px 14px 12px;box-sizing:border-box;font-family:"Noto Sans TC",sans-serif}
@@ -4410,13 +4411,30 @@
     projOn = false; clearInterval(projTick); ['pres-bg', 'pres-ctl', 'pres-mini', 'pres-notes'].forEach(id => { const x = $(id); if (x) x.style.display = 'none'; });
     const ov = $('big-ov'); if (ov) { ov.classList.remove('pv'); ov.style.visibility = ''; }
   }
+  let pcThumb = null, pcThumbKey = '';
+  function projThumb(k) {   // 下一張投影片的縮圖（不載影片、不開內嵌網頁、動畫全部直接顯示）
+    if (pcThumb && pcThumbKey === k) return pcThumb;
+    const W = $('pres-ctl') ? $('pres-ctl').clientWidth - 40 : 300, sc = W / innerWidth, H = Math.round(innerHeight * sc);
+    const box = document.createElement('div'); box.className = 'pc-thumb'; box.style.cssText = `position:relative;width:${W}px;height:${H}px;border-radius:10px;overflow:hidden;background:#fdf6f2;box-shadow:0 0 0 2px rgba(255,255,255,.25)`;
+    if (!k) { box.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#22335A;font-weight:900">（最後一頁）</div>'; }
+    else if (k === 'board') { box.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#22335A;font-weight:900;font-size:18px">🎲 抽籤看板（即時）</div>'; }
+    else {
+      let h = ''; try { h = bigSlideHTML(k, bigEid); } catch (e) { h = ''; }
+      h = h.replace(/\sid="/g, ' data-xid="').replace(/<video\b[^>]*>[\s\S]*?<\/video>/g, m => { const po = (m.match(/poster="([^"]*)"/) || [])[1]; return po ? `<img src="${po}" style="width:100%;height:100%;object-fit:cover">` : '<div style="width:100%;height:100%;background:#222"></div>'; })
+        .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/g, '<div style="width:100%;height:100%;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:40px">📱</div>').replace(/<audio\b[^>]*>[\s\S]*?<\/audio>/g, '');
+      const k2 = Math.min(innerWidth / 1600, innerHeight / 900);
+      box.innerHTML = `<style>${BIG_SLIDE_CSS}</style><div style="position:absolute;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;transform:scale(${sc});transform-origin:0 0;--mfk:${k2}">${h}</div>`;
+      box.querySelectorAll('.mf-st').forEach(st => st.style.setProperty('--mfk', k2));
+    }
+    pcThumb = box; pcThumbKey = k; return box;
+  }
   function projRender() {
     const c = $('pres-ctl'); if (!c || !projOn) return; projNotes(); const k = BIG_SLIDES[bigPage] || '', nk = BIG_SLIDES[bigPage + 1], [s, n] = mfStepInfo();
     c.innerHTML = `<div class="h"><span>🖥 簡報者檢視</span><span>⏱ <b id="pc-tm">0:00</b></span></div>
       ${projSeen ? '' : '<div id="pc-w" class="w">大螢幕視窗開好後，把它拖到投影機那個螢幕，在那邊點「⛶ 全螢幕」</div>'}
       <div class="lb">目前（大螢幕）</div><div class="cur">${bigPage + 1}/${BIG_SLIDES.length}　${esc(PRES_NAME[k] || k)}</div>
       <div class="st">${n ? `動畫 ${s}/${n}　${s < n ? '▶ 出現下一個' : '▶ 換下一頁'}` : ''}</div>
-      <div class="lb">下一頁</div><div class="nx">${nk ? esc(PRES_NAME[nk] || nk) : '（最後一頁）'}</div>
+      <div class="lb">下一頁</div><div class="nx">${nk ? esc(PRES_NAME[nk] || nk) : '（最後一頁）'}</div><div id="pc-next"></div>
       <div class="bt"><button data-pg="-1">◀</button><button class="go" data-pg="1">▶</button></div>
       <select id="pc-jump">${BIG_SLIDES.map((x, i) => `<option value="${i}" ${i === bigPage ? 'selected' : ''}>${i + 1}. ${esc(PRES_NAME[x] || x)}</option>`).join('')}</select>
       <div class="lb">🔊 大螢幕的聲音從哪裡出來</div>
@@ -4428,6 +4446,7 @@
     c.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => bigGo(+b.dataset.pg));
     $('pc-jump').onchange = e => { bigPage = +e.target.value; renderBigDraw(); presSend(); };
     c.querySelector('[data-pc="end"]').onclick = projEnd;
+    { const slot = $('pc-next'); if (slot) slot.appendChild(projThumb(nk || '')); }
     if (projSinks === null && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) { projSinks = []; projLoadSinks(false); }
     $('pc-sink').onchange = e => { const v = e.target.value; if (v === '__ask') { projLoadSinks(true); return; } try { localStorage.setItem('bstSink', v); } catch (x) {} PRES_CH && PRES_CH.postMessage({ t: 'audio' }); toast('🔊 已切換大螢幕的喇叭'); };
     $('pc-vol').oninput = e => { try { localStorage.setItem('bstVol', e.target.value); } catch (x) {} PRES_CH && PRES_CH.postMessage({ t: 'audio' }); };
