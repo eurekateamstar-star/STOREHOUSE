@@ -1830,12 +1830,16 @@
         <div class="p-actions"><button class="sbtn" data-ref-letter="${r.id}" style="background:#C9414F;color:#fff">📤 轉傳給團長</button>${r.status === 'pending' ? `<button class="sbtn" data-ref-st="review" data-id="${r.id}">🕒 評估中</button>` : ''}
           ${r.status === 'approved' ? `<button class="sbtn violet" data-ref-join="${r.id}">🔗 傳新人申請表給他</button>` : ''}
           ${r.status !== 'approved' ? `<button class="sbtn violet" data-ref-st="approved" data-id="${r.id}">✅ 評估通過</button>` : ''}
-          ${r.status !== 'rejected' ? `<button class="sbtn" data-ref-st="rejected" data-id="${r.id}" style="color:#dc2626">❌ 不通過</button>` : ''}</div>
+          ${r.status !== 'rejected' ? `<button class="sbtn" data-ref-st="rejected" data-id="${r.id}" style="color:#dc2626">❌ 不通過</button>` : ''}
+          <button class="sbtn" data-ref-del="${r.id}" style="background:#fff;color:#dc2626;border:1.5px solid #fecaca">🗑 刪除</button></div>
       </div>`;
     };
     el.innerHTML = (open.length ? `<div class="grp-t">📨 推薦函待評估（${open.length}）</div>` + open.map(card).join('') : '')
       + (done.length ? `<details class="card" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:900">📁 已評估的推薦函（${done.length}）</summary>${done.map(card).join('')}</details>` : '');
     el.querySelectorAll('[data-ref-st]').forEach(b => b.onclick = e => { e.stopPropagation(); refSetStatus(b.dataset.id, b.dataset.refSt); });
+    el.querySelectorAll('[data-ref-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); const r = refsCache.find(x => x.id === b.dataset.refDel); if (!r) return;
+      const ok = await dialog({ title: `刪除「${r.name || ''}」的推薦函？`, msg: `推薦人：${r.refName || ''}\n刪除後無法復原。`, okText: '刪除', danger: true }); if (ok === null || ok === false) return;
+      try { await deleteDoc(doc(db, 'roster_referrals', r.id)); toast('🗑 已刪除推薦函'); } catch (err) { toast('❌ 刪除失敗'); } });
     el.querySelectorAll('[data-ref-letter]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = refsCache.find(x => x.id === b.dataset.refLetter); if (r) refLetter(r); });
     el.querySelectorAll('[data-ref-join]').forEach(b => b.onclick = e => { e.stopPropagation(); refSendJoin(refsCache.find(x => x.id === b.dataset.refJoin)); });
   }
