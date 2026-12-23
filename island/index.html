@@ -423,6 +423,30 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .htscene.fan .wind i{height:4px;background:#e6f6ff;animation-duration:1.2s}
 .htscene .bub{position:absolute;left:50%;top:6%;transform:translate(-50%,0) scale(.6);background:#fff;border-radius:14px;padding:6px 12px;font:800 14px "Noto Sans TC";color:#3a2018;box-shadow:0 4px 12px #0003;opacity:0;z-index:4;white-space:nowrap}.htscene .bub.on{animation:htBub 3s forwards}@keyframes htBub{10%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0}}
 .rs-body:has(.htscene){flex:1;min-height:0}.htscene{min-height:260px}
+.rs-tent{flex:1;position:relative;margin:4px auto;width:calc(100% - 24px);max-width:760px;border-radius:20px;overflow:hidden;min-height:0;background:linear-gradient(#fdf6ec 0 62%,#d9c6a8 62% 100%);box-shadow:inset 0 0 0 3px #e8d6bd}
+.rs-tent .awn{position:absolute;left:0;right:0;top:0;height:13%;background:repeating-linear-gradient(90deg,#e0283c 0 34px,#fff 34px 68px);clip-path:polygon(0 0,100% 0,100% 70%,97% 100%,93% 70%,90% 100%,86% 70%,83% 100%,79% 70%,76% 100%,72% 70%,69% 100%,65% 70%,62% 100%,58% 70%,55% 100%,51% 70%,48% 100%,44% 70%,41% 100%,37% 70%,34% 100%,30% 70%,27% 100%,23% 70%,20% 100%,16% 70%,13% 100%,9% 70%,6% 100%,2% 70%,0 100%)}
+.rs-tent .sign{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#fff;border:3px solid #e0283c;color:#c8202a;border-radius:10px;padding:3px 12px;font:900 14px "Noto Sans TC";white-space:nowrap}
+.rs-tent .table{position:absolute;right:4%;bottom:36%;width:28%;height:8%;background:#c89a64;border-radius:6px;box-shadow:0 4px 0 #8a5a30}.rs-tent .table i{position:absolute;bottom:100%;width:18%;height:120%;border-radius:4px 4px 2px 2px}.rs-tent .table i:nth-child(1){left:10%;background:#7fc4e8}.rs-tent .table i:nth-child(2){left:40%;background:#f2e6cf;height:70%}.rs-tent .table i:nth-child(3){left:68%;background:#9fdcf6;height:90%}
+.rs-tent .mat{position:absolute;left:12%;bottom:22%;width:40%;height:8%;background:#2f7f9a;border-radius:50%;opacity:.35}
+.rs-tent .lane{position:absolute;inset:0}
+.rs-tent .tp{--slot:0;position:absolute;bottom:22%;left:32%;width:34%;max-width:210px;transform-origin:50% 100%;transition:left .6s,transform .6s,opacity .6s,filter .6s;animation:trIn .6s;transform:translateX(-50%) scale(calc(1 - var(--slot)*.2));filter:brightness(calc(1 - var(--slot)*.08));z-index:calc(5 - var(--slot))}
+.rs-tent .tp:not(.cur){left:calc(54% + var(--slot)*15%)}
+@keyframes trIn{from{left:110%;opacity:0}}
+.rs-tent .tp img{width:100%;display:block;filter:drop-shadow(0 6px 5px #0004);animation:trBob 1s ease-in-out infinite alternate}@keyframes trBob{to{transform:translateY(-3px)}}
+.rs-tent .tp.fx-heat img{filter:sepia(.55) saturate(3) hue-rotate(-22deg) drop-shadow(0 6px 5px #0004)}.rs-tent .tp.fx-pale img{filter:grayscale(.85) brightness(1.2) drop-shadow(0 6px 5px #0004)}.rs-tent .tp.fx-dizzy img{animation:rsDizzy 1s ease-in-out infinite}.rs-tent .tp.fx-limp img{animation:rsLimp .8s steps(2) infinite}
+.rs-tent .tp .sym{position:absolute;left:62%;bottom:78%;background:#fff;border-radius:14px 14px 14px 4px;padding:6px 10px;box-shadow:0 4px 12px #0002;font:900 15px "Noto Sans TC";white-space:nowrap;opacity:0;transition:opacity .3s}
+.rs-tent .tp .sym span{font-size:20px;margin-right:4px}.rs-tent .tp .sym small{display:block;font:700 11.5px "Noto Sans TC";color:#6a5048}.rs-tent .tp .sym .bar{display:block;height:6px;border-radius:6px;background:#f3e6e0;margin-top:4px;overflow:hidden}.rs-tent .tp .sym .bar u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fae6a,#f2c14e);text-decoration:none}.rs-tent .tp .sym .bar u.warn{background:#e0283c}
+.rs-tent .tp.cur .sym{opacity:1}
+.rs-tent .tp.hov img{filter:drop-shadow(0 0 10px #3fae6a) drop-shadow(0 0 4px #3fae6a)}
+.rs-tent .tp.bad{animation:rsShake .35s}
+.rs-tent .tp.happy{left:-40%!important;opacity:0}.rs-tent .tp.happy .sym{opacity:0}.rs-tent .tp.happy::after{content:'😊 謝謝！';position:absolute;left:30%;top:-4%;font:900 16px "Noto Sans TC";color:#2f9a5a}
+.rs-tent .tp.gone{left:-40%!important;opacity:0;filter:grayscale(1)}
+.rs-tent .cfb{position:absolute;left:8px;right:8px;bottom:6px;text-align:center;background:#fffd;border-radius:10px;padding:5px 8px;font:800 13px "Noto Sans TC";min-height:18px}
+.rs-trtools{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 12px calc(12px + env(safe-area-inset-bottom));max-width:620px;width:100%;margin:0 auto;box-sizing:border-box}
+@media (max-width:520px){.rs-trtools{grid-template-columns:repeat(3,1fr)}}
+.rs-trtools .tl,.tl.ghost{background:#fff;border-radius:14px;padding:6px 4px 5px;box-shadow:0 4px 12px #3a201818;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.rs-trtools .tl svg,.tl.ghost svg{height:46px;width:auto;max-width:56px;filter:drop-shadow(0 2px 2px #0002)}.rs-trtools .tl b,.tl.ghost b{font:800 12.5px "Noto Sans TC";color:#3a2018}
+.tl.ghost{position:fixed;z-index:100000;transform:translate(-50%,-60%) scale(1.1);pointer-events:none;box-shadow:0 10px 24px #0004}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -480,9 +504,9 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
  document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
 // ── 遊戲選單
-function hub(){stop();stop2();const G=[['tri','🩺','急救分類','選對救護方法',best()],['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest']];
+function hub(){stop();stop2();const G=[['tri','⛑️','醫護站排隊','把用品拖到病人身上',best()],['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest']];
  BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>九個任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
- BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:intro,cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro})[b.dataset.g]())}
+ BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:triIntro,cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro})[b.dataset.g]())}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
@@ -810,6 +834,35 @@ function qzPlay(){stop2();T2={};const Q=shuf(QZ).slice(0,10),S={i:0,score:0,comb
  timer(9999,'__none',()=>{});ask();
  const fin=()=>endScreen({key:'qzBest',icon:'🎤',head:`答對 ${S.ok} / 10 題`,score:S.score,name:'進香知識搶答',title:tier(S.score,[[1300,'進香活字典'],[1000,'資深香燈腳'],[600,'認真做功課'],[0,'第一次跟香']]),stats:`最高連擊 <b>${S.maxc}</b>`,tipT:S.wrong.length?'答錯的題目':'全對！太厲害了',
   tips:S.wrong.length?S.wrong.map(q=>`❓ ${q[0]}<br>　👉 <b>${q[1][0]}</b>`).join('<br>'):'你已經是進香達人了 🙏',again:qzIntro})}
+
+// ── 急救分類：醫護站排隊（拖曳用品到傷患身上）
+const TRI_TOOL={ice:{n:'冰敷袋',svg:()=>PKI['冰敷袋']},water:{n:'電解質水',svg:()=>PKI['電解質水']},blister:{n:'水泡貼',svg:()=>PKI['水泡貼']},clean:{n:'消毒包紮',svg:()=>PKI['消毒噴劑']},
+ stretch:{n:'拉筋伸展',svg:()=>`<svg viewBox="0 0 100 100"><path d="M30 20c8 0 12 6 12 14v26c0 6 4 10 10 10h22c8 0 12 6 12 12s-4 10-12 10H48c-16 0-26-10-26-26V34c0-8 2-14 8-14Z" fill="#f2c4a2" stroke="#b77a55" stroke-width="3"/><path d="M70 22c14 4 20 16 16 30" fill="none" stroke="#2f9a5a" stroke-width="6" stroke-linecap="round"/><path d="M78 48l8 6 4-10" fill="none" stroke="#2f9a5a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+ sugar:{n:'補充糖分',svg:()=>`<svg viewBox="0 0 100 100"><path d="M18 40l14 10-14 10ZM82 40L68 50l14 10Z" fill="#f08ab0" stroke="#c8205f" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="50" cy="50" rx="20" ry="16" fill="#ff9ec4" stroke="#c8205f" stroke-width="3"/><path d="M38 42c6 8 18 8 24 0M38 58c6-8 18-8 24 0" stroke="#fff" stroke-width="3" fill="none"/></svg>`}};
+const TRI_IMG=['xd1','xd2','xd3','xd4','xd5','xd6','xd7','xd8','xd9','pilm','pilf'];
+const TRI_SY=SY.map(s=>({...s,fx:{heat:'heat',dehyd:'pale',cramp:'limp',blister:'limp',scrape:'knee',hypo:'dizzy'}[s.k]}));
+function triIntro(){stop();stop2();gIntro('⛑️','醫護站排隊','香燈腳一個個走進醫護站，看他哪裡不舒服，<br>把下方正確的用品<b>拖到他身上</b>！<br>做對了他會開心離開，等太久的人會被送上救護車。',triPlay,'開站')}
+function triPlay(){stop2();T2={};const S={score:0,combo:0,maxc:0,ok:0,bad:0,miss:0,hearts:5,q:[],cur:null,el:0,seen:new Set()};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="trT">⏱ 60</span><span id="trS">0 分</span><span id="trC">連擊 0</span><span id="trH">❤️❤️❤️❤️❤️</span></div>
+ <div class="rs-tent"><div class="awn"></div><div class="sign">✚ 白沙屯拱天宮醫護站</div><div class="table"><i></i><i></i><i></i></div><div class="mat"></div><div class="lane" id="trLane"></div><div class="cfb" id="trFb">把用品拖到病人身上</div></div>
+ <div class="rs-trtools">${Object.entries(TRI_TOOL).map(([k,t])=>`<div class="tl" data-k="${k}">${t.svg()}<b>${t.n}</b></div>`).join('')}</div>`;
+ const lane=document.getElementById('trLane'),fb=t=>document.getElementById('trFb').innerHTML=t;let nid=0;
+ const mkP=()=>{const s=TRI_SY[Math.floor(Math.random()*TRI_SY.length)],img=TRI_IMG[Math.floor(Math.random()*TRI_IMG.length)],d=document.createElement('div');d.className='tp fx-'+s.fx;d.innerHTML=`<img src="img/${img}.webp" alt="" draggable="false"><div class="sym"><span>${s.ic}</span>${s.n}<small>${s.d}</small><i class="bar"><u></u></i></div>`;lane.appendChild(d);const pat=Math.max(6,11-S.el*.08);return{s,d,life:pat,max:pat,id:nid++}};
+ const layout=()=>{const all=[S.cur,...S.q].filter(Boolean);all.forEach((p,i)=>{p.d.classList.toggle('cur',i===0);p.d.style.setProperty('--slot',i)})};
+ const fill=()=>{while(S.q.length<3)S.q.push(mkP());if(!S.cur&&S.q.length){S.cur=S.q.shift();S.seen.add(S.cur.s.k)}layout()};
+ const leave=(p,ok)=>{p.d.classList.add(ok?'happy':'gone');p.d.classList.remove('cur');setTimeout(()=>p.d.remove(),900);S.cur=null;setTimeout(()=>{if(T2)fill()},350)};
+ const hud=()=>{document.getElementById('trS').textContent=S.score+' 分';document.getElementById('trC').textContent='連擊 '+S.combo;document.getElementById('trH').textContent='❤️'.repeat(S.hearts)+'🤍'.repeat(5-S.hearts)};
+ const apply=k=>{const p=S.cur;if(!p)return;if(p.s.t===k){S.combo++;S.maxc=Math.max(S.maxc,S.combo);S.ok++;const pts=100+Math.min(S.combo-1,10)*20+Math.round(p.life/p.max*50);S.score+=pts;beep(880);fb(`✅ +${pts}　${p.s.ic} ${p.s.n}：${p.s.tip}`);leave(p,true)}
+  else{S.combo=0;S.bad++;T2.pen=3;beep(200,.15);p.d.classList.remove('bad');void p.d.offsetWidth;p.d.classList.add('bad');fb(`❌ ${TRI_TOOL[k].n}不對，扣 3 秒　提示：${p.s.tip}`)}hud()};
+ // 拖曳
+ BD.querySelectorAll('.rs-trtools .tl').forEach(t=>{t.addEventListener('pointerdown',e=>{e.preventDefault();const g=t.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g);const mv=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';const c=S.cur&&S.cur.d.getBoundingClientRect();if(S.cur)S.cur.d.classList.toggle('hov',!!c&&ev.clientX>c.left-20&&ev.clientX<c.right+20&&ev.clientY>c.top-20&&ev.clientY<c.bottom+20)};mv(e);
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();if(S.cur){const c=S.cur.d.getBoundingClientRect(),hit=ev.clientX>c.left-20&&ev.clientX<c.right+20&&ev.clientY>c.top-20&&ev.clientY<c.bottom+20;S.cur.d.classList.remove('hov');if(hit)apply(t.dataset.k);else if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<8)apply(t.dataset.k)}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})});
+ fill();hud();let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;S.el+=dt;const p=S.cur;if(p){p.life-=dt;const f=Math.max(0,p.life/p.max),u=p.d.querySelector('.bar u');if(u){u.style.width=f*100+'%';u.classList.toggle('warn',f<.3)}if(p.life<=0){S.miss++;S.combo=0;S.hearts--;beep(160,.25);fb('🚑 等太久，送上救護車了');leave(p,false);hud();if(S.hearts<=0)T2.pen=999}}};
+ T2.off=()=>{document.querySelectorAll('body>.tl.ghost').forEach(g=>g.remove())};
+ timer(60,'trT',()=>{const acc=S.ok+S.bad?Math.round(S.ok/(S.ok+S.bad)*100):0;const tips=SY.filter(s=>S.seen.has(s.k));
+  endScreen({key:'rescueBest',icon:S.hearts<=0?'🚑':'🏅',head:S.hearts<=0?'太多人送上救護車了！':'收站了！',score:S.score,name:'醫護站排隊',title:tier(S.score,[[3200,'童綜合神隊友'],[2000,'醫護團老手'],[900,'醫護團新血'],[0,'見習醫護']]),stats:`救了 <b>${S.ok}</b> 人・最高連擊 <b>${S.maxc}</b>・正確率 <b>${acc}%</b>`,
+   tips:tips.map(s=>`${s.ic} <b>${s.n}</b>：${s.tip}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">真的不舒服，請找沿路的醫護團或撥 119。</span>',again:triIntro})})}
 
 window.openRescue=open;window.__rsPen=v=>{if(T2)T2.pen=v};
 const tb=document.getElementById('tools');if(tb){const b=document.createElement('button');b.className='btn rbtn';b.id='bRescue';b.innerHTML='🚑<span class="ql"> 救護遊戲</span>';b.onclick=open;const h=document.getElementById('bHelp');tb.insertBefore(b,h)}
