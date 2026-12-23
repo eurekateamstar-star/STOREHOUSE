@@ -254,6 +254,7 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 <style>
 #rescue{position:fixed;inset:0;z-index:9999;display:none;background:radial-gradient(120% 90% at 50% 0%,#fff6ee 0%,#fbe3ea 55%,#f3cfdc 100%);font-family:"Noto Sans TC",sans-serif;color:#3a2018;overflow:hidden}
 #rescue.on{display:flex;flex-direction:column}
+#rescue .rx.back{width:auto;padding:0 14px 0 10px;border-radius:20px;font:900 16px 'Noto Sans TC';display:flex;align-items:center;gap:3px;color:#7a2a10}#rescue .rx.back span{font-size:13px}
 #rescue .rx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:none;background:#fff;box-shadow:0 4px 14px #3a201822;font-size:20px;cursor:pointer;z-index:3}
 .rs-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;text-align:center;gap:14px;overflow:auto}
 .rs-screen h2{font:900 30px "Noto Serif TC",serif;color:#c8205f;margin:0}
@@ -510,11 +511,13 @@ const AV=['h_xd1','h_xd2','h_xd3','h_xd4','h_xd5','h_xd6','h_xd7','h_xd8','h_xd9
 const R=document.getElementById('rescue'),BD=document.getElementById('rsBody');let G=null,raf=0;
 const best=()=>{try{return+localStorage.getItem('rescueBest')||0}catch(_){return 0}},setBest=v=>{try{localStorage.setItem('rescueBest',v)}catch(_){}};
 function open(){R.classList.add('on');hub()}function close(){stop();stop2();R.classList.remove('on')}
-document.getElementById('rsX').onclick=close;
+const rsX=document.getElementById('rsX');rsX.onclick=()=>{if(BD.querySelector('.rs-maze'))close();else hub()};
+BD.addEventListener('click',e=>{const n=e.target.closest('#rsNext');if(n){launch(n.dataset.g);return}if(e.target.closest('#rsMenu2'))hub()});
+new MutationObserver(()=>{const h=!!BD.querySelector('.rs-maze');rsX.classList.toggle('back',!h);rsX.innerHTML=h?'✕':'←<span>地圖</span>';rsX.setAttribute('aria-label',h?'關閉':'回到地圖')}).observe(BD,{childList:true});
 function stop(){cancelAnimationFrame(raf);G=null}
 function intro0(){}
 function intro(){stop();stop2();const b=best();BD.innerHTML=`<div class="rs-screen"><div style="font-size:52px">🚑</div><h2>醫護團出動！</h2><p>進香路上，香燈腳會中暑、抽筋、磨出水泡……<br>點選要照顧的人，再按正確的救護方法。<br><b>60 秒</b>內救越多人越好，等太久的人會被送上救護車。</p>
-<div class="rs-rules">${SY.map(s=>`<div><b>${s.ic} ${s.n}</b>${s.d}</div>`).join('')}</div>${b?`<p style="color:#8a6a60">你的最佳紀錄：<b>${b}</b> 分</p>`:''}<button class="rs-big" id="rsGo">開始救護</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;document.getElementById('rsGo').onclick=start;document.getElementById('rsMenu').onclick=hub}
+<div class="rs-rules">${SY.map(s=>`<div><b>${s.ic} ${s.n}</b>${s.d}</div>`).join('')}</div>${b?`<p style="color:#8a6a60">你的最佳紀錄：<b>${b}</b> 分</p>`:''}<button class="rs-big" id="rsGo">開始救護</button><button class="rs-sub" id="rsMenu">🗺️ 回到地圖</button></div>`;document.getElementById('rsGo').onclick=start;document.getElementById('rsMenu').onclick=hub}
 function start(){BD.innerHTML=`<div class="rs-hd"><span class="t" id="rsT">⏱ 60</span><span id="rsS">0 分</span><span id="rsC">連擊 0</span><span id="rsH">❤️❤️❤️❤️❤️</span></div>
 <div class="rs-field" id="rsF"><div class="rs-toast" id="rsToast"></div>${[0,1,2].map(i=>`<div class="rs-slot" data-i="${i}"></div>`).join('')}</div>
 <div class="rs-tools">${TL.map(t=>`<button data-k="${t.k}"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>`;
@@ -584,15 +587,17 @@ function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按
  <img class="pp a" src="img/pilf.webp" alt=""><img class="pp b" src="img/xd4.webp" alt="">
  </div></div>`;
  const fit=()=>{const w=BD.querySelector('.rs-maze-wrap'),m=BD.querySelector('.rs-maze');if(!w||!m)return removeEventListener('resize',fit);const k=Math.min(w.clientWidth/390,w.clientHeight/700,1.35);m.style.transform=`scale(${k})`;m.style.margin=`${(w.clientHeight-700*k)/2}px 0 0 ${(w.clientWidth-390*k)/2}px`};fit();requestAnimationFrame(fit);setTimeout(fit,300);addEventListener('resize',fit);try{new ResizeObserver(fit).observe(BD.querySelector('.rs-maze-wrap'))}catch(_){}
- BD.querySelectorAll('.rs-maze .nd').forEach(b=>b.onclick=()=>({cpr:cprIntro,bl:blIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
+ BD.querySelectorAll('.rs-maze .nd').forEach(b=>b.onclick=()=>launch(b.dataset.g))}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
 const shareTxt=async(btn,txt)=>{try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);btn.textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}};
-const endBtns=(again)=>`<div class="rs-btns"><button class="rs-big" id="rsAgain">再玩一次</button><button class="rs-sub" id="rsShare">分享成績</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;
+const ORDER=['cpr','mt','bl','pk','cl','ht','ph','qz'],GNAME={cpr:'CPR 叫叫CD',mt:'症狀配對翻牌',bl:'水泡大作戰',pk:'醫護包打包',cl:'119 報案練習',ht:'中暑降溫',ph:'進香攝影師',qz:'進香知識搶答'};let curG='';
+const launch=k=>{curG=k;({cpr:cprIntro,bl:blIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[k]()};
+const endBtns=(again)=>{const i=ORDER.indexOf(curG),nk=i>=0&&i<ORDER.length-1?ORDER[i+1]:'';return`<div class="rs-btns">${nk?`<button class="rs-big" id="rsNext" data-g="${nk}">下一關：${GNAME[nk]} ▶</button>`:`<button class="rs-big" id="rsMenu2">🎉 全部完成！回到地圖</button>`}<button class="rs-sub" id="rsAgain">🔁 再玩一次</button><button class="rs-sub" id="rsMenu">🗺️ 回到地圖</button><button class="rs-sub" id="rsShare">分享成績</button></div>`};
 // ── CPR 叫叫CD
 const STEPS=[{k:'a',ic:'🗣️',t:'叫',d:'拍肩大聲叫，確認有沒有意識'},{k:'b',ic:'📞',t:'叫',d:'請旁人打 119、拿 AED'},{k:'c',ic:'🫀',t:'C 壓胸',d:'胸口正中央，用力快速壓'},{k:'d',ic:'⚡',t:'D 電擊',d:'AED 到了，打開照語音指示做'}];
-function cprIntro(){stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">🫀</div><h2>CPR 叫叫CD</h2><p>進香途中有人突然倒地、沒有反應！<br>第一關：照正確順序點「叫、叫、C、D」。<br>第二關：跟著節奏按壓 <b>30 下</b>，每分鐘 <b>100–120 下</b>最標準。</p><button class="rs-big" id="rsGo">開始</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;
+function cprIntro(){stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">🫀</div><h2>CPR 叫叫CD</h2><p>進香途中有人突然倒地、沒有反應！<br>第一關：照正確順序點「叫、叫、C、D」。<br>第二關：跟著節奏按壓 <b>30 下</b>，每分鐘 <b>100–120 下</b>最標準。</p><button class="rs-big" id="rsGo">開始</button><button class="rs-sub" id="rsMenu">🗺️ 回到地圖</button></div>`;
  document.getElementById('rsGo').onclick=cprOrder;document.getElementById('rsMenu').onclick=hub}
 function cprOrder(){const sh=[...STEPS].sort(()=>Math.random()-.5);let i=0,err=0;const t0=performance.now();
  BD.innerHTML=`<div class="rs-screen"><h2 style="font-size:24px">第一關：照順序點</h2><p id="ordP">先做什麼？</p><div class="rs-order" id="ordSlots">${STEPS.map((_,k)=>`<div class="slot">${k+1}</div>`).join('')}</div><div class="rs-steps">${sh.map(s=>`<button data-k="${s.k}"><i>${s.ic}</i><b>${s.t}</b><span>${s.d}</span></button>`).join('')}</div></div>`;
@@ -657,7 +662,7 @@ function cprEnd(o,good,ivs){stop2();const avg=ivs.length?Math.round(ivs.reduce((
 function endScreen(o){stop2();const b=bestOf(o.key),nb=o.score>b;if(nb)setOf(o.key,o.score);
  BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">${o.icon}</div><div>${o.head}</div><div class="rs-score">${o.score}</div><span class="rs-title">${o.title}</span><p>${o.stats}${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p><div class="rs-tips"><b>${o.tipT||'救護小知識'}</b><br>${o.tips}</div>${endBtns()}</div>`;
  document.getElementById('rsAgain').onclick=o.again;document.getElementById('rsMenu').onclick=hub;document.getElementById('rsShare').onclick=e=>shareTxt(e.target,`我在「進香島」${o.name}拿到 ${o.score} 分，稱號「${o.title}」！🚑 你也來試試：`+location.href.split('#')[0])}
-const gIntro=(ic,t,p,go,btn='開始')=>{stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">${ic}</div><h2>${t}</h2><p>${p}</p><button class="rs-big" id="rsGo">${btn}</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;document.getElementById('rsGo').onclick=go;document.getElementById('rsMenu').onclick=hub};
+const gIntro=(ic,t,p,go,btn='開始')=>{stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">${ic}</div><h2>${t}</h2><p>${p}</p><button class="rs-big" id="rsGo">${btn}</button><button class="rs-sub" id="rsMenu">🗺️ 回到地圖</button></div>`;document.getElementById('rsGo').onclick=go;document.getElementById('rsMenu').onclick=hub};
 const tier=(s,a)=>a.find(([v])=>s>=v)[1];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const timer=(sec,el,onEnd)=>{let t=sec,left=0,last=performance.now();const f=now=>{if(!T2)return;t-=(now-last)/1000;last=now;if(T2.pen){if(T2.pen>=900){left=Math.max(0,t);t=0}else t-=T2.pen;T2.pen=0}const e=document.getElementById(el);if(e){e.textContent='⏱ '+Math.max(0,Math.ceil(t));e.classList.toggle('low',t<=8)}if(T2.tick)T2.tick(now);if(t<=0){onEnd();return}raf2=requestAnimationFrame(f)};raf2=requestAnimationFrame(f);return()=>t>0?t:left};
