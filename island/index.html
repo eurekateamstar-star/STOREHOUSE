@@ -476,6 +476,20 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .rs-route .nd em{position:absolute;top:-6px;left:84px;font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#f2a41e;border-radius:10px;padding:1px 6px;letter-spacing:-1px}
 .rs-route .nd b{font-size:13px;color:#3a2018;background:#fffe;border-radius:10px;padding:1px 7px;margin-top:4px;white-space:nowrap;box-shadow:0 2px 4px #0001}
 .rs-route .nd small{font-size:10.5px;color:#6a5a40;background:#fff9;border-radius:8px;padding:0 5px;margin-top:1px;white-space:nowrap}
+.rs-maze-wrap{flex:1;overflow:hidden;position:relative;background:linear-gradient(#bfe6f7,#d8efcf 25%,#cfe8bf);min-height:0}
+.rs-maze{position:absolute;left:0;top:0;width:390px;height:700px;transform-origin:0 0;font-family:"Noto Sans TC"}
+.rs-maze svg{position:absolute;inset:0}
+.rs-maze .hd{position:absolute;top:12px;left:0;right:0;text-align:center}.rs-maze .hd h2{margin:0;font:900 25px "Noto Serif TC",serif;color:#7a2a10;text-shadow:0 2px 0 #fff}.rs-maze .hd p{margin:2px 0 0;font-size:11.5px;color:#4a3a20}.rs-maze .hd b{color:#c8202a}
+.rs-maze .end{position:absolute;transform:translate(-50%,-50%);font:900 11px "Noto Serif TC",serif;color:#fff;background:#a8281e;border-radius:8px;padding:2px 8px;white-space:nowrap;box-shadow:0 2px 4px #0003}.rs-maze .end.s{transform:translate(-30%,-50%)}.rs-maze .end.e{transform:translate(-70%,-50%)}
+.rs-maze .nd{position:absolute;transform:translate(-50%,-24px);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:100px;font-family:inherit;z-index:2}
+.rs-maze .nd i{position:relative;font-style:normal;font-size:24px;width:46px;height:46px;border-radius:50%;background:#fff;border:3.5px solid #c9b48a;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #a8916a;transition:transform .15s}
+.rs-maze .nd i u{position:absolute;left:-7px;top:-7px;width:19px;height:19px;border-radius:50%;background:#7a2a10;color:#fff;font:900 11px/19px sans-serif;text-decoration:none;text-align:center}
+.rs-maze .nd.done i{border-color:#e0283c;box-shadow:0 4px 0 #b51c2e}
+.rs-maze .nd:hover i{transform:translateY(-3px) scale(1.06)}.rs-maze .nd:active i{transform:translateY(2px)}
+.rs-maze .nd.next i{border-color:#f2a41e;box-shadow:0 4px 0 #c47a0a;animation:ndPulse2 1.3s ease-in-out infinite}@keyframes ndPulse2{50%{box-shadow:0 4px 0 #c47a0a,0 0 0 9px #ffd25e99}}
+.rs-maze .nd em{position:absolute;top:-8px;left:62px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#f2a41e;border-radius:9px;padding:0 5px;letter-spacing:-1px}
+.rs-maze .nd b{font-size:11.5px;color:#3a2018;background:#fffe;border-radius:8px;padding:0 6px;margin-top:3px;white-space:nowrap;box-shadow:0 2px 4px #0002}
+.rs-maze .nd.c0{align-items:flex-start;transform:translate(-23px,-24px)}.rs-maze .nd.c0 em{left:36px}.rs-maze .nd.c5 em{left:auto;right:-10px}.rs-maze .nd.c5{align-items:flex-end;transform:translate(-77px,-24px)}.rs-maze .nd s{text-decoration:none;font-size:10px;font-weight:900;color:#fff;background:#f2a41e;border-radius:8px;padding:0 6px;margin-top:2px;white-space:nowrap}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -533,18 +547,20 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
  document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
 // ── 遊戲選單
-function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest'],['mt','🃏','症狀配對翻牌','症狀配處理方法','mtBest']];
- const P=[[195,730],[100,640],[290,550],[100,460],[290,370],[100,280],[290,190],[150,128]],Q=[[195,805],...P,[268,118]];
- let D='M'+Q[0];for(let i=0;i<Q.length-1;i++){const p0=Q[i-1]||Q[i],p1=Q[i],p2=Q[i+1],p3=Q[i+2]||p2;D+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}
- const sc=G.map(([k,ic,n,d,bk])=>typeof bk==='number'?bk:bestOf(bk)),done=sc.filter(Boolean).length,tot=sc.reduce((a,b)=>a+b,0);
- const star=v=>v>=1200?3:v>=900?2:v>0?1:0;
- BD.innerHTML=`<div class="rs-route-wrap"><div class="rs-route"><svg viewBox="0 0 390 820" preserveAspectRatio="none"><path d="${D}" fill="none" stroke="#e8d4a8" stroke-width="30" stroke-linecap="round"/><path d="${D}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 10"/></svg>
- <div class="hd"><h2>進香救護路線</h2><p>從白沙屯一路救到北港・已挑戰 <b>${done}/${G.length}</b>${tot?`・總分 <b>${tot}</b>`:''}</p></div>
- <div class="dec" style="left:25%;top:96.5%">⛩️</div><div class="dec" style="left:69%;top:12.6%">🏯</div><div class="dec" style="left:8%;top:73%">🌳</div><div class="dec" style="left:90%;top:57%">🌳</div><div class="dec" style="left:8%;top:41%">🌾</div><div class="dec" style="left:90%;top:84%">🌾</div><div class="dec" style="left:90%;top:30%">🌳</div>
- ${G.map(([k,ic,n,d],x)=>`<button class="nd${sc[x]?' done':''}" data-g="${k}" style="left:${P[x][0]/3.9}%;top:${P[x][1]/8.2}%"><i>${ic}</i>${star(sc[x])?`<em>${'★'.repeat(star(sc[x]))}</em>`:''}<b>${x+1}. ${n}</b><small>${sc[x]?'最佳 '+sc[x]:d}</small></button>`).join('')}
- <div class="lb s">白沙屯</div><div class="lb e">北港</div></div></div>`;
- {const w=BD.querySelector('.rs-route-wrap'),n=BD.querySelector('.rs-route .nd:not(.done)')||BD.querySelector('.rs-route .nd');requestAnimationFrame(()=>{const r=n.getBoundingClientRect(),wr=w.getBoundingClientRect();w.scrollTop+=r.top-wr.top-wr.height*.55})}
- BD.querySelectorAll('.rs-route .nd').forEach(b=>b.onclick=()=>({cpr:cprIntro,bl:blIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
+function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['mt','🃏','症狀配對翻牌','症狀配處理方法','mtBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest']];
+ const CW=60,CH=62,OY=98,OX=15,R=[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[5,7],[5,6],[4,6],[3,6],[2,6],[2,5],[2,4],[1,4],[0,4],[0,3],[0,2],[1,2],[2,2],[3,2],[4,2],[4,1],[5,1],[5,0]],SP=[[0,7],[1,7],[3,5],[4,5],[4,4],[1,1],[1,0],[0,0],[3,1],[3,0],[5,5],[5,4],[5,3]],NI=[2,4,7,10,13,16,19,22];
+ const on=new Set([...R,...SP].map(c=>c+'')),cx=c=>OX+c[0]*CW+CW/2,cy=c=>OY+c[1]*CH+CH/2;
+ const sc=G.map(([k,ic,n,d,bk])=>typeof bk==='number'?bk:bestOf(bk)),done=sc.filter(Boolean).length,tot=sc.reduce((a,b)=>a+b,0),nx=sc.findIndex(v=>!v);
+ const star=v=>v>=1200?3:v>=900?2:v>0?1:0;let cells='',dec=['🌳','🌾','🌳','🌸','🌳','🌾'],di=0;
+ for(let y=0;y<9;y++)for(let x=0;x<6;x++){if(on.has(x+','+y))cells+=`<rect x="${OX+x*CW}" y="${OY+y*CH}" width="${CW}" height="${CH}" fill="#ecdcb6"/>`;else cells+=`<rect x="${OX+x*CW+3}" y="${OY+y*CH+3}" width="${CW-6}" height="${CH-6}" rx="16" fill="url(#hedge)" stroke="#3f8a3a" stroke-width="2"/>${(x*7+y*3)%4===0?`<text x="${OX+x*CW+CW/2}" y="${OY+y*CH+CH/2+9}" font-size="24" text-anchor="middle">${dec[di++%dec.length]}</text>`:''}`}
+ const line='M'+[[0,9.2],...R,[5,-.4]].map(c=>cx(c)+' '+(OY+c[1]*CH+CH/2)).join(' L');
+ BD.innerHTML=`<div class="rs-maze-wrap"><div class="rs-maze"><svg viewBox="0 0 390 700" width="390" height="700"><defs><pattern id="hedge" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#5fb04f"/><circle cx="4" cy="4" r="3.5" fill="#76c460"/><circle cx="11" cy="10" r="3.5" fill="#4d9a42"/></pattern></defs>${cells}<path d="${line}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 9" stroke-linejoin="round"/></svg>
+ <div class="hd"><h2>進香救護迷宮</h2><p>從白沙屯走出迷宮到北港・已挑戰 <b>${done}/${G.length}</b>${tot?`・總分 <b>${tot}</b>`:''}</p></div>
+ <div class="end s" style="left:${cx([0,8])}px;top:${OY+9*CH+12}px">⛩️ 白沙屯 起點</div><div class="end e" style="left:${cx([5,0])}px;top:${OY-8}px">🏯 北港</div>
+ ${G.map(([k,ic,n],x)=>{const c=R[NI[x]];return`<button class="nd${sc[x]?' done':''}${x===nx?' next':''}${c[0]===0?' c0':c[0]===5?' c5':''}" data-g="${k}" style="left:${cx(c)}px;top:${cy(c)}px"><i>${ic}<u>${x+1}</u></i>${star(sc[x])?`<em>${'★'.repeat(star(sc[x]))}</em>`:''}<b>${n}</b>${x===nx?'<s>🚶 下一關</s>':''}</button>`}).join('')}
+ </div></div>`;
+ const fit=()=>{const w=BD.querySelector('.rs-maze-wrap'),m=BD.querySelector('.rs-maze');if(!w||!m)return removeEventListener('resize',fit);const k=Math.min(w.clientWidth/390,w.clientHeight/700,1.35);m.style.transform=`scale(${k})`;m.style.margin=`${(w.clientHeight-700*k)/2}px 0 0 ${(w.clientWidth-390*k)/2}px`};fit();requestAnimationFrame(fit);setTimeout(fit,300);addEventListener('resize',fit);try{new ResizeObserver(fit).observe(BD.querySelector('.rs-maze-wrap'))}catch(_){}
+ BD.querySelectorAll('.rs-maze .nd').forEach(b=>b.onclick=()=>({cpr:cprIntro,bl:blIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
