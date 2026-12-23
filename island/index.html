@@ -504,6 +504,9 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .rs-foot .shoe{position:absolute;right:-34px;bottom:-6px;width:78px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s;cursor:pointer}.rs-foot .shoe.on{opacity:1;pointer-events:auto;animation:shoeWig 1s ease-in-out infinite}.rs-foot .shoe i{position:absolute;left:30px;top:6px;font-style:normal;font-size:18px;transition:transform .5s,opacity .5s}.rs-foot .shoe.out{animation:shoeOut .5s}.rs-foot .shoe.out i{transform:translate(-40px,50px) rotate(160deg);opacity:0}
 @keyframes shoeWig{50%{transform:rotate(-6deg)}}@keyframes shoeOut{30%{transform:rotate(-40deg) translateY(-10px)}70%{transform:rotate(20deg)}}
 .rs-trtools.bl{grid-template-columns:repeat(5,1fr);gap:5px}@media (min-width:700px){.rs-trtools.bl{grid-template-columns:repeat(10,1fr);max-width:900px}}.rs-trtools.bl .tl{padding:4px 2px}.rs-trtools.bl .tl svg{height:36px}.rs-trtools.bl .tl b{font-size:11px;white-space:nowrap}
+.blfly{position:fixed;z-index:100000;width:58px;height:58px;transform:translate(-50%,-50%);transition:left .32s ease-in,top .32s ease-in,transform .32s;pointer-events:none;filter:drop-shadow(0 6px 8px #0004)}.blfly svg{width:100%;height:100%}.blfly.act{animation:blAct .38s ease-in-out}@keyframes blAct{25%{transform:translate(-62%,-50%) scale(1.5) rotate(-12deg)}50%{transform:translate(-38%,-50%) scale(1.5) rotate(12deg)}75%{transform:translate(-62%,-50%) scale(1.5) rotate(-8deg)}100%{transform:translate(-50%,-50%) scale(1.2);opacity:.2}}
+.rs-trtools.bl .tl{cursor:pointer;transition:transform .12s}.rs-trtools.bl .tl:active{transform:scale(.94)}.rs-trtools.bl .tl.sel{outline:3px solid #f2a41e;background:#fff6e0;transform:translateY(-4px)}
+.rs-foot .foot.aim .blb{animation:blAim 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes blAim{50%{filter:drop-shadow(0 0 6px #f2a41e) drop-shadow(0 0 3px #f2a41e)}}.rs-foot .foot.aim{cursor:crosshair}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -677,7 +680,7 @@ const timer=(sec,el,onEnd)=>{let t=sec,left=0,last=performance.now();const f=now
 
 // ── 1 水泡大作戰
 const BL_STEPS=[{k:'wash',ic:'🧼',n:'洗手'},{k:'dis',ic:'🧴',n:'消毒'},{k:'patch',ic:'🩹',n:'水泡貼'},{k:'wrap',ic:'🧦',n:'穿好襪子'}],BL_BAD=[{k:'pin',ic:'🪡',n:'拿針亂刺',why:'沒消毒就刺破容易感染'},{k:'peel',ic:'✂️',n:'撕掉皮',why:'把皮撕掉傷口會更痛、更容易感染'}];
-function blIntro(){gIntro('🦶','水泡大作戰','香燈腳的腳底磨出各種水泡！把用品<b>拖到腳上</b>處理。<br>🔸 一般水泡：洗手 → 優碘來回擦 → <b>每顆</b>都貼水泡貼 → 乾襪子<br>🔸 破掉的：洗手 → 食鹽水沖 → 消毒 → <b>人工皮</b><br>🔸 太大或化膿：直接把<b>醫護團</b>拖過來<br>鞋子裡有石頭記得倒掉，不要穿濕襪子！',blPlay)}
+function blIntro(){gIntro('🦶','水泡大作戰','香燈腳的腳底磨出各種水泡！<b>點下面的用品</b>就會用在腳上；<br>優碘、水泡貼、人工皮點了之後，再<b>點水泡</b>。<br>🔸 一般水泡：洗手 → 優碘來回擦 → <b>每顆</b>都貼水泡貼 → 乾襪子<br>🔸 破掉的：洗手 → 食鹽水沖 → 消毒 → <b>人工皮</b><br>🔸 太大或化膿：直接把<b>醫護團</b>拖過來<br>鞋子裡有石頭記得倒掉，不要穿濕襪子！',blPlay)}
 // 寫實腳底 SVG
 const BL_SPOT=[[105,292,17,'腳跟'],[72,114,15,'前腳掌內側'],[140,122,14,'前腳掌外側'],[64,68,13,'大拇趾'],[158,170,12,'腳掌外緣'],[125,62,9,'第三趾']];
 function footSVG(sp,tone){const id='f'+Math.random().toString(36).slice(2,7),[bx,by,r]=sp,T=tone;
@@ -732,8 +735,8 @@ function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0,n:0,cnt:{}};
  BD.innerHTML=`<div class="rs-hd"><span class="t" id="blT">⏱ 75</span><span id="blF">🦶 0 隻</span><span id="blI">感染 0%</span></div><div class="rs-foot"><div class="blkind" id="blK"></div><div class="foot" id="blFoot"></div><div class="blstep" id="blSt"></div><div class="cfb" id="blFb"></div></div><div class="rs-trtools bl">${shuf(BL_TOOLS).map(t=>`<div class="tl" data-k="${t.k}">${BL_SVG[t.k]}<b>${t.n}</b></div>`).join('')}</div>`;
  const fb=t=>document.getElementById('blFb').innerHTML=t,hud=()=>{document.getElementById('blF').textContent='🦶 '+S.feet+' 隻';const e=document.getElementById('blI');e.textContent='感染 '+S.inf+'%';e.classList.toggle('low',S.inf>=60);if(S.inf>=100)T2.pen=999};
  const cur=()=>S.st[S.step],stepUI=()=>{document.getElementById('blSt').innerHTML=S.st.map((k,i)=>`<span class="${i<S.step?'ok':i===S.step?'now':''}">${i<S.step?'✓':i+1} ${BL_NM[k]}</span>`).join('<i>›</i>')};
- const hint={wash:'先把<b>洗手</b>拖到腳上',saline:'傷口破了，先用<b>食鹽水</b>沖乾淨',dis:'拿<b>優碘棉棒</b>在每顆水泡上<b>來回擦</b>',patch:'把<b>水泡貼</b>對準每一顆水泡貼上',skin:'破皮的傷口要貼<b>人工皮</b>',sock:'換上<b>乾襪子</b>',shoe:'鞋子裡有小石頭！<b>點鞋子</b>把石頭倒出來',medic:'這種不要自己處理，把<b>找醫護</b>拖過來'};
- const newFoot=()=>{S.n++;S.step=0;
+ const hint={wash:'先點<b>洗手</b>',saline:'傷口破了，點<b>食鹽水</b>沖乾淨',dis:'點<b>優碘棉棒</b>，再點每顆水泡消毒',patch:'點<b>水泡貼</b>，再點水泡貼上去',skin:'破皮的傷口：點<b>人工皮</b>，再點傷口',sock:'點<b>乾襪子</b>換上',shoe:'鞋子裡有小石頭！<b>點鞋子</b>把石頭倒出來',medic:'這種不要自己處理，點<b>找醫護</b>'};
+ const newFoot=()=>{S.n++;S.step=0;S.sel=null;S.busy=0;BD.querySelectorAll('.rs-trtools.bl .tl.sel').forEach(e=>e.classList.remove('sel'));document.getElementById('blFoot').classList.remove('aim');
   const pool=S.n===1?['normal']:S.n===2?['multi','broken']:['normal','multi','multi','broken','broken','big','pus'];const kind=pool[Math.floor(Math.random()*pool.length)];S.kind=kind;S.cnt[kind]=(S.cnt[kind]||0)+1;
   const sp=shuf(BL_SPOT.slice(0,5)),k=kind==='multi'?2+(Math.random()<.4?1:0):1;S.bl=sp.slice(0,k).map(([x,y,r])=>({x,y,r:kind==='big'?27:kind==='pus'?16:Math.min(r,15),dis:0,cov:false}));
   S.st=[...BL_KIND[kind].st];S.peb=kind!=='big'&&kind!=='pus'&&Math.random()<.35;if(S.peb)S.st.push('shoe');
@@ -747,9 +750,9 @@ function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0,n:0,cnt:{}};
  const onFoot=(x,y)=>{const r=document.getElementById('blFoot').querySelector('svg').getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
  const shake=()=>{const f=document.getElementById('blFoot');f.classList.remove('shk');void f.offsetWidth;f.classList.add('shk')};
  const bad=(msg,inf=10)=>{S.mis++;S.inf=Math.min(100,S.inf+inf);beep(190,.18);shake();fb(msg);hud()};
- const next=()=>{S.step++;stepUI();beep(640+S.step*100);if(S.step>=S.st.length)finish();else fb('✅ '+hint[cur()])};
+ const next=()=>{S.step++;if(S.sel&&typeof unsel==='function')0;stepUI();beep(640+S.step*100);if(S.step>=S.st.length)finish();else fb('✅ '+hint[cur()])};
  const finish=()=>{S.feet++;S.inf=Math.max(0,S.inf-5);hud();const m=S.kind==='big'||S.kind==='pus';fb(m?'🚑 醫護團接手了！這種交給專業的處理最安全':'🎉 這隻腳處理好了！');S.step=99;setTimeout(()=>{if(T2)newFoot()},900)};
- const drop=(k,x,y,moved)=>{if(S.step>=S.st.length)return;const t=BL_TOOLS.find(q=>q.k===k);if(!onFoot(x,y)){if(moved)fb('拖到<b>腳上</b>再放開喔');return}
+ const drop=(k,x,y,moved)=>{if(S.step>=S.st.length)return;const t=BL_TOOLS.find(q=>q.k===k);if(!onFoot(x,y)){if(moved)fb('點用品就會用在腳上');return}
   if(k==='dis'&&S.st.indexOf('dis')<S.step)return;
   if(t.why){bad('❌ '+t.why,25);T2.pen=2;return}
   const c=cur();
@@ -768,11 +771,20 @@ function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0,n:0,cnt:{}};
   const avg=S.bl.reduce((a,q)=>a+q.dis,0)/S.bl.length,rb=document.getElementById('blRub');rb.classList.add('on');rb.firstChild.style.width=avg+'%';
   if(S.bl.every(q=>q.dis>=100)){rb.classList.remove('on');next()}else if(q.dis>=100&&S.bl.length>1)fb(`✅ 這顆消毒好了，還有 <b>${S.bl.filter(q=>q.dis<100).length}</b> 顆`)};
  BD.querySelector('.rs-foot').addEventListener('click',e=>{const sh=e.target.closest('#blShoe.on');if(sh&&cur()==='shoe'){sh.classList.add('out');beep(500);setTimeout(()=>{if(T2){next()}},500)}});
- BD.querySelectorAll('.rs-trtools.bl .tl').forEach(t=>t.addEventListener('pointerdown',e=>{e.preventDefault();const k=t.dataset.k,g=t.cloneNode(true);g.classList.add('ghost','g-'+k);document.body.appendChild(g);let last={x:e.clientX,y:e.clientY},moved=false;
-  const mv=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>8)moved=true;if(k==='dis'&&onFoot(ev.clientX,ev.clientY))rubMove(ev.clientX,ev.clientY,last);last={x:ev.clientX,y:ev.clientY}};mv(e);
-  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();if(T2)drop(k,ev.clientX,ev.clientY,moved)};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}));
- T2.off=()=>document.querySelectorAll('body>.tl.ghost').forEach(g=>g.remove());
+ const fly=(t,x,y,cb)=>{const r=t.getBoundingClientRect(),g=document.createElement('div');g.className='blfly';g.innerHTML=BL_SVG[t.dataset.k];g.style.left=r.left+r.width/2+'px';g.style.top=r.top+r.height/2+'px';document.body.appendChild(g);requestAnimationFrame(()=>{g.style.left=x+'px';g.style.top=y+'px';g.style.transform='translate(-50%,-50%) scale(1.5)'});setTimeout(()=>{g.classList.add('act');setTimeout(()=>{g.remove();cb&&cb()},380)},330)};
+ const ctr=()=>{const r=document.getElementById('blFoot').querySelector('svg').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.5]};
+ const unsel=()=>{S.sel=null;BD.querySelectorAll('.rs-trtools.bl .tl.sel').forEach(e=>e.classList.remove('sel'));document.getElementById('blFoot').classList.remove('aim')};
+ BD.querySelectorAll('.rs-trtools.bl .tl').forEach(t=>t.addEventListener('click',()=>{if(!T2||S.step>=S.st.length||S.busy)return;const k=t.dataset.k;
+  if(S.sel===k){unsel();fb(hint[cur()]);return}unsel();
+  const aimed=['dis','patch','skin'].includes(k)&&k===cur()&&S.kind!=='big'&&S.kind!=='pus';
+  if(aimed){S.sel=k;t.classList.add('sel');document.getElementById('blFoot').classList.add('aim');fb(k==='dis'?'👆 點<b>每一顆水泡</b>用優碘棉棒擦一擦':`👆 點<b>水泡</b>把${k==='skin'?'人工皮':'水泡貼'}貼上去`);beep(700,.04);return}
+  const [x,y]=ctr();S.busy=1;fly(t,x,y,()=>{S.busy=0;if(T2)drop(k,x,y,true)})}));
+ document.getElementById('blFoot').addEventListener('click',e=>{if(!S.sel||S.busy||!T2)return;const k=S.sel,b=near(e.clientX,e.clientY,2.2);
+  if(!b){S.mis++;beep(220,.1);fb('😅 沒點到！要點在<b>水泡</b>上');return}
+  const q=S.bl[b.i],t=BD.querySelector(`.rs-trtools.bl .tl[data-k=${k}]`);
+  if(k==='dis'){if(q.dis>=100){fb('這顆已經消毒好了，點其他顆');return}S.busy=1;fly(t,b.x,b.y,()=>{S.busy=0;if(!T2)return;q.dis=100;document.querySelector(`#blb${b.i} .iod`).setAttribute('opacity','.45');beep(760);const left=S.bl.filter(z=>z.dis<100).length;if(left)fb(`✅ 這顆消毒好了，還有 <b>${left}</b> 顆`);else{unsel();next()}})}
+  else{S.busy=1;fly(t,b.x,b.y,()=>{S.busy=0;if(!T2)return;drop(k,b.x,b.y,true);if(cur()!==k)unsel()})}});
+ T2.off=()=>document.querySelectorAll('body>.blfly').forEach(g=>g.remove());
  newFoot();hud();
  timer(75,'blT',()=>{const score=Math.max(0,S.feet*200-S.mis*30-S.inf*3);endScreen({key:'blBest',icon:'🦶',head:S.inf>=100?'感染太嚴重了！':'時間到！',score,name:'水泡大作戰',title:tier(score,[[1600,'水泡剋星'],[1000,'腳底守護神'],[500,'小心翼翼'],[0,'手還太生']]),stats:`處理 <b>${S.feet}</b> 隻腳・失誤 <b>${S.mis}</b> 次・感染 <b>${S.inf}%</b>`,
   tips:'🧼 處理前先洗手或用乾洗手<br>🧴 小水泡：優碘消毒周圍，貼水泡貼保護，不要刺破<br>🩸 已經破掉：食鹽水沖乾淨、消毒，再貼人工皮<br>🚑 水泡很大、紅腫化膿或發燒：交給醫護團處理<br>🧦 換乾襪子、倒掉鞋裡的小石頭，才不會又磨出水泡',again:blIntro})})}
