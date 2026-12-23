@@ -340,7 +340,7 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-cpr .lb{position:absolute;top:26px;left:0;right:0;display:flex;justify-content:space-between;font-size:11px;color:#8a6a60}
 .rs-cpr .chest{--g:0;margin-top:4px;width:min(84vw,340px);border-radius:24px;border:none;background:transparent;color:#3a2018;padding:0 0 6px;overflow:visible;box-shadow:none!important;width:min(92vw,460px)!important;box-shadow:0 10px 30px #3a201830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#3a2018;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:box-shadow .08s}
 .rs-cpr .annep{position:relative;width:100%}.rs-cpr .annep img{width:100%;display:block;user-select:none;-webkit-user-drag:none;filter:drop-shadow(4px 8px 6px #3a201840)}.rs-cpr .anne{position:absolute;inset:0;width:100%;height:100%}.rs-cpr .an-dent{opacity:0}.rs-cpr .chest.pr .an-dent{animation:anDent .22s}@keyframes anDent{45%{opacity:1}}.rs-cpr .chest.pr .annep img{animation:anImg .22s;transform-origin:54% 43%}@keyframes anImg{45%{transform:scale(.985)}}.rs-cpr .anne g{transform-box:view-box}.rs-cpr .an-tgt{opacity:calc(.25 + var(--g)*.75);stroke-width:calc(3px + var(--g)*3px)}
-.rs-cpr .an-hands{opacity:0}.rs-cpr .chest.pr .an-hands{animation:anPush .22s}@keyframes anPush{0%{opacity:.9;transform:translate(0,-6px)}45%{opacity:1;transform:translate(0,6px) scale(.97)}100%{opacity:0;transform:translate(0,-4px)}}@keyframes anChest{50%{transform:scaleY(.965)}}
+.rs-cpr .an-hands{transform-box:view-box}.rs-cpr .chest.pr .an-hands{animation:anPush .22s}@keyframes anPush{45%{transform:translate(0,7px) scale(.975)}}@keyframes anChest{50%{transform:scaleY(.965)}}
 .rs-cpr .chest b{font:900 18px "Noto Sans TC"}.rs-cpr .chest small{font-size:11.5px;color:#6a5048}
 .rs-cpr .cfb{font:900 20px "Noto Sans TC";min-height:28px}.rs-cpr .gd{font-size:13px;color:#6a5048}
 .rs-crowd .p{position:absolute;width:23%;max-width:110px;aspect-ratio:594/640;background:none;border:none;padding:0;cursor:pointer;animation:rsWalk .5s ease-in-out infinite alternate;transform-origin:50% 100%}
@@ -461,11 +461,36 @@ function cprOrder(){const sh=[...STEPS].sort(()=>Math.random()-.5);let i=0,err=0
 const ANNE=`<div class="annep"><img src="img/anne.webp" alt="CPR 安妮" draggable="false"><svg class="anne" viewBox="0 0 678 452" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="anHand" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f7d2b6"/><stop offset="1" stop-color="#d9a07c"/></radialGradient><radialGradient id="anPr" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7a3a20" stop-opacity=".35"/><stop offset="1" stop-color="#7a3a20" stop-opacity="0"/></radialGradient></defs>
 <ellipse class="an-dent" cx="365" cy="195" rx="70" ry="55" fill="url(#anPr)"/>
 <circle class="an-tgt" cx="365" cy="195" r="34" fill="none" stroke="#e85a8c" stroke-width="4" stroke-dasharray="8 7"/>
-<g class="an-hands"><g transform="translate(365 195) rotate(90) scale(1.5) translate(-150 -268)">
- <ellipse cx="156" cy="268" rx="30" ry="24" fill="url(#anHand)" stroke="#c48a68" stroke-width="1.5"/>
- <g fill="url(#anHand)" stroke="#c48a68" stroke-width="1.3"><rect x="120" y="252" width="30" height="10" rx="5" transform="rotate(-10 135 257)"/><rect x="117" y="263" width="32" height="10" rx="5" transform="rotate(-4 133 268)"/><rect x="118" y="274" width="30" height="10" rx="5" transform="rotate(4 133 279)"/><rect x="123" y="284" width="25" height="9" rx="4.5" transform="rotate(12 135 288)"/></g>
- <ellipse cx="164" cy="260" rx="26" ry="20" fill="url(#anHand)" stroke="#c48a68" stroke-width="1.5"/>
- <path d="M184 246C192 240 200 244 198 254C196 260 190 262 186 258" fill="url(#anHand)" stroke="#c48a68" stroke-width="1.3"/></g></g></svg></div>`;
+<g class="an-hands">
+ <defs>
+  <linearGradient id="hArm" x1="0" x2="1"><stop offset="0" stop-color="#c98d6a"/><stop offset=".45" stop-color="#eec0a0"/><stop offset="1" stop-color="#c48562"/></linearGradient>
+  <linearGradient id="hSlv" x1="0" x2="1"><stop offset="0" stop-color="#d9661a"/><stop offset=".5" stop-color="#f7913a"/><stop offset="1" stop-color="#cc5c14"/></linearGradient>
+  <radialGradient id="hBack" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#f6cfb2"/><stop offset=".7" stop-color="#e4ad8a"/><stop offset="1" stop-color="#c98d6a"/></radialGradient>
+  <linearGradient id="hFin" x1="0" x2="1"><stop offset="0" stop-color="#d79c7a"/><stop offset=".5" stop-color="#f3c6a6"/><stop offset="1" stop-color="#d0926f"/></linearGradient>
+  <linearGradient id="hFin2" x1="0" x2="1"><stop offset="0" stop-color="#c08262"/><stop offset=".5" stop-color="#e2ae8c"/><stop offset="1" stop-color="#b9785a"/></linearGradient>
+  <filter id="hSh"><feGaussianBlur stdDeviation="5"/></filter></defs>
+ <ellipse class="h-shadow" cx="372" cy="214" rx="46" ry="30" fill="#3a2018" opacity=".28" filter="url(#hSh)"/>
+ <path d="M286 452C300 380 322 300 340 246L374 250C362 310 346 390 342 452Z" fill="url(#hArm)"/>
+ <path d="M452 452C438 380 412 300 394 246L360 250C372 310 392 390 398 452Z" fill="url(#hArm)"/>
+ <path d="M282 452C290 418 298 392 306 372L352 380C348 404 344 430 344 452Z" fill="url(#hSlv)"/><path d="M456 452C448 418 440 392 432 372L386 380C390 404 394 430 396 452Z" fill="url(#hSlv)"/>
+ <path d="M306 372L352 380M432 372L386 380" stroke="#b8500f" stroke-width="3"/>
+ <!-- 下面那隻手的指尖（從上面手指縫中露出） -->
+ <g fill="url(#hFin2)" stroke="#a86a4c" stroke-width="1"><rect x="343" y="146" width="11" height="34" rx="5.5"/><rect x="356" y="140" width="11" height="40" rx="5.5"/><rect x="369" y="142" width="11" height="38" rx="5.5"/><rect x="382" y="150" width="10" height="30" rx="5"/></g>
+ <!-- 下面那隻手的拇指 -->
+ <path d="M398 226C410 218 418 206 416 196C414 190 406 192 404 198C402 206 396 214 390 218Z" fill="url(#hFin2)" stroke="#a86a4c" stroke-width="1"/>
+ <!-- 上面那隻手：手背 -->
+ <path d="M341 246C334 226 332 204 335 184C337 174 397 170 401 180C404 202 402 226 395 246C380 252 356 252 341 246Z" fill="url(#hBack)" stroke="#b77a58" stroke-width="1.2"/>
+ <!-- 上面那隻手的手指（往下扣進對面手指縫） -->
+ <g stroke="#b77a58" stroke-width="1"><path d="M337 186C336 170 337 156 342 150C346 146 351 148 352 154L353 184Z" fill="url(#hFin)"/><path d="M351 182C350 164 351 150 356 144C360 140 365 142 366 148L367 182Z" fill="url(#hFin)"/><path d="M365 182C365 164 366 150 371 145C375 141 380 143 381 149L381 182Z" fill="url(#hFin)"/><path d="M379 184C380 168 382 158 386 153C390 150 395 152 395 158L396 186Z" fill="url(#hFin)"/></g>
+ <g fill="#f8dccb" opacity=".8"><ellipse cx="344.5" cy="153" rx="3.2" ry="4"/><ellipse cx="358.5" cy="147" rx="3.2" ry="4"/><ellipse cx="373.5" cy="148" rx="3.2" ry="4"/><ellipse cx="388" cy="156" rx="3" ry="3.8"/></g>
+ <!-- 指節 -->
+ <g fill="#fff" opacity=".22"><ellipse cx="345" cy="184" rx="6" ry="4"/><ellipse cx="359" cy="182" rx="6" ry="4"/><ellipse cx="373" cy="182" rx="6" ry="4"/><ellipse cx="387" cy="185" rx="5.5" ry="4"/></g>
+ <g stroke="#b77a58" stroke-width="1" opacity=".55" fill="none"><path d="M341 168C344 170 348 170 351 168"/><path d="M355 164C358 166 362 166 365 164"/><path d="M369 165C372 167 376 167 379 165"/><path d="M383 170C386 172 390 172 393 170"/></g>
+ <!-- 手背筋與陰影 -->
+ <g stroke="#c08664" stroke-width="1.3" opacity=".35" fill="none"><path d="M347 190C350 210 354 228 358 242"/><path d="M361 190C362 210 364 228 366 244"/><path d="M375 190C375 210 374 228 374 244"/><path d="M389 192C387 212 384 228 382 242"/></g>
+ <!-- 上面那隻手的拇指 -->
+ <path d="M338 228C326 222 318 208 320 196C322 189 330 190 332 196C334 204 338 212 344 216Z" fill="url(#hFin)" stroke="#b77a58" stroke-width="1"/><ellipse cx="322.5" cy="196" rx="3" ry="3.6" fill="#f8dccb" opacity=".8"/>
+</g></svg></div>`;
 function cprPump(o){stop2();let n=0,last=0,good=0,ivs=[],guide=true;const N=30;
  BD.innerHTML=`<div class="rs-hd"><span id="cpN">0 / 30</span><span id="cpR">— 下/分</span><span id="cpG">完美 0</span></div>
  <div class="rs-cpr"><div class="meter"><div class="zone"></div><div class="needle" id="cpNd"></div><div class="lb"><span>太慢</span><span>100–120</span><span>太快</span></div></div>
