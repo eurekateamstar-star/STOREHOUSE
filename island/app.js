@@ -857,7 +857,7 @@ PL.forEach((p,pi)=>{const g=new THREE.Group();g.position.set(p.x,p.bridge?0:p.h,
 // ---- route
 const ROUTE=(()=>{const raw=[],marks=[];let last=null;
  DAYS.forEach(d=>{d.i0=raw.length?raw.length-1:0;d.path.forEach(w=>{const isP=typeof w==='string';const la=isP?PLACES[w].lat:w[0],lo=isP?PLACES[w].lon:w[1];const off=d.leg==='back'?.32:0;
-   const v=new THREE.Vector3(X(lo)+off,0,Z(la)+off*.6);if(last&&last.distanceTo(v)<.05){if(isP)marks.push({d:d.d,p:w,i:raw.length-1});return}raw.push(v);last=v;if(isP)marks.push({d:d.d,p:w,i:raw.length-1})});d.i1=raw.length-1});
+   const v=new THREE.Vector3(X(lo)+off,0,Z(la)+off*.6);if(!isP&&raw.length===2&&raw[0].distanceTo(v)<3.8)return;if(last&&last.distanceTo(v)<.05){if(isP)marks.push({d:d.d,p:w,i:raw.length-1});return}raw.push(v);last=v;if(isP)marks.push({d:d.d,p:w,i:raw.length-1});if(w==='gongtian'&&raw.length===1){const gv=new THREE.Vector3(v.x,0,v.z+2.45);raw.push(gv);last=gv}});d.i1=raw.length-1});
  const c0=new THREE.CatmullRomCurve3(raw,false,'centripetal');const N=2400,pts=c0.getSpacedPoints(N),len=c0.getLengths(4000),tot=len[4000];
  const uOf=i=>{const t=i/(raw.length-1);return len[Math.round(t*4000)]/tot};
  // centripetal param isn't uniform in index → find u by nearest spaced point
