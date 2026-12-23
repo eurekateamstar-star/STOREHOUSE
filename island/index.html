@@ -518,9 +518,9 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
  document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
 // ── 遊戲選單
-function hub(){stop();stop2();const G=[['tri','⛑️','醫護站排隊','把用品拖到病人身上',best()],['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest'],['mt','🃏','症狀配對翻牌','症狀配處理方法','mtBest']];
- BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>十個任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
- BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:triIntro,cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
+function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest'],['mt','🃏','症狀配對翻牌','症狀配處理方法','mtBest']];
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>九個任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
+ BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
@@ -855,29 +855,6 @@ const TRI_TOOL={ice:{n:'冰敷袋',svg:()=>PKI['冰敷袋']},water:{n:'電解質
  sugar:{n:'補充糖分',svg:()=>`<svg viewBox="0 0 100 100"><path d="M18 40l14 10-14 10ZM82 40L68 50l14 10Z" fill="#f08ab0" stroke="#c8205f" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="50" cy="50" rx="20" ry="16" fill="#ff9ec4" stroke="#c8205f" stroke-width="3"/><path d="M38 42c6 8 18 8 24 0M38 58c6-8 18-8 24 0" stroke="#fff" stroke-width="3" fill="none"/></svg>`}};
 const TRI_IMG=['xd1','xd2','xd3','xd4','xd5','xd6','xd7','xd8','xd9','pilm','pilf'];
 const TRI_SY=SY.map(s=>({...s,fx:{heat:'heat',dehyd:'pale',cramp:'limp',blister:'limp',scrape:'knee',hypo:'dizzy'}[s.k]}));
-function triIntro(){stop();stop2();gIntro('⛑️','醫護站排隊','香燈腳一個個走進醫護站，看他哪裡不舒服，<br>把下方正確的用品<b>拖到他身上</b>！<br>做對了他會開心離開，等太久的人會被送上救護車。',triPlay,'開站')}
-function triPlay(){stop2();T2={};const S={score:0,combo:0,maxc:0,ok:0,bad:0,miss:0,hearts:5,q:[],cur:null,el:0,seen:new Set()};
- BD.innerHTML=`<div class="rs-hd"><span class="t" id="trT">⏱ 60</span><span id="trS">0 分</span><span id="trC">連擊 0</span><span id="trH">❤️❤️❤️❤️❤️</span></div>
- <div class="rs-tent"><div class="awn"></div><div class="sign">✚ 白沙屯拱天宮醫護站</div><div class="table"><i></i><i></i><i></i></div><div class="mat"></div><div class="lane" id="trLane"></div><div class="cfb" id="trFb">把用品拖到病人身上</div></div>
- <div class="rs-trtools">${Object.entries(TRI_TOOL).map(([k,t])=>`<div class="tl" data-k="${k}">${t.svg()}<b>${t.n}</b></div>`).join('')}</div>`;
- const lane=document.getElementById('trLane'),fb=t=>document.getElementById('trFb').innerHTML=t;let nid=0;
- const mkP=()=>{const s=TRI_SY[Math.floor(Math.random()*TRI_SY.length)],img=TRI_IMG[Math.floor(Math.random()*TRI_IMG.length)],d=document.createElement('div');d.className='tp fx-'+s.fx;d.innerHTML=`<img src="img/${img}.webp" alt="" draggable="false"><div class="sym"><span>${s.ic}</span>${s.n}<small>${s.d}</small><i class="bar"><u></u></i></div>`;lane.appendChild(d);const pat=Math.max(6,11-S.el*.08);return{s,d,life:pat,max:pat,id:nid++}};
- const layout=()=>{const all=[S.cur,...S.q].filter(Boolean);all.forEach((p,i)=>{p.d.classList.toggle('cur',i===0);p.d.style.setProperty('--slot',i)})};
- const fill=()=>{while(S.q.length<3)S.q.push(mkP());if(!S.cur&&S.q.length){S.cur=S.q.shift();S.seen.add(S.cur.s.k)}layout()};
- const leave=(p,ok)=>{p.d.classList.add(ok?'happy':'gone');p.d.classList.remove('cur');setTimeout(()=>p.d.remove(),900);S.cur=null;setTimeout(()=>{if(T2)fill()},350)};
- const hud=()=>{document.getElementById('trS').textContent=S.score+' 分';document.getElementById('trC').textContent='連擊 '+S.combo;document.getElementById('trH').textContent='❤️'.repeat(S.hearts)+'🤍'.repeat(5-S.hearts)};
- const apply=k=>{const p=S.cur;if(!p)return;if(p.s.t===k){S.combo++;S.maxc=Math.max(S.maxc,S.combo);S.ok++;const pts=100+Math.min(S.combo-1,10)*20+Math.round(p.life/p.max*50);S.score+=pts;beep(880);fb(`✅ +${pts}　${p.s.ic} ${p.s.n}：${p.s.tip}`);leave(p,true)}
-  else{S.combo=0;S.bad++;T2.pen=3;beep(200,.15);p.d.classList.remove('bad');void p.d.offsetWidth;p.d.classList.add('bad');fb(`❌ ${TRI_TOOL[k].n}不對，扣 3 秒　提示：${p.s.tip}`)}hud()};
- // 拖曳
- BD.querySelectorAll('.rs-trtools .tl').forEach(t=>{t.addEventListener('pointerdown',e=>{e.preventDefault();const g=t.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g);const mv=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';const c=S.cur&&S.cur.d.getBoundingClientRect();if(S.cur)S.cur.d.classList.toggle('hov',!!c&&ev.clientX>c.left-20&&ev.clientX<c.right+20&&ev.clientY>c.top-20&&ev.clientY<c.bottom+20)};mv(e);
-  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();if(S.cur){const c=S.cur.d.getBoundingClientRect(),hit=ev.clientX>c.left-20&&ev.clientX<c.right+20&&ev.clientY>c.top-20&&ev.clientY<c.bottom+20;S.cur.d.classList.remove('hov');if(hit)apply(t.dataset.k);else if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<8)apply(t.dataset.k)}};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})});
- fill();hud();let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;S.el+=dt;const p=S.cur;if(p){p.life-=dt;const f=Math.max(0,p.life/p.max),u=p.d.querySelector('.bar u');if(u){u.style.width=f*100+'%';u.classList.toggle('warn',f<.3)}if(p.life<=0){S.miss++;S.combo=0;S.hearts--;beep(160,.25);fb('🚑 等太久，送上救護車了');leave(p,false);hud();if(S.hearts<=0)T2.pen=999}}};
- T2.off=()=>{document.querySelectorAll('body>.tl.ghost').forEach(g=>g.remove())};
- timer(60,'trT',()=>{const acc=S.ok+S.bad?Math.round(S.ok/(S.ok+S.bad)*100):0;const tips=SY.filter(s=>S.seen.has(s.k));
-  endScreen({key:'rescueBest',icon:S.hearts<=0?'🚑':'🏅',head:S.hearts<=0?'太多人送上救護車了！':'收站了！',score:S.score,name:'醫護站排隊',title:tier(S.score,[[3200,'童綜合神隊友'],[2000,'醫護團老手'],[900,'醫護團新血'],[0,'見習醫護']]),stats:`救了 <b>${S.ok}</b> 人・最高連擊 <b>${S.maxc}</b>・正確率 <b>${acc}%</b>`,
-   tips:tips.map(s=>`${s.ic} <b>${s.n}</b>：${s.tip}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">真的不舒服，請找沿路的醫護團或撥 119。</span>',again:triIntro})})}
-
 // ── 症狀配對翻牌
 function mtIntro(){gIntro('🃏','症狀配對翻牌','每次翻兩張牌，把<b>症狀</b>和<b>正確的處理方法</b>配成一對。<br>6 對全部配完就過關，越快、翻錯越少分數越高！',mtPlay,'開始翻牌')}
 function mtPlay(){stop2();T2={};const S={ok:0,miss:0,combo:0,maxc:0,score:0,open:[],lock:false,flips:0};
