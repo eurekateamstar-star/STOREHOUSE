@@ -378,6 +378,11 @@ body.rs-cam #tools,body.rs-cam #player,body.rs-cam #panel,body.rs-cam #brand,bod
 .rs-qz .opts{display:grid;gap:8px}.rs-qz .opts button{background:#fff;border:2px solid #f3b3cb;border-radius:14px;padding:12px;font:700 15.5px "Noto Sans TC";cursor:pointer;color:#3a2018;text-align:left}
 .rs-qz .opts button.ok{background:#dff5e6;border-color:#3fae6a}.rs-qz .opts button.bad{background:#ffe2e6;border-color:#e0283c;animation:rsShake .35s}
 .rs-qz .cfb{text-align:center;font:900 18px "Noto Sans TC";min-height:26px}
+.rs-pan{flex:1;position:relative;touch-action:none;pointer-events:auto;cursor:grab}
+.rs-pan .rad{position:absolute;top:45%;background:#e85a8cdd;color:#fff;border-radius:999px;padding:6px 10px;font:900 15px "Noto Sans TC";pointer-events:none}.rs-pan .rad:empty{display:none}.rs-pan .rad.l{left:8px}.rs-pan .rad.r{right:8px}
+.rs-arrows{display:flex;gap:16px}.rs-arrows button{width:64px;height:52px;border-radius:16px;border:none;background:#fff;font-size:22px;box-shadow:0 4px 14px #0003;cursor:pointer;touch-action:none}
+#rescue.cam .rs-pan{pointer-events:auto}
+body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -480,7 +485,7 @@ function endScreen(o){stop2();const b=bestOf(o.key),nb=o.score>b;if(nb)setOf(o.k
 const gIntro=(ic,t,p,go,btn='開始')=>{stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">${ic}</div><h2>${t}</h2><p>${p}</p><button class="rs-big" id="rsGo">${btn}</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;document.getElementById('rsGo').onclick=go;document.getElementById('rsMenu').onclick=hub};
 const tier=(s,a)=>a.find(([v])=>s>=v)[1];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const timer=(sec,el,onEnd)=>{let t=sec,last=performance.now();const f=now=>{if(!T2)return;t-=(now-last)/1000;last=now;if(T2.pen){t-=T2.pen;T2.pen=0}const e=document.getElementById(el);if(e){e.textContent='⏱ '+Math.max(0,Math.ceil(t));e.classList.toggle('low',t<=8)}if(T2.tick)T2.tick(now);if(t<=0){onEnd();return}raf2=requestAnimationFrame(f)};raf2=requestAnimationFrame(f);return()=>t};
+const timer=(sec,el,onEnd)=>{let t=sec,left=0,last=performance.now();const f=now=>{if(!T2)return;t-=(now-last)/1000;last=now;if(T2.pen){if(T2.pen>=900){left=Math.max(0,t);t=0}else t-=T2.pen;T2.pen=0}const e=document.getElementById(el);if(e){e.textContent='⏱ '+Math.max(0,Math.ceil(t));e.classList.toggle('low',t<=8)}if(T2.tick)T2.tick(now);if(t<=0){onEnd();return}raf2=requestAnimationFrame(f)};raf2=requestAnimationFrame(f);return()=>t>0?t:left};
 
 // ── 1 水泡大作戰
 const BL_STEPS=[{k:'wash',ic:'🧼',n:'洗手'},{k:'dis',ic:'🧴',n:'消毒'},{k:'patch',ic:'🩹',n:'水泡貼'},{k:'wrap',ic:'🧦',n:'穿好襪子'}],BL_BAD=[{k:'pin',ic:'🪡',n:'拿針亂刺',why:'沒消毒就刺破容易感染'},{k:'peel',ic:'✂️',n:'撕掉皮',why:'把皮撕掉傷口會更痛、更容易感染'}];
@@ -572,21 +577,22 @@ function htPlay(){stop2();T2={};const S={tmp:40.2,shade:false,loose:false,ice:ne
  const get=timer(45,'htT',()=>{const ok=S.tmp<=38.5,tl=Math.max(0,Math.round(get())),score=Math.max(0,(ok?600+tl*20:Math.round((40.2-S.tmp)*300))-S.mis*60);endScreen({key:'htBest',icon:ok?'😮‍💨':'🥵',head:ok?`降到 ${S.tmp.toFixed(1)}°C，成功！`:`還有 ${S.tmp.toFixed(1)}°C，送醫院！`,score,name:'中暑降溫',title:tier(score,[[1300,'降溫大師'],[900,'冷靜救護'],[500,'有點慢'],[0,'再練習']]),stats:ok?`剩 <b>${tl}</b> 秒完成・失誤 <b>${S.mis}</b> 次`:`失誤 <b>${S.mis}</b> 次`,
   tips:'🌳 第一步：移到陰涼、通風的地方<br>👕 鬆開衣物、脫掉帽子外套<br>🧊 冰敷<b>頸部、腋下、鼠蹊</b>（大血管經過的地方最有效）<br>🪭 搧風、噴水幫助散熱<br>💧 意識清楚才小口喝水；意識不清立刻打 119<br>❌ 不要喝熱飲、不要繼續趕路',again:htIntro})})}
 
-// ── 找出不舒服的人（3D 角色版）
-const FD_IMG=['xd1','xd2','xd3','xd4','xd5','xd6','xd7','xd8','xd9','pilm','pilf'],FD_HELP=[{k:'heat',e:'🥵',b:'💦',w:'滿臉通紅、一直流汗：可能中暑'},{k:'dizzy',e:'😵‍💫',b:'💫',w:'走路搖晃、頭暈：可能低血糖或中暑'},{k:'head',e:'🤕',b:'🩹',w:'頭部受傷，要檢查有沒有流血、意識清不清楚'},{k:'pale',e:'😰',b:'💧',w:'臉色發白、冒冷汗：可能快昏倒了'},{k:'sick',e:'🤢',b:'',w:'臉色發青、想吐：可能中暑或脫水'},{k:'limp',e:'😣',b:'',w:'走路一跛一跛：可能扭傷或水泡破了'}];
-function fdIntro(){gIntro('🔍','找出不舒服的人','人潮裡藏著身體不舒服的香燈腳！<br>注意<b>臉色、汗水、走路的樣子</b>，把他們點出來。<br>點錯會扣 2 秒，一共 3 關。',fdPlay)}
-function fdPlay(){stop2();T2={};const S={lv:0,found:0,wrong:0};
- BD.innerHTML=`<div class="rs-hd"><span class="t" id="fdT">⏱ 50</span><span id="fdL">第 1 關</span><span id="fdN">找到 0</span></div><div class="rs-crowd" id="fdC"></div><div class="cfb" id="fdFb" style="text-align:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom));font-size:15px">注意臉色、走路的樣子，還有頭上偶爾冒出的表情</div>`;
- const C=document.getElementById('fdC');let P=[],left=0;
- const level=()=>{C.innerHTML='';P=[];const n=[11,15,19][S.lv],h=[3,4,5][S.lv];left=h;document.getElementById('fdL').textContent='第 '+(S.lv+1)+' 關';const hs=shuf(FD_HELP);
-  for(let i=0;i<n;i++){const help=i<h,hp=help?hs[i%hs.length]:null,d=document.createElement('button');d.className='p'+(help?' fx-'+hp.k:'');d.innerHTML=`<img src="img/${FD_IMG[Math.floor(Math.random()*FD_IMG.length)]}.webp" alt="" draggable="false">${hp&&hp.b?`<i>${hp.b}</i>`:''}${hp?`<em style="animation-delay:${(-Math.random()*3).toFixed(2)}s">${hp.e}</em>`:''}`;
-   const sp=(.025+S.lv*.02)*(help&&hp.k==='limp'?.5:1),p={d,x:((i*.37)%1)*.8+Math.random()*.06,y:Math.random()*.72+.02,vx:(Math.random()<.5?-1:1)*sp*(.6+Math.random()*.6),vy:(Math.random()-.5)*sp*.5,help,hp};d.style.animationDelay=(-Math.random())+'s';P.push(p);C.appendChild(d);
-   d.onclick=()=>{if(d.disabled)return;if(p.help){d.disabled=true;d.classList.add('got');S.found++;left--;beep(880);document.getElementById('fdFb').textContent='✅ '+hp.w;document.getElementById('fdN').textContent='找到 '+S.found;if(left<=0){S.lv++;if(S.lv>=3)T2.pen=999;else setTimeout(level,700)}}
-    else{S.wrong++;T2.pen=2;d.classList.remove('no');void d.offsetWidth;d.classList.add('no');beep(200,.12);document.getElementById('fdFb').textContent='❌ 他看起來還好，扣 2 秒'}}}
-  P.sort((a,b)=>a.y-b.y).forEach((p,i)=>p.d.style.zIndex=i)};
- level();let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;P.forEach(p=>{if(p.d.disabled)return;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<.0||p.x>.84)p.vx*=-1;if(p.y<.0||p.y>.76)p.vy*=-1;p.d.style.left=(p.x*100)+'%';p.d.style.top=(p.y*100)+'%';p.d.style.zIndex=Math.round(p.y*100);p.d.classList.toggle('flip',p.vx<0)})};
- const get=timer(50,'fdT',()=>{const tl=Math.max(0,Math.round(get())),done=S.lv>=3,score=Math.max(0,S.found*100-S.wrong*40+(done?tl*20:0));endScreen({key:'fdBest',icon:'🔍',head:done?'三關全破！':'時間到！',score,name:'找出不舒服的人',title:tier(score,[[1500,'火眼金睛'],[1000,'細心醫護'],[500,'觀察入門'],[0,'再看仔細一點']]),stats:`找到 <b>${S.found}</b> 人・點錯 <b>${S.wrong}</b> 次${done?'・剩 <b>'+tl+'</b> 秒':''}`,
-  tips:FD_HELP.map(h=>`${h.b||'🦶'} ${h.w}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">看到有人不對勁，主動問一句「你還好嗎？」，再請醫護團來。</span>',tipT:'怎麼看出來',again:fdIntro})})}
+// ── 找出不舒服的人（3D 路段，左右捲動）
+function fdIntro(){if(!window.__app||!__app.findScene){gIntro('🔍','找出不舒服的人','地圖還在載入，等一下再來！',hub,'回選單');return}gIntro('🔍','找出不舒服的人','進香路上人來人往，有人在樹下休息、在點心站吃東西，<br>也有人<b>車禍倒地、昏倒、中暑、扭傷</b>……<br><b>左右滑動</b>沿著路找，把需要幫忙的人點出來！<br>點到沒事的人扣 2 秒。',fdPlay)}
+function fdPlay(){stop2();const A=__app,sc=window.__fdSc=A.findScene(),N=sc.tgt.length,S={found:0,wrong:0};
+ R.classList.add('cam');document.body.classList.add('rs-cam','rs-alt');dispatchEvent(new Event('resize'));window.__alt=dt=>sc.tick(dt);
+ T2={off:()=>{window.__alt=null;R.classList.remove('cam');document.body.classList.remove('rs-cam','rs-alt');dispatchEvent(new Event('resize'));try{sc.dispose()}catch(_){}}};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="fdT">⏱ 60</span><span id="fdN">找到 0 / ${N}</span></div><div class="rs-pan" id="fdP"><div class="rad l" id="fdRl"></div><div class="rad r" id="fdRr"></div></div><div class="rs-shut"><div class="cfb" id="fdFb">👈 左右滑動找人，點一下需要幫忙的人 👉</div><div class="rs-arrows"><button id="fdL">◀</button><button id="fdR">▶</button></div></div>`;
+ const pane=document.getElementById('fdP'),fb=t=>document.getElementById('fdFb').innerHTML=t;let hold=0;
+ let sx=null,sy=null,moved=0;pane.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=0;pane.setPointerCapture(e.pointerId)});
+ pane.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;moved+=Math.abs(dx);sc.pan(-dx/innerWidth*(innerWidth<innerHeight?7:12));sx=e.clientX});
+ pane.addEventListener('pointerup',e=>{if(sx==null)return;sx=null;if(moved>10)return;const p=sc.pick(e.clientX,e.clientY);if(!p)return;
+  if(p.help){if(p.got)return;sc.mark(p);S.found++;beep(880);fb('✅ '+p.hk.w);document.getElementById('fdN').textContent=`找到 ${S.found} / ${N}`;if(S.found>=N)T2.pen=999}
+  else{S.wrong++;T2.pen=2;beep(200,.12);fb('❌ '+(p.vx?'他只是在走路':p.z<-1.8?'他只是在樹下休息':'他沒事喔')+'，扣 2 秒')}});
+ const hb=(id,d)=>{const b=document.getElementById(id);b.onpointerdown=()=>hold=d;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>hold=0};hb('fdL',-1);hb('fdR',1);
+ let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;if(hold)sc.pan(hold*dt*5);const r=sc.radar(),w=innerWidth<innerHeight?2.2:4.5,nl=r.filter(x=>x<-w).length,nr=r.filter(x=>x>w).length;document.getElementById('fdRl').textContent=nl?'◀ '+nl:'';document.getElementById('fdRr').textContent=nr?nr+' ▶':''};
+ const get=timer(60,'fdT',()=>{const tl=Math.max(0,Math.round(get())),done=S.found>=N,score=Math.max(0,S.found*150-S.wrong*40+(done?tl*15:0)),seen=sc.tgt.map(p=>p.hk);endScreen({key:'fdBest',icon:'🔍',head:done?'全部找到了！':'時間到！',score,name:'找出不舒服的人',title:tier(score,[[1400,'火眼金睛'],[1000,'細心醫護'],[500,'觀察入門'],[0,'再看仔細一點']]),stats:`找到 <b>${S.found}</b> / ${N} 人・點錯 <b>${S.wrong}</b> 次${done?'・剩 <b>'+tl+'</b> 秒':''}`,
+  tips:seen.map(h=>'🔎 '+h.w).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">在樹下休息、吃點心的人通常沒事；倒地、抱著腳、臉色不對才要幫忙。看到有人不對勁，先問「你還好嗎？」，再請醫護團來。</span>',tipT:'這次遇到的狀況',again:fdIntro})})}
 
 // ── 進香攝影師（3D 地圖拍照）
 function phIntro(){if(!window.__app||!__app.ROUTE){gIntro('📸','進香攝影師','地圖還在載入，等一下再來拍！',hub,'回選單');return}gIntro('📸','進香攝影師','5 個進香名場面，鑾轎會從鏡頭前經過，<br>等轎子走到<b>取景框正中間</b>時按下快門！<br>拍得越正，分數越高，拍完收進你的相簿。',phPlay,'拿起相機')}

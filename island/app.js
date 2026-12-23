@@ -1354,9 +1354,61 @@ $('quizBtn').onclick=()=>quiz();$('bQuiz').onclick=()=>quiz();$('bHelp').onclick
 /* ================= LOOP ================= */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();render();overview();Object.assign(cam,goal);cam.dist=goal.dist*(LOWGPU?1:1.35);setProg(0);paintDays();{const m=location.hash.match(/^#q=([a-z0-9]+)(?:-(\d+))?/);m&&PEOPLE.some(p=>p.id===m[1])?quizResult(m[1],true,+m[2]||0):intro()}{const T0=performance.now();let lt=T0,ok=0;const hide=()=>{const sp=document.getElementById('splash');if(!sp)return;sp.classList.add('out');setTimeout(()=>sp.remove(),900)};const chk=now=>{const d=now-lt;lt=now;ok=d<300?ok+1:0;if((ok>=4&&now>3100)||now-T0>25000){setTimeout(hide,Math.max(0,3100-now));return}requestAnimationFrame(chk)};requestAnimationFrame(chk)}
-window.__app={set anim(v){animOn=v},get following(){return following},set following(v){following=v},flag,dan,GONGP,get cer(){return cer},pickAt:(x,y)=>pick(x,y),palq,camera,PATCH,FSC,tags,ptAt,ROUTE,PL,scene,dbg:()=>[frontOn,leadMoving,FXS.filter(f=>f.mode==='smoke').map(f=>[f.pts.visible,f.c.x,f.c.y])],get bigMode(){return bigMode},goal,uQ,get cer(){return cer},uA,uC,setMe,whoOf,openPlace,openRole,goDay,setProg,quiz,closeModal,play:()=>playBtn.onclick(),get palqY(){return palq.position.y}};
+// ---- 找出不舒服的人：橫向捲動的 3D 路段小場景（借用主畫布繪製）
+function findScene(){const S3=new THREE.Scene();S3.background=new THREE.Color(0xcfe8ef);S3.fog=new THREE.Fog(0xcfe8ef,9,22);
+ S3.add(new THREE.HemisphereLight(0xfff8ee,0x8aa6a0,.75));const dl=new THREE.DirectionalLight(0xfff1dc,.6);dl.position.set(3,6,5);S3.add(dl);
+ const cam3=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.05,60);
+ // 角色尺寸
+ const PV=PILV.length?PILV:VARS,mk=(vi,tint)=>{const V=PV[((vi%PV.length)+PV.length)%PV.length],g=new THREE.Group(),mats=tint?V.mats.map(m=>{const c=m.clone();c.color.setHex(tint);return c}):V.mats;
+  const subs=V.frames.map((fr,f)=>{const o=new THREE.Group();fr.forEach((geo,n)=>{const m=new THREE.Mesh(geo,mats[n]);o.add(m)});o.visible=f===0;g.add(o);return o});g.userData.subs=subs;return g};
+ const probe=mk(0),bb=new THREE.Box3().setFromObject(probe),H=bb.max.y-bb.min.y||.3,K=1/H;// 角色高度 = 1
+ const L=30,P=[],ped=[],tgt=[];const add=o=>{S3.add(o);return o};
+ const box=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),MS(c));m.position.set(x,y+h/2,z);return add(m)};
+ // 地面：草地、人行道、馬路、標線
+ box(L+20,.02,14,0xa8d08a,L/2,-.03,-2);box(L+20,.03,3.2,0x8f949a,L/2,-.02,.4);box(L+20,.035,.7,0xd8cdbd,L/2,-.02,-1.55);
+ for(let x=-8;x<L+10;x+=1.6)box(.8,.04,.08,0xf6f1e4,x,-.0,.4);box(L+20,.04,.06,0xf2c14e,L/2,0,-1.15);box(L+20,.04,.06,0xf2c14e,L/2,0,1.95);
+ // 背景：房子、樹、電線桿、燈籠
+ const HC=[0xf1e6d6,0xe8d8c4,0xdfe6ea,0xf3dccd,0xe6e1d3];for(let x=-6,i=0;x<L+8;i++){const w=2+hash(i,3)*1.6,h=2.2+hash(i,7)*2.4;box(w,h,1.6,HC[i%5],x+w/2,0,-4.2);for(let fy=.6;fy<h-.4;fy+=.9)for(let fx=.4;fx<w-.3;fx+=.7)box(.4,.45,.04,0x5a7a9a,x+fx+.2,fy,-3.38);box(w,.5,.08,[0xd9382e,0x2f8a62,0x2f6fbf][i%3],x+w/2,.7,-3.36);x+=w+.15}
+ const trees=[];for(let x=-4;x<L+6;x+=2.6+hash(x,1)*1.6){const t=blobTree(3.2+hash(x,2)*.8,Math.round(x*3));t.position.set(x,0,-2.4);add(t);trees.push(x)}
+ for(let x=-3;x<L+6;x+=4.2){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3.4,6),MS(0xbdb8ae));p.position.set(x,1.7,-1.9);add(p)}
+ for(let x=0;x<L+4;x+=3.1){const s=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xe0303a}));s.scale.y=1.25;s.position.set(x,2.4,-1.85);add(s)}
+ // 點心桌（正常休息的人）
+ const snack=x=>{box(1.4,.5,.6,0xf6efe6,x,0,-1.6);box(1.5,.05,.7,0xe85a8c,x,.5,-1.6);for(let i=0;i<4;i++)box(.18,.14,.18,[0xffffff,0xf2c14e,0x7fd6a0,0xf08a3a][i],x-.5+i*.33,.55,-1.6)};
+ const person=(vi,x,z,o={})=>{const g=mk(vi,o.tint);g.scale.setScalar(K);g.position.set(x,o.y||0,z);g.rotation.y=o.ry??0;if(o.rx)g.rotation.x=o.rx;if(o.rz)g.rotation.z=o.rz;add(g);const p={g,x,z,vx:o.vx||0,ph:Math.random()*6,kind:o.kind||'ok',sway:o.sway,limp:o.limp,base:{...o},help:!!o.help};g.traverse(m=>m.userData.p=p);P.push(p);return p};
+ const bubbleTex=e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(64,58,50,0,7);x.fill();x.beginPath();x.moveTo(40,96);x.lineTo(30,124);x.lineTo(66,104);x.fill();x.font='64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,62);const t=new THREE.CanvasTexture(c);return t};
+ const bubble=(p,e)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(e),transparent:true,depthTest:false}));s.scale.set(.55,.55,1);s.position.set(p.x+.35,(p.base.lying?.7:1.35),p.z);s.material.opacity=0;add(s);p.bub=s};
+ // 隨機場景配置
+ const help=shuf0([{k:'crash',w:'機車擦撞：騎士倒在地上，不要移動他，先打 119'},{k:'faint',w:'在樹下昏倒：叫不醒，馬上檢查呼吸'},{k:'heat',w:'坐在路邊滿臉通紅、低頭：可能中暑'},{k:'ankle',w:'蹲坐抱著腳：可能扭傷'},{k:'dizzy',w:'站著搖搖晃晃：可能頭暈、低血糖'},{k:'knee',w:'跌倒跪在地上：膝蓋擦傷流血'},{k:'pale',w:'臉色發白、扶著電線桿：快昏倒了'}]).slice(0,6);
+ const slots=shuf0([3,7.5,12,16.5,21,25.5]).slice(0,help.length);
+ help.forEach((h,i)=>{const x=slots[i]+(hash(i,9)-.5)*1.2;let p;
+  if(h.k==='crash'){const sc=new THREE.Group();const bd=new THREE.Mesh(new THREE.BoxGeometry(.9,.26,.26),MS(0xd9382e));bd.position.y=.18;sc.add(bd);const st=new THREE.Mesh(new THREE.BoxGeometry(.42,.07,.24),MS(0x222222));st.position.set(-.1,.34,0);sc.add(st);const fs=new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.26),MS(0xf6f6f4));fs.position.set(.4,.36,0);sc.add(fs);const hb=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.46),MS(0x333333));hb.position.set(.42,.6,0);sc.add(hb);for(const dx of[-.36,.36]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,14),MS(0x222222));w.rotation.x=Math.PI/2;w.position.set(dx,.16,.16);sc.add(w)}sc.rotation.x=Math.PI/2.1;sc.position.set(x-.6,.18,.7);add(sc);box(.3,.25,.2,0xf2c14e,x-1.1,0,1.1);
+   p=person(i*3+1,x+.3,.85,{rx:-Math.PI/2,y:.14,lying:1,help:1});const hm=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),MS(0xffffff));hm.position.set(x+.3,.12,.2);add(hm)}
+  else if(h.k==='faint'){p=person(i*3+2,x,-1.9,{rx:-Math.PI/2,ry:0,y:.12,lying:1,help:1,rz:.3});box(.8,.04,.5,0x6a8fb8,x,0,-1.9)}
+  else if(h.k==='heat'){p=person(i*3,x,-1.25,{tint:0xffa08a,y:-.32,rx:.35,help:1});p.g.scale.set(K,K*.78,K);const fan=new THREE.Mesh(new THREE.CircleGeometry(.18,10,0,Math.PI),MS(0xf2c14e,{side:THREE.DoubleSide}));fan.position.set(x+.35,.4,-1.0);add(fan)}
+  else if(h.k==='ankle'){p=person(i*3+4,x,-1.2,{y:-.38,rz:.25,help:1});p.g.scale.set(K,K*.7,K);const r=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.7}));r.position.set(x+.15,.05,-.95);add(r);p.pulse=r}
+  else if(h.k==='dizzy'){p=person(i*3+5,x,.2,{sway:1,help:1})}
+  else if(h.k==='knee'){p=person(i*3+6,x,1.2,{y:-.3,rx:.25,help:1});p.g.scale.set(K,K*.72,K);const r=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:0xd01010}));r.position.set(x,.18,1.45);add(r)}
+  else if(h.k==='pale'){p=person(i*3+7,x,-1.75,{tint:0xd8dde0,rz:-.22,help:1})}
+  p.hk=h;bubble(p,{crash:'🤕',faint:'😵',heat:'🥵',ankle:'😣',dizzy:'😵‍💫',knee:'😖',pale:'😰'}[h.k]);tgt.push(p)});
+ // 正常的人：走路、樹下休息、吃點心、聊天
+ for(let i=0;i<30;i++){const dir=i%2?1:-1;person(i+11,Math.random()*L,-.5+Math.random()*1.8,{ry:dir>0?Math.PI/2:-Math.PI/2,vx:dir*(.55+Math.random()*.35)})}
+ trees.forEach((tx,i)=>{if(i%2||tx<0||tx>L)return;if(tgt.some(t=>Math.abs(t.x-tx)<1.3))return;person(i+40,tx+.3,-2.0,{y:-.3,ry:.3});P[P.length-1].g.scale.set(K,K*.76,K)});
+ [5.5,18.5].forEach((x,i)=>{if(tgt.some(t=>Math.abs(t.x-x)<1.6))return;snack(x);person(60+i,x-.3,-1.05,{ry:Math.PI});person(62+i,x+.4,-1.0,{ry:Math.PI+.3})});
+ for(let i=0;i<4;i++){const x=2+i*7+Math.random()*2;if(tgt.some(t=>Math.abs(t.x-x)<1.2))continue;person(70+i,x,1.5,{ry:.6});person(74+i,x+.45,1.45,{ry:-.6})}
+ let camX=L*.08,t=0;const pan=dx=>{camX=Math.max(0,Math.min(L,camX+dx))};
+ const tick=dt=>{t+=dt;P.forEach(p=>{if(p.vx){p.x+=p.vx*dt;if(p.x>L+3)p.x=-3;if(p.x<-3)p.x=L+3;p.g.position.x=p.x;const f=1+Math.floor(((t*1.6+p.ph)%1)*6);p.g.userData.subs.forEach((o,n)=>o.visible=n===f)}
+   if(p.sway){p.g.rotation.z=Math.sin(t*2.4+p.ph)*.22;p.g.position.x=p.x+Math.sin(t*1.2)*.08}if(p.pulse){const k=1+Math.sin(t*6)*.25;p.pulse.scale.setScalar(k)}
+   if(p.bub&&!p.got){const c=((t+p.ph)%3.2)/3.2;p.bub.material.opacity=c>.6&&c<.95?1:0}});
+  const w=renderer.domElement.clientWidth||innerWidth,h=renderer.domElement.clientHeight||innerHeight;cam3.aspect=w/h;cam3.fov=w<h?50:32;cam3.updateProjectionMatrix();const mb=w<h;cam3.position.set(camX,mb?1.75:2.0,mb?5.4:7.0);cam3.lookAt(camX,mb?.72:.78,-.8);renderer.render(S3,cam3)};
+ const ray=new THREE.Raycaster();const pick=(cx,cy)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},cam3);const hits=ray.intersectObjects(P.map(p=>p.g),true);for(const hh of hits){const p=hh.object.userData.p;if(p)return p}return null};
+ const mark=p=>{p.got=true;if(p.bub)p.bub.material.opacity=1;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex('✅'),transparent:true,depthTest:false}));s.scale.set(.5,.5,1);s.position.set(p.x-.3,(p.base.lying?.9:1.5),p.z);add(s)};
+ const radar=()=>tgt.filter(p=>!p.got).map(p=>p.x-camX);
+ const dispose=()=>{S3.traverse(o=>{if(o.isMesh||o.isSprite){o.geometry&&!o.geometry.boundingSphere&&0;if(o.material&&o.material.map&&o.isSprite)o.material.map.dispose()}})};
+ return{tick,pan,pick,mark,radar,tgt,L,cam3,get camX(){return camX},dispose}}
+function shuf0(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+window.__app={findScene,set anim(v){animOn=v},get following(){return following},set following(v){following=v},flag,dan,GONGP,get cer(){return cer},pickAt:(x,y)=>pick(x,y),palq,camera,PATCH,FSC,tags,ptAt,ROUTE,PL,scene,dbg:()=>[frontOn,leadMoving,FXS.filter(f=>f.mode==='smoke').map(f=>[f.pts.visible,f.c.x,f.c.y])],get bigMode(){return bigMode},goal,uQ,get cer(){return cer},uA,uC,setMe,whoOf,openPlace,openRole,goDay,setProg,quiz,closeModal,play:()=>playBtn.onclick(),get palqY(){return palq.position.y}};
 let bgWas=false,lodN=0,last=performance.now(),frame=0,wasWalk=false;
-let lastF=0;function loop(now){if(LOWGPU&&now-lastF<32){requestAnimationFrame(loop);return}lastF=now;const dt=Math.min(.15,(now-last)/1000);last=now;
+let lastF=0;function loop(now){if(LOWGPU&&now-lastF<32){requestAnimationFrame(loop);return}lastF=now;const dt=Math.min(.15,(now-last)/1000);last=now;if(window.__alt){window.__alt(dt,now);requestAnimationFrame(loop);return}
  if(playing&&cer)runCer(dt);else if(playing){const u=prog+dt*.0042;const cd=CERS.find(d=>prog<d.a&&u>=d.a);if(cd){cer={t:0,d:cd};setProg(cd.a);me=ME0;following=true;goal.dist=cd.swap?(mob()?13:10):cd.fire?(mob()?15:11):(mob()?20:15);goal.pol=.9}else if(u>=1){setProg(1);stop();openPlace('gongtian',ENTRIES[ENTRIES.length-1])}else setProg(u)}
  {const mv=(playing||animOn)&&!(cer&&(cer.d.swap||cer.d.fire||cer.d.flagc||(cer.d.push&&cer.t<4)||(palq.visible===false)));if(mv){walkT+=dt*11;WALK.forEach(w=>{const a=Math.sin(walkT+w.ph)*w.amp;w.limbs[0].rotation.x=a;w.limbs[1].rotation.x=-a;w.limbs[2].rotation.x=-a*.8;w.limbs[3].rotation.x=a*.8})}else if(wasWalk)WALK.forEach(w=>w.limbs.forEach(l=>l.rotation.x=0));wasWalk=mv;updLead();MEDW.forEach(w=>{if(w.on&&!w.on()){w.subs.forEach(o=>o.visible=false);return}let f;const mm=w.moving?w.moving():undefined;if(mm!==undefined){if(mm)w.t=(w.t||0)+dt*11*(w.rate?w.rate():1);f=mm?1+Math.floor((((w.t/6.2832+w.ph)%1)+1)%1*6):0}else f=mv?medFrame(w.ph):0;w.subs.forEach((o,n)=>o.visible=n===f)});if(playing&&cer&&!cer.d.swap)cheer(now)}
  const mp=mePos();meRing.position.set(mp.x,mp.y+.015,mp.z);meRing.scale.setScalar(me===ME0?.001:1+Math.sin(now*.006)*.08);{const bg=playing&&me===ME0&&((!cer&&prog>uA-10*UU&&prog<uA)||(cer&&cer.d.a===uA));if(bg){const p=PLACES.chaotian,d=mob()?12:9.5;goal.tx=p.x;goal.tz=p.z+(mob()?.75:.8)*p.s;goal.dist=d;goal.pol=.92;goal.az=.2;if(!bgWas)archFade(true);bgWas=true}else if(bgWas){bgWas=false;archFade(false);goal.az=-.1;goal.pol=.98}}
