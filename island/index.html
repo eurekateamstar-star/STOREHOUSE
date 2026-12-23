@@ -306,9 +306,6 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-foot .foot{position:relative;height:min(46vh,340px);aspect-ratio:100/160}.rs-foot .foot svg{width:100%;height:100%}
 .rs-foot .foot.sock svg path{fill:#ffffff;stroke:#c8a0b0}.rs-foot .hands{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:22px}
 .rs-crowd{flex:1;position:relative;margin:6px 12px;background:repeating-linear-gradient(90deg,#efe3d2 0 40px,#e9dcc8 40px 80px);border-radius:18px;overflow:hidden;min-height:0}
-.rs-crowd .p{position:absolute;font-size:34px;background:none;border:none;padding:0;cursor:pointer;line-height:1;transition:transform .15s}
-.rs-crowd .p.got{transform:scale(1.3);filter:drop-shadow(0 0 6px #3fae6a)}.rs-crowd .p.got::after{content:'✅';position:absolute;right:-8px;top:-8px;font-size:16px}
-.rs-crowd .p.no{animation:rsShake .35s}
 .rs-bag{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 14px}
 .rs-bag .bag{display:flex;width:min(100%,430px);height:44px;border-radius:12px;background:#7a4a2e;padding:4px;gap:3px;box-sizing:border-box}
 .rs-bag .bag span{display:flex;align-items:center;justify-content:center;background:#f6e6c8;border-radius:7px;font-size:20px;flex-grow:0;flex-shrink:0}.rs-bag .bag em{background:#5a3420;border-radius:7px}
@@ -345,6 +342,42 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-cpr .chest.pr{animation:rsPress .16s}@keyframes rsPress{50%{transform:scale(.92)}}
 .rs-cpr .hand{font-size:54px}.rs-cpr .chest b{font:900 18px "Noto Sans TC"}.rs-cpr .chest small{font-size:11.5px;color:#6a5048}
 .rs-cpr .cfb{font:900 20px "Noto Sans TC";min-height:28px}.rs-cpr .gd{font-size:13px;color:#6a5048}
+.rs-crowd .p{position:absolute;width:23%;max-width:110px;aspect-ratio:594/640;background:none;border:none;padding:0;cursor:pointer;animation:rsWalk .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.rs-crowd .p img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #0003)}
+.rs-crowd .p.flip img{transform:scaleX(-1)}
+.rs-crowd .p>i{position:absolute;left:50%;top:-6%;transform:translateX(-50%);font-style:normal;font-size:clamp(13px,3.6vw,18px);pointer-events:none}
+@keyframes rsWalk{from{translate:0 0}to{translate:0 -4px}}
+.rs-crowd .p>em{position:absolute;left:58%;top:-22%;background:#fff;border-radius:50% 50% 50% 8%;padding:3px 5px;font-style:normal;font-size:clamp(16px,4.6vw,24px);line-height:1;box-shadow:0 2px 6px #0003;pointer-events:none;animation:rsBub 3s infinite;opacity:0}
+@keyframes rsBub{0%,55%{opacity:0;transform:scale(.6)}62%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.rs-crowd .p.got>em{animation:none;opacity:1}
+.rs-crowd .fx-heat img{filter:sepia(.6) saturate(3.2) hue-rotate(-25deg) brightness(1.02) drop-shadow(0 3px 3px #0003)}
+.rs-crowd .fx-pale img{filter:grayscale(.95) brightness(1.25) contrast(.85) drop-shadow(0 3px 3px #0003)}
+.rs-crowd .fx-sick img{filter:sepia(.7) hue-rotate(60deg) saturate(2) drop-shadow(0 3px 3px #0003)}
+.rs-crowd .fx-dizzy{animation:rsDizzy 1s ease-in-out infinite}@keyframes rsDizzy{0%,100%{rotate:-14deg}50%{rotate:14deg}}
+.rs-crowd .fx-limp{animation:rsLimp .7s steps(2) infinite}@keyframes rsLimp{0%{translate:0 0;rotate:0}50%{translate:0 5px;rotate:-6deg}}
+.rs-crowd .p.got{animation:none;filter:drop-shadow(0 0 8px #3fae6a)}.rs-crowd .p.got::after{content:'✅';position:absolute;right:0;top:0;font-size:18px}
+.rs-crowd .p.no{animation:rsShake .35s}
+#rescue.cam{background:transparent;pointer-events:none}#rescue.cam .rx,#rescue.cam .rs-hd,#rescue.cam .rs-shut,#rescue.cam .rs-vf{pointer-events:auto}
+body.rs-cam #tools,body.rs-cam #player,body.rs-cam #panel,body.rs-cam #brand,body.rs-cam #detail,body.rs-cam #hint,body.rs-cam #mhint,body.rs-cam #bgmCard,body.rs-cam #modal{visibility:hidden!important}
+.rs-vf{flex:1;position:relative}.rs-vf .fr{position:absolute;width:76%;height:72%;left:12%;top:14%}
+.rs-vf .fr i{position:absolute;width:34px;height:34px;border:4px solid #fff;filter:drop-shadow(0 0 3px #0008)}
+.rs-vf .fr i:nth-child(1){left:0;top:0;border-right:none;border-bottom:none}.rs-vf .fr i:nth-child(2){right:0;top:0;border-left:none;border-bottom:none}.rs-vf .fr i:nth-child(3){left:0;bottom:0;border-right:none;border-top:none}.rs-vf .fr i:nth-child(4){right:0;bottom:0;border-left:none;border-top:none}
+.rs-vf .fr b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:34px;font-weight:300;text-shadow:0 0 4px #000}
+.rs-vf .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.rs-vf .flash.on{animation:rsFlash .45s}@keyframes rsFlash{from{opacity:1}to{opacity:0}}
+.rs-vf .res{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#3a2018e6;color:#ffe08a;border-radius:14px;padding:10px 18px;font:900 20px "Noto Sans TC";opacity:0;transition:opacity .2s;white-space:nowrap}.rs-vf .res.on{opacity:1}
+.rs-shut{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 calc(16px + env(safe-area-inset-bottom))}
+.rs-shut .cfb{background:#fffffff0;border-radius:12px;padding:6px 14px;font:700 14px "Noto Sans TC";max-width:90%;text-align:center}
+.rs-shut button{width:78px;height:78px;border-radius:50%;border:6px solid #fff;background:#e85a8c;box-shadow:0 0 0 3px #e85a8c,0 6px 20px #0005;cursor:pointer}.rs-shut button:active{transform:scale(.92)}
+.rs-album{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;max-width:440px}
+.rs-album .ph{background:#fff;border-radius:10px;padding:4px 4px 6px;box-shadow:0 2px 8px #3a201820;display:flex;flex-direction:column;font-size:11px;line-height:1.3}
+.rs-album img,.rs-album .no{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#eee;display:flex;align-items:center;justify-content:center;color:#999}
+.rs-album b{font-size:12px;margin-top:3px}.rs-album span{color:#c8205f;font-weight:800}
+.rs-qz{flex:1;display:flex;flex-direction:column;gap:12px;padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;justify-content:center}
+.rs-qz .tbar{height:10px;border-radius:9px;background:#fff;overflow:hidden}.rs-qz .tbar i{display:block;height:100%;background:linear-gradient(90deg,#3fae6a,#f2c14e);border-radius:9px}.rs-qz .tbar i.warn{background:#e0283c}
+.rs-qz .q{background:#fff;border-radius:16px;padding:16px;font:900 19px "Noto Sans TC";line-height:1.5;box-shadow:0 4px 14px #3a201814;min-height:70px}
+.rs-qz .opts{display:grid;gap:8px}.rs-qz .opts button{background:#fff;border:2px solid #f3b3cb;border-radius:14px;padding:12px;font:700 15.5px "Noto Sans TC";cursor:pointer;color:#3a2018;text-align:left}
+.rs-qz .opts button.ok{background:#dff5e6;border-color:#3fae6a}.rs-qz .opts button.bad{background:#ffe2e6;border-color:#e0283c;animation:rsShake .35s}
+.rs-qz .cfb{text-align:center;font:900 18px "Noto Sans TC";min-height:26px}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -402,9 +435,9 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
  document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
 // ── 遊戲選單
-function hub(){stop();stop2();const G=[['tri','🩺','急救分類','選對救護方法',best()],['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','帶對救護用品','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','冰袋放對位置','htBest'],['bd','🩹','包紮連連看','選方法、畫繃帶','bdBest']];
- BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>八個救護任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
- BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:intro,cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,bd:bdIntro})[b.dataset.g]())}
+function hub(){stop();stop2();const G=[['tri','🩺','急救分類','選對救護方法',best()],['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','帶對救護用品','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','冰袋放對位置','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest']];
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>九個任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
+ BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:intro,cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro})[b.dataset.g]())}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
@@ -468,20 +501,6 @@ function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0};
   document.getElementById('blF').textContent='🦶 '+S.feet+' 隻';document.getElementById('blI').textContent='感染 '+S.inf+'%';if(S.inf>=100)T2.pen=99});
  timer(45,'blT',()=>{const score=Math.max(0,S.feet*150-S.mis*30-S.inf*2);endScreen({key:'blBest',icon:'🦶',head:S.inf>=100?'感染太嚴重了！':'時間到！',score,name:'水泡大作戰',title:tier(score,[[1500,'水泡剋星'],[900,'腳底守護神'],[400,'小心翼翼'],[0,'手還太生']]),stats:`處理 <b>${S.feet}</b> 隻腳・失誤 <b>${S.mis}</b> 次・感染 <b>${S.inf}%</b>`,
   tips:'🧼 處理前先洗手或用乾洗手<br>🧴 用優碘或酒精棉片消毒水泡周圍<br>🩹 小水泡不要刺破，貼上水泡貼保護<br>⚠️ 水泡太大、已經破掉或紅腫化膿，交給醫護團處理<br>🧦 穿乾燥、合腳的襪子和鞋，可以預防水泡',again:blIntro})})}
-
-// ── 2 找出需要幫忙的人
-const FD_OK=['🙂','😀','😄','😊','😃','🙂','😁','😌'],FD_HELP=[{e:'🥵',w:'滿臉通紅、流汗：可能中暑'},{e:'😵‍💫',w:'頭暈眼花：可能低血糖或中暑'},{e:'🤕',w:'頭部受傷'},{e:'😰',w:'冒冷汗、臉色發白'},{e:'🥴',w:'走路搖晃、精神不好'},{e:'🤢',w:'想吐：可能中暑或脫水'}];
-function fdIntro(){gIntro('🔍','找出需要幫忙的人','人潮裡藏著身體不舒服的香燈腳！<br>把<b>臉色不對勁</b>的人點出來，點錯會扣 2 秒。<br>一共 3 關，人會越來越多、越走越快。',fdPlay)}
-function fdPlay(){stop2();T2={};const S={lv:0,found:0,wrong:0,seen:new Set()};
- BD.innerHTML=`<div class="rs-hd"><span class="t" id="fdT">⏱ 45</span><span id="fdL">第 1 關</span><span id="fdN">找到 0</span></div><div class="rs-crowd" id="fdC"></div><div class="cfb" id="fdFb" style="text-align:center;padding:6px 0 calc(10px + env(safe-area-inset-bottom))">把不舒服的人點出來</div>`;
- const C=document.getElementById('fdC');let P=[],left=0;
- const level=()=>{C.innerHTML='';P=[];const n=[14,20,26][S.lv],h=[3,4,5][S.lv];left=h;document.getElementById('fdL').textContent='第 '+(S.lv+1)+' 關';
-  for(let i=0;i<n;i++){const help=i<h,d=document.createElement('button');const hp=help?FD_HELP[Math.floor(Math.random()*FD_HELP.length)]:null;d.textContent=help?hp.e:FD_OK[Math.floor(Math.random()*FD_OK.length)];d.className='p';
-   const p={d,x:Math.random()*.86+.02,y:Math.random()*.86+.02,vx:(Math.random()-.5)*(.03+S.lv*.03),vy:(Math.random()-.5)*(.03+S.lv*.03),help,hp};P.push(p);C.appendChild(d);
-   d.onclick=()=>{if(d.disabled)return;if(p.help){d.disabled=true;d.classList.add('got');S.found++;S.seen.add(hp.e);left--;beep(880);document.getElementById('fdFb').textContent='✅ '+hp.w;document.getElementById('fdN').textContent='找到 '+S.found;if(left<=0){S.lv++;if(S.lv>=3)T2.pen=999;else setTimeout(level,500)}}else{S.wrong++;T2.pen=2;d.classList.remove('no');void d.offsetWidth;d.classList.add('no');beep(200,.12);document.getElementById('fdFb').textContent='❌ 他看起來還好，扣 2 秒'}}}};
- level();let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<.02||p.x>.88)p.vx*=-1;if(p.y<.02||p.y>.88)p.vy*=-1;p.d.style.left=(p.x*100)+'%';p.d.style.top=(p.y*100)+'%'})};
- const get=timer(45,'fdT',()=>{const tl=Math.max(0,Math.round(get()));const done=S.lv>=3,score=Math.max(0,S.found*100-S.wrong*40+(done?tl*20:0));endScreen({key:'fdBest',icon:'🔍',head:done?'三關全破！':'時間到！',score,name:'找出需要幫忙的人',title:tier(score,[[1500,'火眼金睛'],[1000,'細心醫護'],[500,'觀察入門'],[0,'再看仔細一點']]),stats:`找到 <b>${S.found}</b> 人・點錯 <b>${S.wrong}</b> 次${done?'・剩 <b>'+tl+'</b> 秒':''}`,
-  tips:FD_HELP.map(h=>`${h.e} ${h.w}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">看到有人不對勁，主動問一句「你還好嗎？」，再請醫護團來。</span>',again:fdIntro})})}
 
 // ── 3 醫護包打包
 const PK_ITEMS=[{n:'水泡貼',ic:'🩹',s:1,g:1},{n:'彈性繃帶',ic:'🧻',s:1,g:1},{n:'消毒棉片',ic:'🧴',s:1,g:1},{n:'紗布',ic:'⬜',s:1,g:1},{n:'冰敷袋',ic:'🧊',s:2,g:1},{n:'電解質粉',ic:'💧',s:1,g:1},{n:'痠痛貼布',ic:'🟫',s:1,g:1},{n:'拋棄式手套',ic:'🧤',s:1,g:1},{n:'剪刀',ic:'✂️',s:1,g:1},{n:'耳溫槍',ic:'🌡️',s:1,g:1},{n:'三角巾',ic:'🔺',s:1,g:1},{n:'手電筒',ic:'🔦',s:1,g:1},
@@ -553,30 +572,87 @@ function htPlay(){stop2();T2={};const S={tmp:40.2,shade:false,loose:false,ice:ne
  const get=timer(45,'htT',()=>{const ok=S.tmp<=38.5,tl=Math.max(0,Math.round(get())),score=Math.max(0,(ok?600+tl*20:Math.round((40.2-S.tmp)*300))-S.mis*60);endScreen({key:'htBest',icon:ok?'😮‍💨':'🥵',head:ok?`降到 ${S.tmp.toFixed(1)}°C，成功！`:`還有 ${S.tmp.toFixed(1)}°C，送醫院！`,score,name:'中暑降溫',title:tier(score,[[1300,'降溫大師'],[900,'冷靜救護'],[500,'有點慢'],[0,'再練習']]),stats:ok?`剩 <b>${tl}</b> 秒完成・失誤 <b>${S.mis}</b> 次`:`失誤 <b>${S.mis}</b> 次`,
   tips:'🌳 第一步：移到陰涼、通風的地方<br>👕 鬆開衣物、脫掉帽子外套<br>🧊 冰敷<b>頸部、腋下、鼠蹊</b>（大血管經過的地方最有效）<br>🪭 搧風、噴水幫助散熱<br>💧 意識清楚才小口喝水；意識不清立刻打 119<br>❌ 不要喝熱飲、不要繼續趕路',again:htIntro})})}
 
-// ── 6 包紮連連看
-const BD_M=[{k:'ring',n:'環形包紮'},{k:'spiral',n:'螺旋包紮'},{k:'eight',n:'八字形包紮'},{k:'sling',n:'三角巾懸吊'}];
-const BD_C=[{ic:'✋',n:'手腕擦傷',m:'ring',why:'範圍小、粗細一樣的部位，一圈一圈纏'},{ic:'💪',n:'前臂長傷口',m:'spiral',why:'範圍長，往上螺旋纏、每圈蓋住前一圈一半'},{ic:'🦶',n:'腳踝扭傷',m:'eight',why:'關節處用八字形，固定又能保持穩定'},{ic:'🦵',n:'膝蓋擦傷',m:'eight',why:'關節會彎，用八字形比較不會滑掉'},{ic:'🦴',n:'手臂疑似骨折',m:'sling',why:'用三角巾把手臂吊在胸前固定，不要亂動'}];
-function bdIntro(){gIntro('🩹','包紮連連看','5 位受傷的香燈腳，先<b>選對包紮方法</b>，<br>再用手指<b>沿著虛線畫</b>，把繃帶纏好！',bdPlay)}
-function bdPath(k){const P=[];if(k==='ring'){for(let i=0;i<=60;i++){const t=i/60*Math.PI*2*2;P.push([.5+.28*Math.cos(t),.5+.1*Math.sin(t)+.03*Math.floor(i/30)])}}
- else if(k==='spiral'){for(let i=0;i<=90;i++){const t=i/90*Math.PI*2*4;P.push([.5+.22*Math.cos(t),.82-i/90*.64+.05*Math.sin(t)])}}
- else if(k==='eight'){for(let i=0;i<=80;i++){const t=i/80*Math.PI*2;P.push([.5+.3*Math.sin(t),.5+.3*Math.sin(t)*Math.cos(t)*1.4+.0])}}
- else{P.push(...[[.25,.2],[.35,.4],[.45,.6],[.55,.72],[.7,.6],[.75,.4],[.75,.2]].flatMap((p,i,a)=>i?[...Array(8)].map((_,j)=>[a[i-1][0]+(p[0]-a[i-1][0])*(j+1)/8,a[i-1][1]+(p[1]-a[i-1][1])*(j+1)/8]):[p]))}return P}
-function bdPlay(){stop2();T2={};const cases=shuf(BD_C),S={i:0,ok:0,tr:0,t0:performance.now()};
- const round=()=>{const c=cases[S.i];BD.innerHTML=`<div class="rs-hd"><span>第 ${S.i+1} / 5 位</span><span id="bdS">正確 ${S.ok}</span></div><div class="rs-screen" style="justify-content:flex-start;padding-top:10px"><div style="font-size:60px">${c.ic}</div><h2 style="font-size:24px">${c.n}</h2><p>要用哪一種包紮？</p><div class="rs-steps" id="bdO">${BD_M.map(m=>`<button data-k="${m.k}"><b>${m.n}</b></button>`).join('')}</div><div class="cfb" id="bdFb"></div></div>`;
-  BD.querySelectorAll('#bdO button').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===c.m;BD.querySelectorAll('#bdO button').forEach(x=>x.disabled=true);if(ok){S.ok++;beep(760);b.classList.add('done2')}else{beep(200,.15);b.classList.add('bad');BD.querySelector(`#bdO button[data-k="${c.m}"]`).classList.add('done2')}
-   document.getElementById('bdFb').innerHTML=(ok?'✅ ':'❌ 應該用「'+BD_M.find(m=>m.k===c.m).n+'」：')+c.why;setTimeout(()=>trace(c),1400)})};
- const trace=c=>{BD.innerHTML=`<div class="rs-hd"><span>${c.ic} ${c.n}・${BD_M.find(m=>m.k===c.m).n}</span><span id="bdP">0%</span></div><div class="rs-trace"><canvas id="bdC"></canvas></div><div class="cfb" style="text-align:center;padding:6px 0 calc(12px + env(safe-area-inset-bottom))" id="bdFb2">用手指沿著虛線畫，纏好繃帶</div>`;
-  const cv=document.getElementById('bdC'),ctx=cv.getContext('2d'),box=cv.parentElement,dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth,H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  const sz=Math.min(W,H)*.9,ox=(W-sz)/2,oy=(H-sz)/2,P=bdPath(c.m).map(([x,y])=>[ox+x*sz,oy+y*sz]),hit=P.map(()=>false);let draw=false,lastP=null,done=false;
-  const paint=()=>{ctx.clearRect(0,0,W,H);ctx.fillStyle='#f6cdb2';ctx.strokeStyle='#d99a7a';ctx.lineWidth=2;ctx.beginPath();if(c.m==='sling'){ctx.ellipse(ox+sz*.5,oy+sz*.5,sz*.32,sz*.4,0,0,7)}else if(c.m==='eight'){ctx.ellipse(ox+sz*.5,oy+sz*.5,sz*.22,sz*.42,0,0,7)}else{ctx.rect(ox+sz*.3,oy+sz*.08,sz*.4,sz*.84)}ctx.fill();ctx.stroke();
-   ctx.setLineDash([6,8]);ctx.strokeStyle='#c8a0b0';ctx.lineWidth=3;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();ctx.setLineDash([]);
-   ctx.strokeStyle='#ffffff';ctx.lineWidth=16;ctx.lineCap='round';ctx.shadowColor='#0002';ctx.shadowBlur=4;for(let i=1;i<P.length;i++)if(hit[i]&&hit[i-1]){ctx.beginPath();ctx.moveTo(...P[i-1]);ctx.lineTo(...P[i]);ctx.stroke()}ctx.shadowBlur=0;
-   const nx=hit.indexOf(false);if(nx>=0){ctx.fillStyle='#e85a8c';ctx.beginPath();ctx.arc(...P[nx],8,0,7);ctx.fill()}};
-  const mv=e=>{if(!draw||done)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let ch=false;P.forEach((p,i)=>{if(!hit[i]&&Math.hypot(p[0]-x,p[1]-y)<26){hit[i]=true;ch=true}});if(ch){const pc=Math.round(hit.filter(Boolean).length/P.length*100);document.getElementById('bdP').textContent=pc+'%';paint();if(pc>=88){done=true;S.tr+=pc;beep(880);document.getElementById('bdFb2').textContent='🎉 包好了！';setTimeout(next,700)}}};
-  cv.addEventListener('pointerdown',e=>{draw=true;cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',()=>draw=false);paint()};
- const next=()=>{S.i++;if(S.i<cases.length)round();else{const sec=(performance.now()-S.t0)/1000,score=Math.max(0,S.ok*200+Math.max(0,400-Math.round(sec*4)));endScreen({key:'bdBest',icon:'🩹',head:'5 位都包紮好了！',score,name:'包紮連連看',title:tier(score,[[1300,'包紮職人'],[1000,'手很巧'],[600,'包得起來'],[0,'繃帶打結了']]),stats:`方法選對 <b>${S.ok}</b> / 5・用了 <b>${Math.round(sec)}</b> 秒`,
-  tips:BD_C.map(c=>`${c.ic} <b>${c.n}</b> → ${BD_M.find(m=>m.k===c.m).n}：${c.why}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">包紮不要太緊，手指腳趾發紫、發麻要鬆開。</span>',again:bdIntro})}};
- round()}
+// ── 找出不舒服的人（3D 角色版）
+const FD_IMG=['xd1','xd2','xd3','xd4','xd5','xd6','xd7','xd8','xd9','pilm','pilf'],FD_HELP=[{k:'heat',e:'🥵',b:'💦',w:'滿臉通紅、一直流汗：可能中暑'},{k:'dizzy',e:'😵‍💫',b:'💫',w:'走路搖晃、頭暈：可能低血糖或中暑'},{k:'head',e:'🤕',b:'🩹',w:'頭部受傷，要檢查有沒有流血、意識清不清楚'},{k:'pale',e:'😰',b:'💧',w:'臉色發白、冒冷汗：可能快昏倒了'},{k:'sick',e:'🤢',b:'',w:'臉色發青、想吐：可能中暑或脫水'},{k:'limp',e:'😣',b:'',w:'走路一跛一跛：可能扭傷或水泡破了'}];
+function fdIntro(){gIntro('🔍','找出不舒服的人','人潮裡藏著身體不舒服的香燈腳！<br>注意<b>臉色、汗水、走路的樣子</b>，把他們點出來。<br>點錯會扣 2 秒，一共 3 關。',fdPlay)}
+function fdPlay(){stop2();T2={};const S={lv:0,found:0,wrong:0};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="fdT">⏱ 50</span><span id="fdL">第 1 關</span><span id="fdN">找到 0</span></div><div class="rs-crowd" id="fdC"></div><div class="cfb" id="fdFb" style="text-align:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom));font-size:15px">注意臉色、走路的樣子，還有頭上偶爾冒出的表情</div>`;
+ const C=document.getElementById('fdC');let P=[],left=0;
+ const level=()=>{C.innerHTML='';P=[];const n=[11,15,19][S.lv],h=[3,4,5][S.lv];left=h;document.getElementById('fdL').textContent='第 '+(S.lv+1)+' 關';const hs=shuf(FD_HELP);
+  for(let i=0;i<n;i++){const help=i<h,hp=help?hs[i%hs.length]:null,d=document.createElement('button');d.className='p'+(help?' fx-'+hp.k:'');d.innerHTML=`<img src="img/${FD_IMG[Math.floor(Math.random()*FD_IMG.length)]}.webp" alt="" draggable="false">${hp&&hp.b?`<i>${hp.b}</i>`:''}${hp?`<em style="animation-delay:${(-Math.random()*3).toFixed(2)}s">${hp.e}</em>`:''}`;
+   const sp=(.025+S.lv*.02)*(help&&hp.k==='limp'?.5:1),p={d,x:((i*.37)%1)*.8+Math.random()*.06,y:Math.random()*.72+.02,vx:(Math.random()<.5?-1:1)*sp*(.6+Math.random()*.6),vy:(Math.random()-.5)*sp*.5,help,hp};d.style.animationDelay=(-Math.random())+'s';P.push(p);C.appendChild(d);
+   d.onclick=()=>{if(d.disabled)return;if(p.help){d.disabled=true;d.classList.add('got');S.found++;left--;beep(880);document.getElementById('fdFb').textContent='✅ '+hp.w;document.getElementById('fdN').textContent='找到 '+S.found;if(left<=0){S.lv++;if(S.lv>=3)T2.pen=999;else setTimeout(level,700)}}
+    else{S.wrong++;T2.pen=2;d.classList.remove('no');void d.offsetWidth;d.classList.add('no');beep(200,.12);document.getElementById('fdFb').textContent='❌ 他看起來還好，扣 2 秒'}}}
+  P.sort((a,b)=>a.y-b.y).forEach((p,i)=>p.d.style.zIndex=i)};
+ level();let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;P.forEach(p=>{if(p.d.disabled)return;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<.0||p.x>.84)p.vx*=-1;if(p.y<.0||p.y>.76)p.vy*=-1;p.d.style.left=(p.x*100)+'%';p.d.style.top=(p.y*100)+'%';p.d.style.zIndex=Math.round(p.y*100);p.d.classList.toggle('flip',p.vx<0)})};
+ const get=timer(50,'fdT',()=>{const tl=Math.max(0,Math.round(get())),done=S.lv>=3,score=Math.max(0,S.found*100-S.wrong*40+(done?tl*20:0));endScreen({key:'fdBest',icon:'🔍',head:done?'三關全破！':'時間到！',score,name:'找出不舒服的人',title:tier(score,[[1500,'火眼金睛'],[1000,'細心醫護'],[500,'觀察入門'],[0,'再看仔細一點']]),stats:`找到 <b>${S.found}</b> 人・點錯 <b>${S.wrong}</b> 次${done?'・剩 <b>'+tl+'</b> 秒':''}`,
+  tips:FD_HELP.map(h=>`${h.b||'🦶'} ${h.w}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">看到有人不對勁，主動問一句「你還好嗎？」，再請醫護團來。</span>',tipT:'怎麼看出來',again:fdIntro})})}
+
+// ── 進香攝影師（3D 地圖拍照）
+function phIntro(){if(!window.__app||!__app.ROUTE){gIntro('📸','進香攝影師','地圖還在載入，等一下再來拍！',hub,'回選單');return}gIntro('📸','進香攝影師','5 個進香名場面，鑾轎會從鏡頭前經過，<br>等轎子走到<b>取景框正中間</b>時按下快門！<br>拍得越正，分數越高，拍完收進你的相簿。',phPlay,'拿起相機')}
+function phScenes(){const A=__app,M=A.ROUTE.marks,UU=1/A.ROUTE.tot,mk=(p,k=0)=>{const L=M.filter(m=>m.p===p);return L.length?L[Math.min(k,L.length-1)].u:null};const out=[];
+ out.push({n:'白沙屯起駕',d:'粉紅超跑穿過拱天宮牌樓，進香正式出發',a:0,b:.011,az:.3,dist:5.5,pol:.95});
+ const dd=mk('dadu');if(dd!=null)out.push({n:'過大度橋',d:'鑾轎走上大度橋，進入彰化',a:dd-1.6*UU,b:dd+1.2*UU,az:1.2,dist:5,pol:.85});
+ const xl=mk('xiluo');if(xl!=null)out.push({n:'西螺大橋',d:'紅色鋼橋上，跟著媽祖跨過濁水溪',a:xl-1.5*UU,b:xl+1.3*UU,az:-.8,dist:5,pol:.85});
+ const ct=mk('chaotian');if(ct!=null)out.push({n:'抵達北港朝天宮',d:'走了好幾天，終於看見朝天宮',a:ct-4.2*UU,b:ct-1.6*UU,az:.4,dist:6,pol:.9});
+ out.push({n:'回宮鞭炮海',d:'換上八人大轎，在鞭炮聲中回家',a:A.uQ+.8*UU,b:A.uQ+3.4*UU,az:1.6,dist:5.5,pol:.9});return out}
+function phPlay(){stop2();const A=__app,cam=A.camera,sc=phScenes(),S={i:0,shots:[],u0:A.ROUTE?null:null};
+ const wasPlay=document.getElementById('play')&&document.getElementById('play').textContent.trim()!=='▶';if(wasPlay)A.play();
+ const prog0=+document.getElementById('scrub').value/2000,fol0=A.following;A.following=false;R.classList.add('cam');document.body.classList.add('rs-cam');
+ T2={off:()=>{R.classList.remove('cam');document.body.classList.remove('rs-cam');A.setProg(prog0);A.following=fol0;window.__camTy=0}};
+ BD.innerHTML=`<div class="rs-hd"><span id="phI">第 1 / ${sc.length} 張</span><span id="phN"></span></div><div class="rs-vf"><div class="fr"><i></i><i></i><i></i><i></i><b>＋</b></div><div class="flash" id="phF"></div><div class="res" id="phR"></div></div><div class="rs-shut"><div class="cfb" id="phFb"></div><button id="phB" aria-label="快門"></button></div>`;
+ const fb=t=>document.getElementById('phFb').innerHTML=t;let st=0,ph='ready',shot=false;
+ const begin=()=>{const s=sc[S.i];st=performance.now();ph='ready';shot=false;document.getElementById('phI').textContent=`第 ${S.i+1} / ${sc.length} 張`;document.getElementById('phN').textContent=s.n;fb('📍 '+s.d);document.getElementById('phR').className='res';A.setProg(s.a)};
+ const tgt=()=>{const s=sc[S.i],m=A.ptAt((s.a+s.b)/2);m.y=A.palq.position.y+.15;return m.project(cam)};const score=()=>{const v=A.palq.position.clone();v.y+=.15;v.project(cam);if(v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)return 0;const t=tgt();return Math.max(0,Math.round(100-Math.hypot(v.x-t.x,v.y-t.y)*110))};
+ const shoot=()=>{if(ph!=='move'||shot)return;shot=true;const p=score();beep(1400,.05,.2);const f=document.getElementById('phF');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  const rec={...sc[S.i],p,url:null};S.shots.push(rec);window.__snapCb=url=>{rec.url=url};const r=document.getElementById('phR');r.textContent=p>=85?`📸 完美！${p} 分`:p>=60?`📸 不錯！${p} 分`:p>0?`📸 有點歪，${p} 分`:'📸 沒拍到轎子';r.className='res on';setTimeout(nextS,1300)};
+ const nextS=()=>{if(!T2)return;S.i++;if(S.i<sc.length)begin();else fin()};
+ document.getElementById('phB').onclick=shoot;
+ const loop=now=>{if(!T2)return;const s=sc[S.i];if(!s)return;const t=(now-st)/1000;const mid=A.ptAt((s.a+s.b)/2);window.__camTy=mid.y+.2;Object.assign(A.goal,{tx:mid.x,tz:mid.z,dist:s.dist,pol:s.pol,az:s.az});
+  {const t2=tgt(),fr=BD.querySelector('.rs-vf .fr');if(fr){const vf=fr.parentElement.getBoundingClientRect(),cx=(t2.x+1)/2*innerWidth-vf.left,cy=(1-t2.y)/2*innerHeight-vf.top;fr.style.left=(cx-vf.width*.38)+'px';fr.style.top=(cy-vf.height*.36)+'px'}}
+  if(ph==='ready'){if(t>1.3){ph='move';st=now;fb('🎯 轎子到正中間時按快門！')}}else if(ph==='move'&&!shot){const k=Math.min(1,t/6);A.setProg(s.a+(s.b-s.a)*k);if(k>=1){shot=true;fb('😵 轎子走掉了！');document.getElementById('phR').textContent='📸 沒拍到';document.getElementById('phR').className='res on';S.shots.push({...s,p:0,url:null});shot='x';setTimeout(()=>{S.i++;if(S.i<sc.length)begin();else fin()},1100)}}
+  raf2=requestAnimationFrame(loop)};
+ begin();raf2=requestAnimationFrame(loop);
+ const fin=()=>{const tot=S.shots.reduce((a,b)=>a+b.p,0)*2;const album=S.shots.map(s=>`<div class="ph">${s.url?`<img src="${s.url}" alt="">`:'<div class="no">沒拍到</div>'}<b>${s.n}</b><span>${s.p} 分</span></div>`).join('');
+  stop2();endScreen({key:'phBest',icon:'📸',head:'進香相簿完成！',score:tot,name:'進香攝影師',title:tier(tot,[[880,'金牌攝影師'],[700,'直播主等級'],[450,'手有點晃'],[0,'忘記開鏡頭']]),stats:`<div class="rs-album">${album}</div>`,tipT:'名場面小知識',
+   tips:sc.map(s=>`📍 <b>${s.n}</b>：${s.d}`).join('<br>'),again:phIntro})}}
+
+// ── 進香知識搶答
+const QZ=[['2026 年白沙屯媽祖進香是幾天幾夜？',['8 天 7 夜','9 天 8 夜','10 天 9 夜','7 天 6 夜']],
+ ['白沙屯媽祖的招牌鑾轎暱稱是？',['粉紅超跑','紅色法拉利','黃金戰車','白色閃電']],
+ ['粉紅超跑是幾個人扛的轎？',['4 人','8 人','2 人','12 人']],
+ ['進香的日程是誰向媽祖擲筊請示的？',['值年爐主','鎮長','醫護團長','交通組長']],
+ ['擲筊請示進香日程是在農曆哪一天？',['12 月 15 日','1 月 1 日','3 月 23 日','8 月 15 日']],
+ ['起駕、進火、回宮的時辰要連續幾個聖筊？',['3 個','1 個','5 個','7 個']],
+ ['2026 年進火是什麼時候？',['4/17 00:10（子時）','4/12 23:55','4/20 16:10','4/9 23:20']],
+ ['進火後，香火由誰挑回白沙屯？',['香擔','頭旗手','轎班','交通組']],
+ ['回宮後幾天「開爐」，把香火添進廟裡？',['12 天','3 天','30 天','100 天']],
+ ['2026 年香燈腳報名人數大約是？',['46 萬人','4.6 萬人','4,600 人','460 萬人']],
+ ['香燈腳的口訣是？',['靠右、靠右，媽祖保佑','快走、快走，媽祖等我','往左、往左，平安喜樂','跟緊、跟緊，不要落後']],
+ ['回宮日在哪裡換成八人大轎？',['通霄秋茂園','大甲鎮瀾宮','西螺大橋','北港朝天宮']],
+ ['媽祖過夜叫什麼？',['駐駕','停駕','起駕','落轎']],
+ ['頭旗、香擔、鑾轎，下列何者正確？',['都不可以隨意觸摸','只有頭旗可以摸','只有香擔可以摸','都可以摸祈福']],
+ ['北港朝天宮有哪一座殿，讓進香像回娘家？',['聖父母殿','觀音殿','文昌殿','三官殿']],
+ ['2026 年和白沙屯媽祖一起坐粉紅超跑的，還有哪兩尊？',['爐主媽、山邊媽','大甲媽、北港媽','新港媽、鹿港媽','湄洲媽、天上聖母']],
+ ['白沙屯拱天宮醫護團幫香燈腳處理水泡時，會怎麼做？',['清潔消毒，不戳破水泡','用針戳破擠乾','直接撕掉皮','不處理繼續走']],
+ ['白沙屯拱天宮醫護團穿什麼顏色的衣服？',['橘色','黃色','粉紅色','白色']],
+ ['走在隊伍最前面、頭旗之前開路的是？',['交通組','大轎班','香擔','醫護團']],
+ ['為什麼大家要靠 GPS 和直播追媽祖？',['路線由媽祖決定，事先不知道','因為路線太長','因為晚上看不到','因為廟方規定']],
+ ['童綜合醫院從哪一年開始 24 小時隨行？',['2013 年','2000 年','2020 年','2026 年']],
+ ['放頭旗是在出發前幾天？',['3 天','1 天','7 天','當天']]];
+function qzIntro(){gIntro('🎤','進香知識搶答','10 題進香知識，每題 <b>10 秒</b>！<br>答得越快分數越高，連續答對還有連擊加分。<br>不會的可以先去看看「人物」和「儀式」的介紹喔。',qzPlay)}
+function qzPlay(){stop2();T2={};const Q=shuf(QZ).slice(0,10),S={i:0,score:0,combo:0,maxc:0,ok:0,wrong:[]};
+ BD.innerHTML=`<div class="rs-hd"><span id="qzI">第 1 / 10 題</span><span id="qzS">0 分</span><span id="qzC">連擊 0</span></div><div class="rs-qz"><div class="tbar"><i id="qzBar"></i></div><div class="q" id="qzQ"></div><div class="opts" id="qzO"></div><div class="cfb" id="qzFb"></div></div>`;
+ let t0=0,lock=false;const ask=()=>{const q=Q[S.i];lock=false;t0=performance.now();document.getElementById('qzI').textContent=`第 ${S.i+1} / 10 題`;document.getElementById('qzQ').textContent=q[0];document.getElementById('qzFb').textContent='';
+  const o=document.getElementById('qzO');o.innerHTML='';shuf(q[1].map((t,k)=>({t,k}))).forEach(({t,k})=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.onclick=()=>pick(k,b);o.appendChild(b)})};
+ const pick=(k,b)=>{if(lock)return;lock=true;const q=Q[S.i],el=(performance.now()-t0)/1000;BD.querySelectorAll('#qzO button').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('ok')});
+  if(k===0){S.combo++;S.maxc=Math.max(S.maxc,S.combo);S.ok++;const p=50+Math.round(Math.max(0,10-el)*10)+Math.min(S.combo-1,5)*15;S.score+=p;beep(880);document.getElementById('qzFb').textContent=`✅ +${p}`+(S.combo>=3?` 🔥${S.combo} 連擊`:'')}
+  else{S.combo=0;if(b)b.classList.add('bad');beep(200,.15);S.wrong.push(q);document.getElementById('qzFb').textContent=b?'❌ 答案是「'+q[1][0]+'」':'⏰ 時間到！答案是「'+q[1][0]+'」'}
+  document.getElementById('qzS').textContent=S.score+' 分';document.getElementById('qzC').textContent='連擊 '+S.combo;setTimeout(()=>{S.i++;if(S.i<Q.length)ask();else fin()},1300)};
+ T2.tick=now=>{if(lock)return;const k=Math.max(0,1-(now-t0)/10000);const bar=document.getElementById('qzBar');if(bar){bar.style.width=(k*100)+'%';bar.classList.toggle('warn',k<.3)}if(k<=0)pick(-1,null)};
+ timer(9999,'__none',()=>{});ask();
+ const fin=()=>endScreen({key:'qzBest',icon:'🎤',head:`答對 ${S.ok} / 10 題`,score:S.score,name:'進香知識搶答',title:tier(S.score,[[1300,'進香活字典'],[1000,'資深香燈腳'],[600,'認真做功課'],[0,'第一次跟香']]),stats:`最高連擊 <b>${S.maxc}</b>`,tipT:S.wrong.length?'答錯的題目':'全對！太厲害了',
+  tips:S.wrong.length?S.wrong.map(q=>`❓ ${q[0]}<br>　👉 <b>${q[1][0]}</b>`).join('<br>'):'你已經是進香達人了 🙏',again:qzIntro})}
 
 window.openRescue=open;window.__rsPen=v=>{if(T2)T2.pen=v};
 const tb=document.getElementById('tools');if(tb){const b=document.createElement('button');b.className='btn rbtn';b.id='bRescue';b.innerHTML='🚑<span class="ql"> 救護遊戲</span>';b.onclick=open;const h=document.getElementById('bHelp');tb.insertBefore(b,h)}
