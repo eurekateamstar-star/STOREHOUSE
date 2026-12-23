@@ -461,6 +461,21 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .rs-mt .fc svg{height:42%;max-height:58px;width:auto}
 .rs-mt .mc.ok .fc{border-color:#3fae6a;background:#eafbef;animation:mtOk .5s}@keyframes mtOk{50%{transform:rotateY(180deg) scale(1.08)}}
 .rs-mtfb{text-align:center;margin:4px 14px calc(12px + env(safe-area-inset-bottom));background:#fffd;border-radius:10px;padding:7px 10px;font:800 13px "Noto Sans TC";color:#3a2018}
+.rs-route-wrap{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;background:linear-gradient(#bfe6f7,#e9f6dd 30%,#dbeec9);margin:-0px}
+.rs-route{position:relative;width:min(100%,420px);aspect-ratio:390/820;flex:none;margin:0 auto;font-family:"Noto Sans TC"}
+.rs-route svg{position:absolute;inset:0;width:100%;height:100%}
+.rs-route .hd{position:absolute;top:2.2%;left:0;right:0;text-align:center}
+.rs-route .hd h2{margin:0;font:900 clamp(20px,6.2cqw,26px) "Noto Serif TC",serif;color:#7a2a10;text-shadow:0 2px 0 #fff}.rs-route .hd p{margin:2px 0 0;font-size:12px;color:#5a4a30}.rs-route .hd b{color:#c8202a}
+.rs-route .dec{position:absolute;transform:translate(-50%,-50%);font-size:30px;pointer-events:none}
+.rs-route .lb{position:absolute;font:900 12px "Noto Serif TC",serif;color:#fff;background:#a8281e;border-radius:8px;padding:1px 8px}.rs-route .lb.s{left:62%;top:96.5%}.rs-route .lb.e{left:78%;top:12%}
+.rs-route .nd{position:absolute;transform:translate(-50%,-34px);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:130px;font-family:inherit}
+.rs-route .nd i{font-style:normal;font-size:30px;width:60px;height:60px;border-radius:50%;background:#fff;border:4px solid #c9b48a;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #a8916a;transition:transform .15s}
+.rs-route .nd.done i{border-color:#e0283c;box-shadow:0 5px 0 #b51c2e}
+.rs-route .nd:hover i,.rs-route .nd:focus-visible i{transform:translateY(-3px) scale(1.06)}.rs-route .nd:active i{transform:translateY(2px)}
+.rs-route .nd:not(.done) i{animation:ndPulse 1.6s ease-in-out infinite}@keyframes ndPulse{50%{box-shadow:0 5px 0 #a8916a,0 0 0 8px #fff8}}
+.rs-route .nd em{position:absolute;top:-6px;left:84px;font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#f2a41e;border-radius:10px;padding:1px 6px;letter-spacing:-1px}
+.rs-route .nd b{font-size:13px;color:#3a2018;background:#fffe;border-radius:10px;padding:1px 7px;margin-top:4px;white-space:nowrap;box-shadow:0 2px 4px #0001}
+.rs-route .nd small{font-size:10.5px;color:#6a5a40;background:#fff9;border-radius:8px;padding:0 5px;margin-top:1px;white-space:nowrap}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -519,8 +534,17 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
 // ── 遊戲選單
 function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest'],['mt','🃏','症狀配對翻牌','症狀配處理方法','mtBest']];
- BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>八個任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
- BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({cpr:cprIntro,bl:blIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
+ const P=[[195,730],[100,640],[290,550],[100,460],[290,370],[100,280],[290,190],[150,128]],Q=[[195,805],...P,[268,118]];
+ let D='M'+Q[0];for(let i=0;i<Q.length-1;i++){const p0=Q[i-1]||Q[i],p1=Q[i],p2=Q[i+1],p3=Q[i+2]||p2;D+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}
+ const sc=G.map(([k,ic,n,d,bk])=>typeof bk==='number'?bk:bestOf(bk)),done=sc.filter(Boolean).length,tot=sc.reduce((a,b)=>a+b,0);
+ const star=v=>v>=1200?3:v>=900?2:v>0?1:0;
+ BD.innerHTML=`<div class="rs-route-wrap"><div class="rs-route"><svg viewBox="0 0 390 820" preserveAspectRatio="none"><path d="${D}" fill="none" stroke="#e8d4a8" stroke-width="30" stroke-linecap="round"/><path d="${D}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 10"/></svg>
+ <div class="hd"><h2>進香救護路線</h2><p>從白沙屯一路救到北港・已挑戰 <b>${done}/${G.length}</b>${tot?`・總分 <b>${tot}</b>`:''}</p></div>
+ <div class="dec" style="left:25%;top:96.5%">⛩️</div><div class="dec" style="left:69%;top:12.6%">🏯</div><div class="dec" style="left:8%;top:73%">🌳</div><div class="dec" style="left:90%;top:57%">🌳</div><div class="dec" style="left:8%;top:41%">🌾</div><div class="dec" style="left:90%;top:84%">🌾</div><div class="dec" style="left:90%;top:30%">🌳</div>
+ ${G.map(([k,ic,n,d],x)=>`<button class="nd${sc[x]?' done':''}" data-g="${k}" style="left:${P[x][0]/3.9}%;top:${P[x][1]/8.2}%"><i>${ic}</i>${star(sc[x])?`<em>${'★'.repeat(star(sc[x]))}</em>`:''}<b>${x+1}. ${n}</b><small>${sc[x]?'最佳 '+sc[x]:d}</small></button>`).join('')}
+ <div class="lb s">白沙屯</div><div class="lb e">北港</div></div></div>`;
+ {const w=BD.querySelector('.rs-route-wrap'),n=BD.querySelector('.rs-route .nd:not(.done)')||BD.querySelector('.rs-route .nd');requestAnimationFrame(()=>{const r=n.getBoundingClientRect(),wr=w.getBoundingClientRect();w.scrollTop+=r.top-wr.top-wr.height*.55})}
+ BD.querySelectorAll('.rs-route .nd').forEach(b=>b.onclick=()=>({cpr:cprIntro,bl:blIntro,pk:pkIntro,cl:clIntro,ht:htIntro,ph:phIntro,qz:qzIntro,mt:mtIntro})[b.dataset.g]())}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
