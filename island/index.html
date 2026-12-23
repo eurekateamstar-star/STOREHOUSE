@@ -298,6 +298,26 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-tips{max-width:440px;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #3a201814;font-size:13.5px;line-height:1.65}
 .rs-tips b{color:#c8205f}
 .rs-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rs-menu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px}
+.rs-menu button{position:relative;display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:#fff;border:none;border-radius:18px;padding:12px 14px;box-shadow:0 6px 18px #3a201818;cursor:pointer;color:#3a2018}
+.rs-menu i{grid-row:1/3;font-style:normal;font-size:38px;display:flex;align-items:center;justify-content:center;background:#fde8ef;border-radius:14px}
+.rs-menu b{font:900 18px "Noto Sans TC"}.rs-menu span{font-size:13px;color:#6a5048}.rs-menu em{position:absolute;right:12px;top:10px;font-style:normal;font-size:12px;color:#c8205f;font-weight:700}
+.rs-order{display:flex;gap:8px;justify-content:center}.rs-order .slot{width:64px;height:64px;border-radius:14px;border:2px dashed #e8a0bc;display:flex;align-items:center;justify-content:center;font:800 14px "Noto Sans TC";color:#c8a0b0;line-height:1.2}
+.rs-order .slot.on{border:2px solid #e85a8c;background:#fff;color:#3a2018}
+.rs-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
+.rs-steps button{background:#fff;border:none;border-radius:16px;padding:12px;box-shadow:0 4px 14px #3a201818;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#3a2018}
+.rs-steps i{font-style:normal;font-size:30px}.rs-steps b{font:900 18px "Noto Sans TC"}.rs-steps span{font-size:12px;color:#6a5048}
+.rs-steps button.done{opacity:.3}.rs-steps button.bad{animation:rsShake .35s;background:#ffe2e6}
+.rs-cpr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+.rs-cpr .meter{position:relative;width:min(92%,420px);height:22px;border-radius:12px;background:linear-gradient(90deg,#f6c2c2,#fff3c4 25%,#fff3c4 33%,#f6c2c2)}
+.rs-cpr .zone{position:absolute;left:33.3%;width:16.7%;top:0;bottom:0;background:#7fd6a0;border-radius:4px}
+.rs-cpr .needle{position:absolute;top:-6px;width:4px;height:34px;background:#3a2018;border-radius:2px;left:0;transition:left .15s}
+.rs-cpr .lb{position:absolute;top:26px;left:0;right:0;display:flex;justify-content:space-between;font-size:11px;color:#8a6a60}
+.rs-cpr .chest{--g:0;margin-top:18px;width:min(70vw,260px);height:min(70vw,260px);border-radius:50%;border:none;background:radial-gradient(circle,#ffe0d0 0%,#f8c0b0 70%);box-shadow:0 0 0 calc(var(--g)*14px) #e85a8c55,0 10px 30px #3a201830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#3a2018;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:box-shadow .08s}
+.rs-cpr .chest.pr{animation:rsPress .16s}@keyframes rsPress{50%{transform:scale(.92)}}
+.rs-cpr .hand{font-size:54px}.rs-cpr .chest b{font:900 18px "Noto Sans TC"}.rs-cpr .chest small{font-size:11.5px;color:#6a5048}
+.rs-cpr .cfb{font:900 20px "Noto Sans TC";min-height:28px}.rs-cpr .gd{font-size:13px;color:#6a5048}
+.rs-road{flex:1;position:relative;min-height:0;touch-action:none}.rs-road canvas{position:absolute;inset:0;display:block}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -312,11 +332,12 @@ const TL=[{k:'ice',ic:'🧊',n:'冰敷降溫'},{k:'water',ic:'💧',n:'電解質
 const AV=['h_xd1','h_xd2','h_xd3','h_xd4','h_xd5','h_xd6','h_xd7','h_xd8','h_xd9','h_pilm','h_pilf'],NM=['香燈腳阿伯','香燈腳阿嬤','大學生','上班族','媽媽','爸爸','退休老師','外國朋友','高中生','香燈腳大哥','香燈腳阿姨'];
 const R=document.getElementById('rescue'),BD=document.getElementById('rsBody');let G=null,raf=0;
 const best=()=>{try{return+localStorage.getItem('rescueBest')||0}catch(_){return 0}},setBest=v=>{try{localStorage.setItem('rescueBest',v)}catch(_){}};
-function open(){R.classList.add('on');intro()}function close(){stop();R.classList.remove('on')}
+function open(){R.classList.add('on');hub()}function close(){stop();stop2();R.classList.remove('on')}
 document.getElementById('rsX').onclick=close;
 function stop(){cancelAnimationFrame(raf);G=null}
-function intro(){stop();const b=best();BD.innerHTML=`<div class="rs-screen"><div style="font-size:52px">🚑</div><h2>醫護團出動！</h2><p>進香路上，香燈腳會中暑、抽筋、磨出水泡……<br>點選要照顧的人，再按正確的救護方法。<br><b>60 秒</b>內救越多人越好，等太久的人會被送上救護車。</p>
-<div class="rs-rules">${SY.map(s=>`<div><b>${s.ic} ${s.n}</b>${s.d}</div>`).join('')}</div>${b?`<p style="color:#8a6a60">你的最佳紀錄：<b>${b}</b> 分</p>`:''}<button class="rs-big" id="rsGo">開始救護</button></div>`;document.getElementById('rsGo').onclick=start}
+function intro0(){}
+function intro(){stop();stop2();const b=best();BD.innerHTML=`<div class="rs-screen"><div style="font-size:52px">🚑</div><h2>醫護團出動！</h2><p>進香路上，香燈腳會中暑、抽筋、磨出水泡……<br>點選要照顧的人，再按正確的救護方法。<br><b>60 秒</b>內救越多人越好，等太久的人會被送上救護車。</p>
+<div class="rs-rules">${SY.map(s=>`<div><b>${s.ic} ${s.n}</b>${s.d}</div>`).join('')}</div>${b?`<p style="color:#8a6a60">你的最佳紀錄：<b>${b}</b> 分</p>`:''}<button class="rs-big" id="rsGo">開始救護</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;document.getElementById('rsGo').onclick=start;document.getElementById('rsMenu').onclick=hub}
 function start(){BD.innerHTML=`<div class="rs-hd"><span class="t" id="rsT">⏱ 60</span><span id="rsS">0 分</span><span id="rsC">連擊 0</span><span id="rsH">❤️❤️❤️❤️❤️</span></div>
 <div class="rs-field" id="rsF"><div class="rs-toast" id="rsToast"></div>${[0,1,2].map(i=>`<div class="rs-slot" data-i="${i}"></div>`).join('')}</div>
 <div class="rs-tools">${TL.map(t=>`<button data-k="${t.k}"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>`;
@@ -349,10 +370,85 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
  BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">${g.hearts<=0?'🚑':'🏅'}</div><div>${g.hearts<=0?'太多人送上救護車了！':'時間到！'}</div><div class="rs-score">${g.score}</div><span class="rs-title">${title}</span>
  <p>救了 <b>${g.ok}</b> 人・最高連擊 <b>${g.maxc}</b>・正確率 <b>${acc}%</b>${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p>
  <div class="rs-tips"><b>救護小知識</b><br>${tips.map(s=>`${s.ic} <b>${s.n}</b>：${s.tip}`).join('<br>')}<br><span style="color:#8a6a60;font-size:12px">真的不舒服，請找沿路的醫護團或撥 119。</span></div>
- <div class="rs-btns"><button class="rs-big" id="rsAgain">再救一輪</button><button class="rs-sub" id="rsShare">分享成績</button><button class="rs-sub" id="rsBack">回到地圖</button></div></div>`;
- document.getElementById('rsAgain').onclick=start;document.getElementById('rsBack').onclick=close;
+ <div class="rs-btns"><button class="rs-big" id="rsAgain">再救一輪</button><button class="rs-sub" id="rsShare">分享成績</button><button class="rs-sub" id="rsBack">其他遊戲</button></div></div>`;
+ document.getElementById('rsAgain').onclick=start;document.getElementById('rsBack').onclick=hub;
  document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
+// ── 遊戲選單
+function hub(){stop();stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:46px">🚑</div><h2>醫護團救護遊戲</h2><p>選一個開始，三個都玩過就是合格的醫護團！</p>
+<div class="rs-menu">
+<button data-g="tri"><i>🩺</i><b>急救分類</b><span>中暑、抽筋、水泡…選對救護方法</span>${best()?`<em>最佳 ${best()}</em>`:''}</button>
+<button data-g="cpr"><i>❤️</i><b>CPR 叫叫CD</b><span>照順序叫叫CD，跟著節奏按壓 30 下</span>${bestOf('cprBest')?`<em>最佳 ${bestOf('cprBest')}</em>`:''}</button>
+<button data-g="amb"><i>🚨</i><b>救護車開路</b><span>閃過人潮和路障，把傷患送到醫院</span>${bestOf('ambBest')?`<em>最佳 ${bestOf('ambBest')}</em>`:''}</button>
+</div></div>`;BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:intro,cpr:cprIntro,amb:ambIntro})[b.dataset.g]())}
+const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
+let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
+const shareTxt=async(btn,txt)=>{try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);btn.textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}};
+const endBtns=(again)=>`<div class="rs-btns"><button class="rs-big" id="rsAgain">再玩一次</button><button class="rs-sub" id="rsShare">分享成績</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;
+// ── CPR 叫叫CD
+const STEPS=[{k:'a',ic:'🗣️',t:'叫',d:'拍肩大聲叫，確認有沒有意識'},{k:'b',ic:'📞',t:'叫',d:'請旁人打 119、拿 AED'},{k:'c',ic:'🫀',t:'C 壓胸',d:'胸口正中央，用力快速壓'},{k:'d',ic:'⚡',t:'D 電擊',d:'AED 到了，打開照語音指示做'}];
+function cprIntro(){stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">🫀</div><h2>CPR 叫叫CD</h2><p>進香途中有人突然倒地、沒有反應！<br>第一關：照正確順序點「叫、叫、C、D」。<br>第二關：跟著節奏按壓 <b>30 下</b>，每分鐘 <b>100–120 下</b>最標準。</p><button class="rs-big" id="rsGo">開始</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;
+ document.getElementById('rsGo').onclick=cprOrder;document.getElementById('rsMenu').onclick=hub}
+function cprOrder(){const sh=[...STEPS].sort(()=>Math.random()-.5);let i=0,err=0;const t0=performance.now();
+ BD.innerHTML=`<div class="rs-screen"><h2 style="font-size:24px">第一關：照順序點</h2><p id="ordP">先做什麼？</p><div class="rs-order" id="ordSlots">${STEPS.map((_,k)=>`<div class="slot">${k+1}</div>`).join('')}</div><div class="rs-steps">${sh.map(s=>`<button data-k="${s.k}"><i>${s.ic}</i><b>${s.t}</b><span>${s.d}</span></button>`).join('')}</div></div>`;
+ BD.querySelectorAll('.rs-steps button').forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.k===STEPS[i].k;if(ok){b.disabled=true;b.classList.add('done');const s=STEPS[i];const sl=BD.querySelectorAll('#ordSlots .slot')[i];sl.innerHTML=s.ic+'<br>'+s.t;sl.classList.add('on');beep(660);i++;
+  if(i===4){document.getElementById('ordP').textContent='✅ 順序正確！準備壓胸…';setTimeout(()=>cprPump({err,ordT:(performance.now()-t0)/1000}),1100)}else document.getElementById('ordP').textContent='下一步呢？'}
+  else{err++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');beep(200,.15);document.getElementById('ordP').textContent=i===0?'先確認他有沒有意識！':i===1?'接著要叫人打 119、拿 AED':i===2?'119 叫了，馬上開始壓胸':'壓胸要持續到 AED 來'}})}
+function cprPump(o){stop2();let n=0,last=0,good=0,ivs=[],guide=true;const N=30;
+ BD.innerHTML=`<div class="rs-hd"><span id="cpN">0 / 30</span><span id="cpR">— 下/分</span><span id="cpG">完美 0</span></div>
+ <div class="rs-cpr"><div class="meter"><div class="zone"></div><div class="needle" id="cpNd"></div><div class="lb"><span>太慢</span><span>100–120</span><span>太快</span></div></div>
+ <button class="chest" id="cpBtn"><span class="hand">🫸</span><b>按這裡壓胸</b><small>手打直、用掌根，壓 5–6 公分</small></button><div class="cfb" id="cpFb">跟著閃爍的圈圈按</div>
+ <label class="gd"><input type="checkbox" id="cpGd" checked> 節拍提示</label></div>`;
+ const btn=document.getElementById('cpBtn'),nd=document.getElementById('cpNd'),fb=document.getElementById('cpFb');let ph=performance.now();
+ document.getElementById('cpGd').onchange=e=>guide=e.target.checked;
+ const tick=now=>{if(!T2)return;const k=((now-ph)%545)/545;btn.style.setProperty('--g',guide?(k<.18?1:0):0);if(guide&&k<.03&&(!T2.lb||now-T2.lb>300)){T2.lb=now;beep(1200,.03,.05)}raf2=requestAnimationFrame(tick)};
+ T2={off:()=>{}};raf2=requestAnimationFrame(tick);
+ const press=e=>{e.preventDefault();const now=performance.now();btn.classList.remove('pr');void btn.offsetWidth;btn.classList.add('pr');beep(300,.05,.12);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  if(last){const iv=now-last,bpm=60000/iv;ivs.push(bpm);const pos=Math.max(0,Math.min(1,(bpm-60)/120));nd.style.left=(pos*100)+'%';document.getElementById('cpR').textContent=Math.round(bpm)+' 下/分';
+   if(bpm>=100&&bpm<=120){good++;fb.textContent='👍 完美節奏';fb.style.color='#2f9a5a'}else if(bpm>=90&&bpm<=130){fb.textContent=bpm<100?'再快一點點':'稍微慢一點';fb.style.color='#c8901a'}else{fb.textContent=bpm<100?'太慢了！加快':'太快了！放慢';fb.style.color='#c8202a'}}
+  last=now;n++;document.getElementById('cpN').textContent=n+' / '+N;document.getElementById('cpG').textContent='完美 '+good;
+  if(n>=N){btn.disabled=true;setTimeout(()=>cprEnd(o,good,ivs),500)}};
+ btn.addEventListener('pointerdown',press)}
+function cprEnd(o,good,ivs){stop2();const avg=ivs.length?Math.round(ivs.reduce((a,b)=>a+b,0)/ivs.length):0,score=Math.max(0,good*30+(avg>=100&&avg<=120?150:0)+Math.max(0,200-o.err*50)+Math.max(0,100-Math.round(o.ordT*10)));
+ const b=bestOf('cprBest'),nb=score>b;if(nb)setOf('cprBest',score);const title=score>=950?'CPR 神手':score>=700?'合格救命手':score>=400?'再練習一下':'需要多練習';
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">🫀</div><div>30 下完成！</div><div class="rs-score">${score}</div><span class="rs-title">${title}</span>
+ <p>平均 <b>${avg}</b> 下/分・完美節奏 <b>${good}</b> / 29・順序錯 <b>${o.err}</b> 次${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p>
+ <div class="rs-tips"><b>CPR 小知識</b><br>🗣️ <b>叫</b>：拍肩呼叫，確認意識和呼吸<br>📞 <b>叫</b>：指定一個人打 119、一個人拿 AED<br>🫀 <b>C</b>：兩乳頭連線中央，每分鐘 100–120 下、深 5–6 公分，每下讓胸口回彈<br>⚡ <b>D</b>：AED 一到就打開，照語音指示做<br><span style="color:#8a6a60;font-size:12px">遊戲只是練節奏，正式技巧請參加 CPR + AED 課程。</span></div>${endBtns()}</div>`;
+ document.getElementById('rsAgain').onclick=cprIntro;document.getElementById('rsMenu').onclick=hub;document.getElementById('rsShare').onclick=e=>shareTxt(e.target,`我在「進香島」CPR 叫叫CD 拿到 ${score} 分（平均 ${avg} 下/分），稱號「${title}」！🫀 一起來練習：`+location.href.split('#')[0])}
+// ── 救護車開路
+function ambIntro(){stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">🚑</div><h2>救護車開路</h2><p>前面有香燈腳需要送醫！<br>左右滑動（或點畫面左右邊、方向鍵）換車道，<br>閃過人潮、路障和機車，吃 ⚡ 會加速。<br>撞到 3 次就要換車了，看你能跑多遠！</p><button class="rs-big" id="rsGo">鳴笛出發</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;
+ document.getElementById('rsGo').onclick=ambPlay;document.getElementById('rsMenu').onclick=hub}
+function ambPlay(){stop2();BD.innerHTML=`<div class="rs-hd"><span id="amD">0 m</span><span id="amH">🚑🚑🚑</span><span id="amP">送醫 0</span></div><div class="rs-road"><canvas id="amC"></canvas></div>`;
+ const cv=document.getElementById('amC'),ctx=cv.getContext('2d'),box=cv.parentElement;let W=0,H=0,dpr=Math.min(2,devicePixelRatio||1);
+ const fit=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};fit();
+ const S={lane:1,x:1,dist:0,sp:260,hits:0,inv:0,obs:[],next:.8,boost:0,saved:0,t:0,flash:0,over:false},LN=3,OB=['🚶','🚶‍♀️','🧍','🚧','🛵','🧓','🚶‍♂️'],PU=['⚡','🙋'];
+ const laneX=l=>{const rw=Math.min(W*.86,420),x0=(W-rw)/2;return x0+rw*(l+.5)/LN};
+ const mv=d=>{S.lane=Math.max(0,Math.min(LN-1,S.lane+d))};
+ const key=e=>{if(e.key==='ArrowLeft'){mv(-1);e.preventDefault()}if(e.key==='ArrowRight'){mv(1);e.preventDefault()}};
+ let sx=null;const pd=e=>{sx=e.clientX},pu=e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>25)mv(dx>0?1:-1);else{const r=cv.getBoundingClientRect();mv(e.clientX-r.left<W/2?-1:1)}sx=null};
+ addEventListener('keydown',key);cv.addEventListener('pointerdown',pd);cv.addEventListener('pointerup',pu);addEventListener('resize',fit);
+ T2={off:()=>{removeEventListener('keydown',key);removeEventListener('resize',fit)}};let last=performance.now();
+ const step=now=>{if(!T2)return;const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const sp=(S.sp+S.t*6)*(S.boost>0?1.5:1);S.dist+=sp*dt/10;S.boost-=dt;S.inv-=dt;S.flash+=dt;
+  S.x+=(S.lane-S.x)*Math.min(1,dt*14);S.next-=dt;
+  if(S.next<=0){const n=Math.random()<.25&&S.t>6?2:1,ls=[0,1,2].sort(()=>Math.random()-.5).slice(0,n);ls.forEach(l=>{const pu=Math.random()<.12;S.obs.push({l,y:-60,e:pu?PU[Math.random()<.5?0:1]:OB[Math.floor(Math.random()*OB.length)],pu})});S.next=Math.max(.42,1.05-S.t*.012)*(.8+Math.random()*.5)}
+  const ay=H-110;S.obs.forEach(o=>o.y+=sp*dt*1.25);
+  S.obs=S.obs.filter(o=>{if(o.hit)return o.y<H+80;if(o.l===S.lane&&Math.abs(o.y-ay)<46){o.hit=true;if(o.pu){if(o.e==='⚡'){S.boost=2.5;beep(990,.1)}else{S.saved++;beep(760,.08);beep(1020,.08)}return false}if(S.inv<=0){S.hits++;S.inv=1.2;beep(160,.25,.2);try{navigator.vibrate&&navigator.vibrate(80)}catch(_){}}}return o.y<H+80});
+  // draw
+  ctx.clearRect(0,0,W,H);const rw=Math.min(W*.86,420),x0=(W-rw)/2;ctx.fillStyle='#bfe3a6';ctx.fillRect(0,0,W,H);ctx.fillStyle='#8a8f96';ctx.fillRect(x0,0,rw,H);
+  ctx.fillStyle='#f2c14e';ctx.fillRect(x0+4,0,4,H);ctx.fillRect(x0+rw-8,0,4,H);ctx.fillStyle='#ffffffcc';const off=(S.dist*10*1.25)%60;for(let l=1;l<LN;l++){const lx=x0+rw*l/LN-2;for(let y=-60+off;y<H;y+=60)ctx.fillRect(lx,y,4,32)}
+  for(let y=(off*1.0)%140-140;y<H;y+=140){ctx.font='26px sans-serif';ctx.fillText('🌳',x0-36,y+40);ctx.fillText('🏮',x0+rw+8,y+90)}
+  ctx.textAlign='center';ctx.textBaseline='middle';S.obs.forEach(o=>{ctx.font=(o.pu?34:38)+'px sans-serif';if(o.pu){ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(laneX(o.l),o.y,24,0,7);ctx.fill()}ctx.fillText(o.e,laneX(o.l),o.y)});
+  const axp=laneX(0)+(laneX(1)-laneX(0))*S.x;if(!(S.inv>0&&Math.floor(S.t*10)%2)){ctx.save();ctx.translate(axp,ay);ctx.fillStyle='#ffffff';ctx.strokeStyle='#d9382e';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(-22,-40,44,80,10):ctx.rect(-22,-40,44,80);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#d9382e';ctx.fillRect(-4,-14,8,28);ctx.fillRect(-14,-4,28,8);ctx.fillStyle='#9fd0f0';ctx.fillRect(-16,-34,32,12);ctx.fillStyle=Math.floor(S.flash*6)%2?'#e0283c':'#2f6fbf';ctx.fillRect(-14,-42,12,5);ctx.fillStyle=Math.floor(S.flash*6)%2?'#2f6fbf':'#e0283c';ctx.fillRect(2,-42,12,5);ctx.restore();
+   if(S.boost>0){ctx.font='20px sans-serif';ctx.fillText('💨',axp,ay+54)}}
+  document.getElementById('amD').textContent=Math.floor(S.dist)+' m';document.getElementById('amH').textContent='🚑'.repeat(Math.max(0,3-S.hits))+'💥'.repeat(Math.min(3,S.hits));document.getElementById('amP').textContent='送醫 '+S.saved;
+  if(S.hits>=3){ambEnd(S);return}raf2=requestAnimationFrame(step)};raf2=requestAnimationFrame(step)}
+function ambEnd(S){stop2();const score=Math.floor(S.dist)+S.saved*100,b=bestOf('ambBest'),nb=score>b;if(nb)setOf('ambBest',score);const title=score>=2500?'金牌救護駕駛':score>=1500?'開路高手':score>=800?'救護新手':'還在考駕照';
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">🚑</div><div>撞到 3 次，換車！</div><div class="rs-score">${score}</div><span class="rs-title">${title}</span><p>開了 <b>${Math.floor(S.dist)}</b> m・接到 <b>${S.saved}</b> 位🙋傷患${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p>
+ <div class="rs-tips"><b>讓路小知識</b><br>🚨 聽到救護車鳴笛，人和車都要往兩旁讓出中間<br>🚶 進香人潮多，醫護團會在前面幫忙開路<br>🚧 不要擋在路口或停車占用救護動線<br>📞 需要救護車時撥 <b>119</b>，說清楚地點和狀況</div>${endBtns()}</div>`;
+ document.getElementById('rsAgain').onclick=ambPlay;document.getElementById('rsMenu').onclick=hub;document.getElementById('rsShare').onclick=e=>shareTxt(e.target,`我在「進香島」救護車開路跑了 ${Math.floor(S.dist)} m、拿到 ${score} 分，稱號「${title}」！🚑 你能開多遠？`+location.href.split('#')[0])}
+
 window.openRescue=open;
 const tb=document.getElementById('tools');if(tb){const b=document.createElement('button');b.className='btn rbtn';b.id='bRescue';b.innerHTML='🚑<span class="ql"> 救護遊戲</span>';b.onclick=open;const h=document.getElementById('bHelp');tb.insertBefore(b,h)}
 if(location.hash==='#rescue')setTimeout(open,800);
