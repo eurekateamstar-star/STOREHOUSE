@@ -303,8 +303,8 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-menu i{font-style:normal;font-size:32px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:#fde8ef;border-radius:14px}
 .rs-menu b{font:900 15.5px "Noto Sans TC"}.rs-menu span{font-size:11.5px;color:#6a5048;line-height:1.4}.rs-menu em{position:absolute;right:8px;top:6px;font-style:normal;font-size:11px;color:#c8205f;font-weight:800}
 .rs-foot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
-.rs-foot .foot{position:relative;height:min(46vh,340px);aspect-ratio:100/160}.rs-foot .foot svg{width:100%;height:100%}
-.rs-foot .foot.sock svg path{fill:#ffffff;stroke:#c8a0b0}.rs-foot .hands{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:22px}
+.rs-foot .foot{position:relative;height:min(50vh,400px);aspect-ratio:200/340}.rs-foot .foot svg{width:100%;height:100%}
+.rs-foot .hands{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:22px}
 .rs-crowd{flex:1;position:relative;margin:6px 12px;background:repeating-linear-gradient(90deg,#efe3d2 0 40px,#e9dcc8 40px 80px);border-radius:18px;overflow:hidden;min-height:0}
 .rs-bag{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 14px}
 .rs-bag .bag{display:flex;width:min(100%,430px);height:44px;border-radius:12px;background:#7a4a2e;padding:4px;gap:3px;box-sizing:border-box}
@@ -490,17 +490,46 @@ const timer=(sec,el,onEnd)=>{let t=sec,left=0,last=performance.now();const f=now
 // ── 1 水泡大作戰
 const BL_STEPS=[{k:'wash',ic:'🧼',n:'洗手'},{k:'dis',ic:'🧴',n:'消毒'},{k:'patch',ic:'🩹',n:'水泡貼'},{k:'wrap',ic:'🧦',n:'穿好襪子'}],BL_BAD=[{k:'pin',ic:'🪡',n:'拿針亂刺',why:'沒消毒就刺破容易感染'},{k:'peel',ic:'✂️',n:'撕掉皮',why:'把皮撕掉傷口會更痛、更容易感染'}];
 function blIntro(){gIntro('🦶','水泡大作戰','走了一整天，香燈腳的腳底磨出水泡！<br>照順序點：<b>洗手 → 消毒 → 水泡貼 → 穿好襪子</b>。<br>45 秒內處理越多隻腳越好，點錯會讓感染值上升。',blPlay)}
+// 寫實腳底 SVG
+const BL_SPOT=[[105,292,17,'腳跟'],[72,114,15,'前腳掌內側'],[140,122,14,'前腳掌外側'],[64,68,13,'大拇趾'],[158,170,12,'腳掌外緣'],[125,62,9,'第三趾']];
+function footSVG(sp,tone){const id='f'+Math.random().toString(36).slice(2,7),[bx,by,r]=sp,T=tone;
+ const sole='M60 92C40 110 36 140 44 165C52 190 70 205 72 235C74 262 64 285 70 305C78 330 135 334 146 305C156 280 150 250 152 220C156 180 166 150 164 118C162 96 150 84 140 82C120 76 84 76 60 92Z';
+ const toes=[[64,66,23,28],[101,54,14,19],[125,60,13,17],[145,72,12,15],[160,88,10,12]];
+ return`<svg viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg"><defs>
+ <radialGradient id="${id}s" cx="55%" cy="45%" r="70%"><stop offset="0" stop-color="${T[0]}"/><stop offset=".7" stop-color="${T[1]}"/><stop offset="1" stop-color="${T[2]}"/></radialGradient>
+ <radialGradient id="${id}t" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[2]}"/></radialGradient>
+ <radialGradient id="${id}b" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fffef8"/><stop offset=".45" stop-color="#fbf0dc" stop-opacity=".95"/><stop offset="1" stop-color="#efc6a6" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="${id}p" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ead0ad"/><stop offset=".6" stop-color="#f2dcc0"/><stop offset="1" stop-color="#f6e6d2"/></radialGradient>
+ <filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><filter id="${id}g"><feGaussianBlur stdDeviation="2.2"/></filter>
+ <pattern id="${id}k" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#f1f1ee"/><path d="M0 3h8" stroke="#dcdcd6" stroke-width="1.2"/></pattern>
+ <clipPath id="${id}c"><path d="${sole}"/>${toes.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('')}</clipPath></defs>
+ <ellipse cx="104" cy="332" rx="62" ry="7" fill="#3a2018" opacity=".18" filter="url(#${id}g)"/>
+ ${toes.map(([x,y,rx,ry],i)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id}t)" stroke="${T[3]}" stroke-width="1.2"/><ellipse cx="${x-rx*.15}" cy="${y-ry*.25}" rx="${rx*.55}" ry="${ry*.45}" fill="#ffffff" opacity=".18"/>`).join('')}
+ <path d="${sole}" fill="url(#${id}s)" stroke="${T[3]}" stroke-width="1.4"/><path d="M52 96C80 88 124 86 160 104" fill="none" stroke="${T[1]}" stroke-width="7" opacity=".9"/>
+ <g clip-path="url(#${id}c)" filter="url(#${id}f)">
+  <ellipse cx="102" cy="112" rx="58" ry="22" fill="#e48a78" opacity=".38"/><ellipse cx="106" cy="296" rx="38" ry="28" fill="#e48a78" opacity=".34"/>
+  <ellipse cx="62" cy="212" rx="22" ry="44" fill="#fff4ea" opacity=".55"/><ellipse cx="146" cy="210" rx="12" ry="50" fill="#d98a70" opacity=".22"/>
+  ${toes.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y+ry*.15}" rx="${rx*.7}" ry="${ry*.55}" fill="#e48a78" opacity=".3"/>`).join('')}</g>
+ <g fill="none" stroke="#9a5a44" stroke-linecap="round" opacity=".28" stroke-width="1.1">
+  <path d="M50 92C80 84 120 84 156 98"/><path d="M58 100C90 94 120 95 150 106" opacity=".6"/><path d="M80 236C92 230 120 230 140 238" opacity=".5"/><path d="M84 270C98 266 118 266 134 272" opacity=".45"/>
+  <path d="M50 88C58 93 72 93 82 88" opacity=".7"/><path d="M92 70C96 73 106 73 110 70"/><path d="M116 76C120 79 130 79 134 76"/><path d="M137 86C140 88 150 88 153 86"/></g>
+ <g id="blB" transform="translate(${bx} ${by})"><circle r="${r+9}" fill="#e8604c" opacity=".42" filter="url(#${id}g)"/><g id="blDome"><circle r="${r}" fill="url(#${id}b)" stroke="#e0a088" stroke-width="1"/><ellipse cx="${-r*.32}" cy="${-r*.35}" rx="${r*.38}" ry="${r*.24}" fill="#fff" opacity=".85" transform="rotate(-30)"/><ellipse cx="${r*.35}" cy="${r*.4}" rx="${r*.25}" ry="${r*.12}" fill="#fff" opacity=".35"/></g>
+  <circle id="blIod" r="${r+12}" fill="#a8521a" opacity="0" filter="url(#${id}g)"/>
+  <g id="blPatch" opacity="0"><rect x="${-r*1.55}" y="${-r*1.3}" width="${r*3.1}" height="${r*2.6}" rx="${r*1.1}" fill="#f5e3cc" stroke="#e0c09c" stroke-width="1.2" opacity=".95"/><ellipse rx="${r*1.05}" ry="${r*.9}" fill="url(#${id}p)"/><ellipse cx="${-r*.4}" cy="${-r*.45}" rx="${r*.5}" ry="${r*.2}" fill="#fff" opacity=".45" transform="rotate(-20)"/></g></g>
+ <g id="blSock" opacity="0"><path d="${sole}" fill="url(#${id}k)" stroke="#cfcfc8" stroke-width="2"/><path d="M36 104C30 46 70 28 104 30C150 32 178 58 172 110C150 98 60 98 36 104Z" fill="url(#${id}k)" stroke="#cfcfc8" stroke-width="2"/><path d="M58 300C80 326 132 326 150 300" fill="none" stroke="#e85a8c" stroke-width="5" opacity=".7"/></g>
+ </svg>`}
+const BL_TONE=[['#f7d3bb','#efc0a2','#e0a585','#c98b6b'],['#f3c7a6','#e6b08a','#d4956e','#b97a55'],['#e9b893','#d99f78','#c4835c','#a8683f'],['#fadcc8','#f2c8ae','#e4ad90','#cc9274']];
 function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0};
  BD.innerHTML=`<div class="rs-hd"><span class="t" id="blT">⏱ 45</span><span id="blF">🦶 0 隻</span><span id="blI">感染 0%</span></div><div class="rs-foot"><div class="foot" id="blFoot"></div><div class="cfb" id="blFb">先做什麼？</div></div><div class="rs-tools">${shuf([...BL_STEPS,...BL_BAD]).map(t=>`<button data-k="${t.k}"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>`;
- const newFoot=()=>{S.step=0;const x=30+Math.random()*40,y=25+Math.random()*50;document.getElementById('blFoot').innerHTML=`<svg viewBox="0 0 100 160"><path d="M50 6c22 0 34 22 34 52 0 26-8 40-8 62 0 22-10 34-26 34s-26-12-26-34c0-22-8-36-8-62C16 28 28 6 50 6z" fill="#f6cdb2" stroke="#d99a7a" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<ellipse cx="${24+i*13}" cy="${12-Math.abs(i-1.5)*2}" rx="6" ry="5" fill="#f2bea0"/>`).join('')}<g id="blB" transform="translate(${x*0.8+10} ${y+40})"><circle r="13" fill="#fff3e6" stroke="#f08a7a" stroke-width="3"/><circle r="6" fill="#fff" opacity=".8" cx="-3" cy="-3"/></g></svg><div class="hands" id="blH"></div>`};
+ const newFoot=()=>{S.step=0;const sp=BL_SPOT[Math.floor(Math.random()*BL_SPOT.length)],f=document.getElementById('blFoot');f.innerHTML=footSVG(sp,BL_TONE[Math.floor(Math.random()*BL_TONE.length)])+'<div class="hands" id="blH"></div>';f.querySelector('svg').style.transform=Math.random()<.5?'scaleX(-1)':'';S.spot=sp[3]};
  newFoot();const fb=t=>document.getElementById('blFb').innerHTML=t;
  BD.querySelectorAll('.rs-tools button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,bad=BL_BAD.find(x=>x.k===k);
   if(bad){S.mis++;S.inf=Math.min(100,S.inf+25);fb('❌ '+bad.why);beep(180,.2);T2.pen=2}
   else if(k===BL_STEPS[S.step].k){beep(640+S.step*120);const B=document.getElementById('blB');
    if(k==='wash'){document.getElementById('blH').textContent='🫧🫧🫧';fb('✅ 手洗乾淨了，接著？')}
-   if(k==='dis'){B.querySelector('circle').setAttribute('fill','#f0c26a');fb('✅ 消毒好了，接著？')}
-   if(k==='patch'){B.innerHTML='<rect x="-18" y="-14" width="36" height="28" rx="9" fill="#f4e2c8" stroke="#d9b48a" stroke-width="2"/><circle r="7" fill="#efd6b4"/>';fb('✅ 貼好了，最後？')}
-   if(k==='wrap'){document.getElementById('blFoot').classList.add('sock');fb('🎉 好了！換下一隻腳');S.feet++;S.inf=Math.max(0,S.inf-5);setTimeout(()=>{if(T2){document.getElementById('blFoot').classList.remove('sock');newFoot();fb('先做什麼？')}},550)}
+   if(k==='dis'){document.getElementById('blIod').setAttribute('opacity','.4');fb('✅ 用優碘消毒水泡周圍，接著？')}
+   if(k==='patch'){document.getElementById('blPatch').setAttribute('opacity','1');document.getElementById('blIod').setAttribute('opacity','.12');fb('✅ 水泡貼服貼地蓋住水泡，最後？')}
+   if(k==='wrap'){document.getElementById('blSock').setAttribute('opacity','1');fb('🎉 好了！換下一隻腳');S.feet++;S.inf=Math.max(0,S.inf-5);setTimeout(()=>{if(T2){newFoot();fb('這次水泡在「'+S.spot+'」，先做什麼？')}},650)}
    S.step++}
   else{S.mis++;S.inf=Math.min(100,S.inf+15);fb('⚠️ 順序不對：下一步要「'+BL_STEPS[S.step].n+'」');beep(200,.15)}
   document.getElementById('blF').textContent='🦶 '+S.feet+' 隻';document.getElementById('blI').textContent='感染 '+S.inf+'%';if(S.inf>=100)T2.pen=99});
