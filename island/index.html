@@ -598,8 +598,8 @@ function phScenes(){const A=__app,M=A.ROUTE.marks,UU=1/A.ROUTE.tot,mk=(p,k=0)=>{
  out.push({n:'回宮鞭炮海',d:'換上八人大轎，在鞭炮聲中回家',a:A.uQ+.8*UU,b:A.uQ+3.4*UU,az:1.6,dist:5.5,pol:.9});return out}
 function phPlay(){stop2();const A=__app,cam=A.camera,sc=phScenes(),S={i:0,shots:[],u0:A.ROUTE?null:null};
  const wasPlay=document.getElementById('play')&&document.getElementById('play').textContent.trim()!=='▶';if(wasPlay)A.play();
- const prog0=+document.getElementById('scrub').value/2000,fol0=A.following;A.following=false;R.classList.add('cam');document.body.classList.add('rs-cam');
- T2={off:()=>{R.classList.remove('cam');document.body.classList.remove('rs-cam');A.setProg(prog0);A.following=fol0;window.__camTy=0}};
+ const prog0=+document.getElementById('scrub').value/2000,fol0=A.following;A.following=false;A.anim=true;R.classList.add('cam');document.body.classList.add('rs-cam');
+ T2={off:()=>{R.classList.remove('cam');document.body.classList.remove('rs-cam');A.anim=false;A.setProg(prog0);A.following=fol0;window.__camTy=0}};
  BD.innerHTML=`<div class="rs-hd"><span id="phI">第 1 / ${sc.length} 張</span><span id="phN"></span></div><div class="rs-vf"><div class="fr"><i></i><i></i><i></i><i></i><b>＋</b></div><div class="flash" id="phF"></div><div class="res" id="phR"></div></div><div class="rs-shut"><div class="cfb" id="phFb"></div><button id="phB" aria-label="快門"></button></div>`;
  const fb=t=>document.getElementById('phFb').innerHTML=t;let st=0,ph='ready',shot=false;
  const begin=()=>{const s=sc[S.i];st=performance.now();ph='ready';shot=false;document.getElementById('phI').textContent=`第 ${S.i+1} / ${sc.length} 張`;document.getElementById('phN').textContent=s.n;fb('📍 '+s.d);document.getElementById('phR').className='res';A.setProg(s.a)};
