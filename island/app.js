@@ -463,13 +463,49 @@ function beigangDeco(g,p,W){const Y=.18;
  g.add(C(.13,.13,.15,0xc9382e,-1.1,Y+.1,1.45,12),C(.135,.135,.02,0xf6efe6,-1.1,Y+.25,1.45,12),B(.2,.1,.2,0x8a6a4a,-1.1,Y,1.45));
  tagDefs.push({t:'進喔！進喔！',c:'pk',v:W(0,1.7),dy:1.45},{t:'高空吊炮',c:'',v:W(.76,1.5),dy:2.6});
  const c=W(0,.6);fx(c,320,'confetti',[4.6,2.2,4.2]);const c3=W(.76,1.5);fx(c3,60,'spark',[.3,1.7,.3])}
+// 拱天宮牌樓：三拱門、紅柱金對聯、彩繪拱圈、三層燕尾頂與脊上雙龍
+function gongtianGate(g,Y,z){const GOLD=0xf2c14e,RED=0xa8282a,VR={tile:['#c4482e','#f0784a','#d4553a','#e8683f'],ridge:0x3fae6a,dragon:0x3fae6a},PAL=[0x3fae6a,0xf2c14e,0x2f6fbf,0xe85a8c,0xffffff,0xe0283c];
+ const cpl=ctex('gtCpl',32,160,(x,w,h)=>{x.fillStyle='#8a1e1a';x.fillRect(0,0,w,h);x.fillStyle='#d9a43a';x.fillRect(2,2,w-4,h-4);x.fillStyle='#2a1a12';x.fillRect(5,5,w-10,h-10);x.fillStyle='#f2c860';x.font='700 18px "Noto Serif TC",serif';x.textAlign='center';[...'拱天聖母'].forEach((c,i)=>x.fillText(c,w/2,30+i*34))});
+ const plq=ctex('gtGplq',256,96,(x,w,h)=>{x.fillStyle='#2f6fbf';x.fillRect(0,0,w,h);x.fillStyle='#d9a43a';x.fillRect(8,8,w-16,h-16);x.fillStyle='#7a1a16';x.fillRect(14,14,w-28,h-28);x.font='900 50px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';['宮','天','拱'].forEach((c,i)=>{x.fillStyle='#ffe08a';x.fillText(c,w/2+(i-1)*62,h/2+3)})});
+ const paint=ctex('gtPaint',256,32,(x,w,h)=>{x.fillStyle='#2f6fbf';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='#f2c14e';x.fillRect(i,0,4,h);x.fillStyle=['#e85a8c','#3fae6a','#ffffff','#e0283c'][i/32%4];x.beginPath();x.ellipse(i+18,h/2,10,8,0,0,7);x.fill()}x.fillStyle='#f2c14e';x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3)},1);
+ const lat=ctex('gtLat',64,64,(x,w,h)=>{x.fillStyle='#d9a43a';x.fillRect(0,0,w,h);x.strokeStyle='#7a1a16';x.lineWidth=3;for(let i=6;i<w;i+=10){x.beginPath();x.moveTo(i,4);x.lineTo(i,h-4);x.moveTo(4,i);x.lineTo(w-4,i);x.stroke()}});
+ const G=new THREE.Group();G.position.set(0,Y,z);g.add(G);const add=(...m)=>m.forEach(o=>G.add(o));
+ // 柱
+ for(const[x,w,h]of[[-.62,.12,.86],[.62,.12,.86],[-1.12,.1,.66],[1.12,.1,.66]]){add(B(w+.05,.07,w+.05,0x9a968e,x,0,0),B(w,h,w,RED,x,.07,0));const cp=new THREE.Mesh(new THREE.PlaneGeometry(w*.62,h*.72),TM(cpl));cp.position.set(x,.07+h*.48,w/2+.002);add(cp);const cb=cp.clone();cb.position.z=-w/2-.002;cb.rotation.y=Math.PI;add(cb)}
+ // 拱圈（中拱、側拱）
+ const pm=TM(paint,{side:THREE.DoubleSide});paint.repeat.set(3,1);
+ const arch=(cx,r,yb,hy)=>{const a=new THREE.Mesh(new THREE.TorusGeometry(r,.035,6,28,Math.PI),pm);a.scale.set(1,hy,1.6);a.position.set(cx,yb,0);add(a);
+  const sp=new THREE.Shape();sp.moveTo(-r,0);sp.lineTo(-r,r*hy+.08);sp.lineTo(r,r*hy+.08);sp.lineTo(r,0);for(let i=0;i<=20;i++){const t=i/20*Math.PI;sp.lineTo(r*Math.cos(t),r*hy*Math.sin(t))}
+  const sg=new THREE.ExtrudeGeometry(sp,{depth:.08,bevelEnabled:false});sg.translate(0,0,-.04);const s=new THREE.Mesh(sg,M(RED));s.position.set(cx,yb,0);add(s)};
+ arch(0,.56,.56,.32);for(const sx of[-1,1])arch(sx*.87,.19,.46,.55);
+ // 橫楣彩繪帶
+ const bm=TM(paint);const lb=new THREE.Mesh(new THREE.BoxGeometry(2.4,.07,.1),[M(GOLD),M(GOLD),M(GOLD),M(GOLD),bm,bm]);lb.position.set(0,.8,0);add(lb);add(B(2.46,.02,.13,GOLD,0,.765,0));
+ // 側段上方小簷
+ for(const sx of[-1,1]){const r=new THREE.Group();templeRoof(r,.34,.13,.08,0,0,.05,false,VR);r.position.set(sx*.88,.85,0);add(r);
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(.22,.09),TM(lat));w.position.set(sx*.88,.9,.03);}
+ // 中段：匾額＋兩側花窗
+ add(B(1.1,.26,.14,RED,0,.84,0));const pq=new THREE.Mesh(new THREE.PlaneGeometry(.42,.16),TM(plq,{emissive:0x221a10}));pq.position.set(0,.97,.072);add(pq);
+ for(const sx of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.18,.14),TM(lat));w.position.set(sx*.38,.97,.072);add(w)}
+ {const r=new THREE.Group();templeRoof(r,.68,.15,.12,0,0,.07,false,VR);r.position.set(0,1.1,0);add(r)}
+ // 頂段：小匾樓＋最高燕尾頂
+ add(B(.5,.16,.12,RED,0,1.2,0));const sp2=new THREE.Mesh(new THREE.PlaneGeometry(.3,.09),TM(lat));sp2.position.set(0,1.28,.062);add(sp2);
+ {const r=new THREE.Group();templeRoof(r,.42,.14,.13,0,0,.06,false,VR);r.position.set(0,1.36,0);add(r)}
+ const RY=1.36+.13+.03;
+ // 脊上：中央寶塔仙人、雙龍、兩側剪黏
+ add(B(.08,.07,.06,0x2f6fbf,0,RY,0),P4(.06,.06,0xf2c14e,0,RY+.07,0));const f=C(.016,.024,.06,0xe0283c,0,RY+.13,0,6);add(f);const hd=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),MS(0xf3d9b8));hd.position.set(0,RY+.205,0);add(hd);
+ for(const sx of[-1,1]){const d=[];for(let i=0;i<=14;i++){const t=i/14;d.push([sx*(.36-t*.24),RY+.02+.08*Math.sin(t*Math.PI*2)+t*.1,.015*Math.cos(t*8)])}add(tubeAlong(d,.018,0x3fae6a,28));
+  const h=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,.035),MS(0xf2c14e));h.position.set(sx*.11,RY+.13,0);add(h);
+  for(let k=0;k<5;k++){const q=d[1+k*3],m=new THREE.Mesh(new THREE.SphereGeometry(.011,6,5),MS(PAL[(k+(sx>0?2:0))%PAL.length]));m.position.set(q[0],q[1]+.018,q[2]);add(m)}
+  // 中段脊端與側簷上的小人物／寶瓶
+  for(const[x,y]of[[sx*.5,1.1+.12+.03],[sx*.7,.85+.08+.03],[sx*1.02,.85+.08+.03]]){add(C(.014,.02,.05,PAL[(Math.abs(x*10)|0)%PAL.length],x,y,0,6));const hh=new THREE.Mesh(new THREE.SphereGeometry(.013,6,5),MS(0xf3d9b8));hh.position.set(x,y+.062,0);add(hh)}}
+ sh(G);return G}
 function homeDeco(g,p,W){const Y=.18,ST=0xd8cdbd;
- for(const x of[-.62,.62]){g.add(B(.1,.95,.1,ST,x,Y,1.72));g.add(B(.08,.6,.08,ST,x*1.75,Y,1.72))}g.add(B(1.5,.1,.12,ST,0,Y+.86,1.72),B(1.7,.05,.2,0xe8773a,0,Y+.96,1.72),B(.9,.07,.16,0xe8773a,0,Y+1.06,1.72),B(.6,.16,.03,0xc9382e,0,Y+.68,1.72));for(const x of[-.85,.85])g.add(B(.5,.08,.1,ST,x,Y+.56,1.72),B(.56,.04,.16,0xe8773a,x,Y+.64,1.72));
+ gongtianGate(g,Y,1.72);
  g.add(B(.62,.34,.4,0xf4ecdf,-1.38,Y,1.2),B(.7,.05,.48,0x6a7f8f,-1.38,Y+.34,1.2));for(let i=0;i<5;i++){g.add(B(.012,.14,.012,0xf2c14e,-1.56+i*.09,Y+.52,1.2));const b=new THREE.Mesh(new THREE.SphereGeometry(.022,6,5),M(0xe0283c));b.position.set(-1.56+i*.09,Y+.5,1.2);g.add(b)}g.add(B(.5,.14,.3,0xf2c14e,-1.38,Y+.39,1.2));
  g.add(B(.05,.02,1.5,0x777777,-1.78,Y,.9),B(.05,.02,1.5,0x777777,-1.68,Y,.9));
  const t1=snackTent();t1.position.set(1.3,Y,1.25);t1.rotation.y=-1.2;g.add(t1);const t2=snackTent();t2.position.set(1.45,Y,.75);t2.rotation.y=-1.4;g.add(t2);
  for(let i=0;i<9;i++){const m=redBall(.06);const t=i/8;m.position.set(-1.5+3*t,Y+1.0-Math.sin(Math.PI*t)*.2,.7);g.add(m)}for(const x of[-1.5,1.5])g.add(C(.015,.02,1.0,0xc9382e,x,Y,.7,6));
- tagDefs.push({t:'白沙屯拱天宮牌樓',c:'',v:W(0,1.72),dy:1.25},{t:'白沙屯車站',c:'',v:W(-1.38,1.2),dy:.75},{t:'車頭路・吃飯擔',c:'gv',v:W(1.38,1.0),dy:.6});fx(W(0,.7),200,'confetti',[3.4,1.8,3.2])}
+ tagDefs.push({t:'白沙屯拱天宮牌樓',c:'',v:W(0,1.72),dy:1.75},{t:'白沙屯車站',c:'',v:W(-1.38,1.2),dy:.75},{t:'車頭路・吃飯擔',c:'gv',v:W(1.38,1.0),dy:.6});fx(W(0,.7),200,'confetti',[3.4,1.8,3.2])}
 function fallsDeco(g,p,W){const Y=.18,z=1.05;for(const x of[-.7,.7])g.add(C(.02,.03,1.25,0x8a8a8a,x,Y,z,6));g.add(B(1.46,.04,.04,0x8a8a8a,0,Y+1.23,z));
  for(let i=0;i<22;i++){const h=.85+hash(i,7)*.3;g.add(B(.025,h,.025,i%5?0xd9382e:0xf2c14e,-.63+i*.06,Y+1.23-h,z+(hash(i,3)-.5)*.03))}
  for(let i=0;i<26;i++)g.add(B(.03,.006,.03,i%3?0xd9382e:0xf2c14e,(hash(i,1)-.5)*1.5,Y,z+(hash(1,i)-.5)*.5));
