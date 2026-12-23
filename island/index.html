@@ -251,6 +251,113 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
   <div id="list"></div>
 </aside>
 <div id="modal"></div>
+<style>
+#rescue{position:fixed;inset:0;z-index:9999;display:none;background:radial-gradient(120% 90% at 50% 0%,#fff6ee 0%,#fbe3ea 55%,#f3cfdc 100%);font-family:"Noto Sans TC",sans-serif;color:#3a2018;overflow:hidden}
+#rescue.on{display:flex;flex-direction:column}
+#rescue .rx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:none;background:#fff;box-shadow:0 4px 14px #3a201822;font-size:20px;cursor:pointer;z-index:3}
+.rs-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;text-align:center;gap:14px;overflow:auto}
+.rs-screen h2{font:900 30px "Noto Serif TC",serif;color:#c8205f;margin:0}
+.rs-screen p{margin:0;font-size:15px;line-height:1.7;max-width:420px}
+.rs-big{background:linear-gradient(120deg,#ff8db5,#e85a8c);color:#fff;border:none;border-radius:16px;padding:14px 34px;font:800 18px "Noto Sans TC";box-shadow:0 8px 22px #e85a8c66;cursor:pointer}
+.rs-sub{background:#fff;color:#c8205f;border:2px solid #f3b3cb;border-radius:14px;padding:10px 20px;font:700 15px "Noto Sans TC";cursor:pointer}
+.rs-rules{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px;width:100%}
+.rs-rules div{background:#fff;border-radius:12px;padding:8px 10px;font-size:13px;text-align:left;box-shadow:0 2px 8px #3a201810}
+.rs-rules b{display:block;font-size:14px}
+.rs-hd{display:flex;gap:8px;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 64px 8px;flex-wrap:wrap}
+.rs-hd span{background:#fff;border-radius:999px;padding:6px 14px;font:800 15px "Noto Sans TC";box-shadow:0 3px 10px #3a201814}
+.rs-hd .t.low{color:#fff;background:#e0283c;animation:rsPulse .5s infinite alternate}
+@keyframes rsPulse{to{transform:scale(1.08)}}
+.rs-field{flex:1;display:flex;flex-direction:column;gap:10px;padding:8px 14px;justify-content:center;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;position:relative}
+.rs-slot{height:96px;position:relative}
+.rs-card{position:absolute;inset:0;background:#fff;border-radius:18px;display:flex;align-items:center;gap:12px;padding:8px 12px;box-shadow:0 6px 18px #3a20181a;border:3px solid transparent;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,border-color .15s;transform:translateX(120%);opacity:0}
+.rs-card.in{transform:none;opacity:1}
+.rs-card.sel{border-color:#e85a8c;box-shadow:0 8px 22px #e85a8c44}
+.rs-card.out{transform:translateX(-120%);opacity:0}
+.rs-card.bad{animation:rsShake .35s}
+@keyframes rsShake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.rs-card img{width:66px;height:66px;border-radius:14px;object-fit:cover;background:#fde8ef;flex:none}
+.rs-card .info{flex:1;text-align:left;min-width:0}
+.rs-card .nm{font-size:12px;color:#8a6a60}
+.rs-card .sy{font:900 19px "Noto Sans TC";margin:1px 0}
+.rs-card .ds{font-size:12.5px;color:#5a4038}
+.rs-card .bar{height:7px;border-radius:9px;background:#f3e6e0;margin-top:6px;overflow:hidden}
+.rs-card .bar i{display:block;height:100%;background:linear-gradient(90deg,#3fae6a,#f2c14e);border-radius:9px}
+.rs-card .bar i.warn{background:#e0283c}
+.rs-card .res{position:absolute;inset:0;border-radius:15px;display:none;align-items:center;justify-content:center;font:900 20px "Noto Sans TC";background:#ffffffe8}
+.rs-card.ok .res{display:flex;color:#2f9a5a}.rs-card.miss .res{display:flex;color:#c8202a}
+.rs-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.rs-tools button{background:#fff;border:none;border-radius:14px;padding:10px 4px;font:800 14px "Noto Sans TC";box-shadow:0 4px 12px #3a201818;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#3a2018}
+.rs-tools button i{font-style:normal;font-size:26px;line-height:1.1}
+.rs-tools button:active{transform:scale(.94);background:#fde8ef}
+.rs-toast{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#3a2018;color:#fff;border-radius:12px;padding:8px 14px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:2}
+.rs-toast.on{opacity:.92}
+.rs-pop{position:absolute;font:900 22px "Noto Sans TC";color:#e85a8c;pointer-events:none;animation:rsPop .9s forwards;z-index:2}
+@keyframes rsPop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-50px)}}
+.rs-score{font:900 54px "Noto Serif TC",serif;color:#c8205f;line-height:1}
+.rs-title{display:inline-block;background:#3a2018;color:#ffe08a;border-radius:999px;padding:6px 18px;font:800 16px "Noto Sans TC"}
+.rs-tips{max-width:440px;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #3a201814;font-size:13.5px;line-height:1.65}
+.rs-tips b{color:#c8205f}
+.rs-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
+</style>
+<div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
+<script>(()=>{
+const SY=[{k:'heat',ic:'🥵',n:'中暑',d:'頭暈、臉紅、皮膚發燙',t:'ice',tip:'移到陰涼處，冰敷頸部、腋下降溫'},
+ {k:'dehyd',ic:'🥴',n:'脫水',d:'口很乾、腳軟走不動',t:'water',tip:'少量多次補充電解質水'},
+ {k:'cramp',ic:'🦵',n:'抽筋',d:'小腿突然抽筋',t:'stretch',tip:'慢慢把腳板往身體方向扳，伸展小腿'},
+ {k:'blister',ic:'🦶',n:'水泡',d:'腳底磨出大水泡',t:'blister',tip:'消毒後貼水泡貼保護，不要硬撕破皮'},
+ {k:'scrape',ic:'🩸',n:'擦傷',d:'跌倒膝蓋破皮',t:'clean',tip:'清水沖洗傷口、消毒後包紮'},
+ {k:'hypo',ic:'😵‍💫',n:'低血糖',d:'手抖、冒冷汗',t:'sugar',tip:'先坐下，吃糖果或喝含糖飲料'}];
+const TL=[{k:'ice',ic:'🧊',n:'冰敷降溫'},{k:'water',ic:'💧',n:'電解質水'},{k:'stretch',ic:'🙆',n:'拉筋伸展'},{k:'blister',ic:'🩹',n:'水泡貼'},{k:'clean',ic:'🧴',n:'消毒包紮'},{k:'sugar',ic:'🍬',n:'補充糖分'}];
+const AV=['h_xd1','h_xd2','h_xd3','h_xd4','h_xd5','h_xd6','h_xd7','h_xd8','h_xd9','h_pilm','h_pilf'],NM=['香燈腳阿伯','香燈腳阿嬤','大學生','上班族','媽媽','爸爸','退休老師','外國朋友','高中生','香燈腳大哥','香燈腳阿姨'];
+const R=document.getElementById('rescue'),BD=document.getElementById('rsBody');let G=null,raf=0;
+const best=()=>{try{return+localStorage.getItem('rescueBest')||0}catch(_){return 0}},setBest=v=>{try{localStorage.setItem('rescueBest',v)}catch(_){}};
+function open(){R.classList.add('on');intro()}function close(){stop();R.classList.remove('on')}
+document.getElementById('rsX').onclick=close;
+function stop(){cancelAnimationFrame(raf);G=null}
+function intro(){stop();const b=best();BD.innerHTML=`<div class="rs-screen"><div style="font-size:52px">🚑</div><h2>醫護團出動！</h2><p>進香路上，香燈腳會中暑、抽筋、磨出水泡……<br>點選要照顧的人，再按正確的救護方法。<br><b>60 秒</b>內救越多人越好，等太久的人會被送上救護車。</p>
+<div class="rs-rules">${SY.map(s=>`<div><b>${s.ic} ${s.n}</b>${s.d}</div>`).join('')}</div>${b?`<p style="color:#8a6a60">你的最佳紀錄：<b>${b}</b> 分</p>`:''}<button class="rs-big" id="rsGo">開始救護</button></div>`;document.getElementById('rsGo').onclick=start}
+function start(){BD.innerHTML=`<div class="rs-hd"><span class="t" id="rsT">⏱ 60</span><span id="rsS">0 分</span><span id="rsC">連擊 0</span><span id="rsH">❤️❤️❤️❤️❤️</span></div>
+<div class="rs-field" id="rsF"><div class="rs-toast" id="rsToast"></div>${[0,1,2].map(i=>`<div class="rs-slot" data-i="${i}"></div>`).join('')}</div>
+<div class="rs-tools">${TL.map(t=>`<button data-k="${t.k}"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>`;
+ G={t:60,score:0,combo:0,maxc:0,hearts:5,ok:0,bad:0,miss:0,slots:[null,null,null],sel:-1,next:.6,last:performance.now(),el:0,seen:new Set()};
+ BD.querySelectorAll('.rs-tools button').forEach(b=>b.onclick=()=>treat(b.dataset.k));
+ BD.querySelectorAll('.rs-slot').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(G&&G.slots[i]&&!G.slots[i].done){G.sel=i;paintSel()}});
+ raf=requestAnimationFrame(loop)}
+function spawn(){const free=G.slots.map((p,i)=>p?-1:i).filter(i=>i>=0);if(!free.length)return;const i=free[Math.floor(Math.random()*free.length)],s=SY[Math.floor(Math.random()*SY.length)],a=Math.floor(Math.random()*AV.length);
+ const pat=Math.max(5.2,9.5-G.el*.07),p={s,life:pat,max:pat,done:false};G.slots[i]=p;G.seen.add(s.k);
+ const slot=BD.querySelector(`.rs-slot[data-i="${i}"]`);slot.innerHTML=`<div class="rs-card"><img src="img/${AV[a]}.webp" alt=""><div class="info"><div class="nm">${NM[a]}</div><div class="sy">${s.ic} ${s.n}</div><div class="ds">${s.d}</div><div class="bar"><i style="width:100%"></i></div></div><div class="res"></div></div>`;
+ p.card=slot.firstChild;p.bar=p.card.querySelector('.bar i');requestAnimationFrame(()=>p.card.classList.add('in'));if(G.sel<0||!G.slots[G.sel]||G.slots[G.sel].done)G.sel=i;paintSel()}
+function paintSel(){G.slots.forEach((p,i)=>{if(p&&p.card)p.card.classList.toggle('sel',i===G.sel&&!p.done)})}
+function autoSel(){let b=-1,bl=1e9;G.slots.forEach((p,i)=>{if(p&&!p.done&&p.life<bl){bl=p.life;b=i}});G.sel=b;paintSel()}
+function toast(t){const e=document.getElementById('rsToast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function pop(txt,card,c){const f=document.getElementById('rsF'),r=card.getBoundingClientRect(),fr=f.getBoundingClientRect(),e=document.createElement('div');e.className='rs-pop';e.textContent=txt;if(c)e.style.color=c;e.style.left=(r.left-fr.left+r.width*.62)+'px';e.style.top=(r.top-fr.top+10)+'px';f.appendChild(e);setTimeout(()=>e.remove(),900)}
+function finish(i,ok){const p=G.slots[i];p.done=true;p.card.classList.remove('sel');p.card.classList.add(ok?'ok':'miss');p.card.querySelector('.res').textContent=ok?'✅ 好多了，謝謝！':'🚑 等太久，送上救護車了';
+ setTimeout(()=>{p.card.classList.add('out');setTimeout(()=>{if(G&&G.slots[i]===p)G.slots[i]=null},350)},650);autoSel()}
+function treat(k){if(!G)return;if(G.sel<0||!G.slots[G.sel]||G.slots[G.sel].done)autoSel();const i=G.sel;if(i<0)return;const p=G.slots[i];
+ if(p.s.t===k){G.combo++;G.maxc=Math.max(G.maxc,G.combo);G.ok++;const pts=100+Math.min(G.combo-1,10)*20+Math.round(p.life/p.max*50);G.score+=pts;pop('+'+pts,p.card);if(G.combo>=3&&G.combo%3===0)toast('🔥 '+G.combo+' 連擊！');try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}finish(i,true)}
+ else{G.combo=0;G.bad++;G.t=Math.max(0,G.t-3);p.card.classList.remove('bad');void p.card.offsetWidth;p.card.classList.add('bad');pop('-3 秒',p.card,'#c8202a');toast(p.s.ic+' '+p.s.n+'：'+p.s.tip);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(_){}}
+ hud()}
+function hud(){const t=document.getElementById('rsT');if(!t)return;t.textContent='⏱ '+Math.ceil(G.t);t.classList.toggle('low',G.t<=10);document.getElementById('rsS').textContent=G.score+' 分';document.getElementById('rsC').textContent='連擊 '+G.combo;document.getElementById('rsH').textContent='❤️'.repeat(G.hearts)+'🤍'.repeat(5-G.hearts)}
+function loop(now){if(!G)return;const dt=Math.min(.1,(now-G.last)/1000);G.last=now;G.t-=dt;G.el+=dt;G.next-=dt;
+ if(G.next<=0){spawn();G.next=Math.max(.9,2.3-G.el*.024)*(.8+Math.random()*.4)}
+ G.slots.forEach((p,i)=>{if(!p||p.done)return;p.life-=dt;const f=Math.max(0,p.life/p.max);p.bar.style.width=(f*100)+'%';p.bar.classList.toggle('warn',f<.3);if(p.life<=0){G.miss++;G.combo=0;G.hearts--;finish(i,false)}});
+ hud();if(G.t<=0||G.hearts<=0){end();return}raf=requestAnimationFrame(loop)}
+function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.score);const acc=g.ok+g.bad?Math.round(g.ok/(g.ok+g.bad)*100):0;
+ const title=g.score>=3200?'童綜合神隊友':g.score>=2000?'醫護團老手':g.score>=900?'醫護團新血':'見習醫護';
+ const tips=SY.filter(s=>g.seen.has(s.k));
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">${g.hearts<=0?'🚑':'🏅'}</div><div>${g.hearts<=0?'太多人送上救護車了！':'時間到！'}</div><div class="rs-score">${g.score}</div><span class="rs-title">${title}</span>
+ <p>救了 <b>${g.ok}</b> 人・最高連擊 <b>${g.maxc}</b>・正確率 <b>${acc}%</b>${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p>
+ <div class="rs-tips"><b>救護小知識</b><br>${tips.map(s=>`${s.ic} <b>${s.n}</b>：${s.tip}`).join('<br>')}<br><span style="color:#8a6a60;font-size:12px">真的不舒服，請找沿路的醫護團或撥 119。</span></div>
+ <div class="rs-btns"><button class="rs-big" id="rsAgain">再救一輪</button><button class="rs-sub" id="rsShare">分享成績</button><button class="rs-sub" id="rsBack">回到地圖</button></div></div>`;
+ document.getElementById('rsAgain').onclick=start;document.getElementById('rsBack').onclick=close;
+ document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
+window.openRescue=open;
+const tb=document.getElementById('tools');if(tb){const b=document.createElement('button');b.className='btn rbtn';b.id='bRescue';b.innerHTML='🚑<span class="ql"> 救護遊戲</span>';b.onclick=open;const h=document.getElementById('bHelp');tb.insertBefore(b,h)}
+if(location.hash==='#rescue')setTimeout(open,800);
+})()</script>
+
 
 
 <script>requestAnimationFrame(()=>setTimeout(()=>{const L=(u,cb)=>{const e=document.createElement("script");e.src=u;e.onload=cb;document.body.appendChild(e)};L("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",()=>L("app.js?v=1218c"))},30))</script>
