@@ -298,10 +298,38 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-tips{max-width:440px;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #3a201814;font-size:13.5px;line-height:1.65}
 .rs-tips b{color:#c8205f}
 .rs-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.rs-menu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px}
-.rs-menu button{position:relative;display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:#fff;border:none;border-radius:18px;padding:12px 14px;box-shadow:0 6px 18px #3a201818;cursor:pointer;color:#3a2018}
-.rs-menu i{grid-row:1/3;font-style:normal;font-size:38px;display:flex;align-items:center;justify-content:center;background:#fde8ef;border-radius:14px}
-.rs-menu b{font:900 18px "Noto Sans TC"}.rs-menu span{font-size:13px;color:#6a5048}.rs-menu em{position:absolute;right:12px;top:10px;font-style:normal;font-size:12px;color:#c8205f;font-weight:700}
+.rs-menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:480px}
+.rs-menu button{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:#fff;border:none;border-radius:16px;padding:12px 8px;box-shadow:0 5px 16px #3a201818;cursor:pointer;color:#3a2018;position:relative}
+.rs-menu i{font-style:normal;font-size:32px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:#fde8ef;border-radius:14px}
+.rs-menu b{font:900 15.5px "Noto Sans TC"}.rs-menu span{font-size:11.5px;color:#6a5048;line-height:1.4}.rs-menu em{position:absolute;right:8px;top:6px;font-style:normal;font-size:11px;color:#c8205f;font-weight:800}
+.rs-foot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.rs-foot .foot{position:relative;height:min(46vh,340px);aspect-ratio:100/160}.rs-foot .foot svg{width:100%;height:100%}
+.rs-foot .foot.sock svg path{fill:#ffffff;stroke:#c8a0b0}.rs-foot .hands{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:22px}
+.rs-crowd{flex:1;position:relative;margin:6px 12px;background:repeating-linear-gradient(90deg,#efe3d2 0 40px,#e9dcc8 40px 80px);border-radius:18px;overflow:hidden;min-height:0}
+.rs-crowd .p{position:absolute;font-size:34px;background:none;border:none;padding:0;cursor:pointer;line-height:1;transition:transform .15s}
+.rs-crowd .p.got{transform:scale(1.3);filter:drop-shadow(0 0 6px #3fae6a)}.rs-crowd .p.got::after{content:'✅';position:absolute;right:-8px;top:-8px;font-size:16px}
+.rs-crowd .p.no{animation:rsShake .35s}
+.rs-bag{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 14px}
+.rs-bag .bag{display:flex;width:min(100%,430px);height:44px;border-radius:12px;background:#7a4a2e;padding:4px;gap:3px;box-sizing:border-box}
+.rs-bag .bag span{display:flex;align-items:center;justify-content:center;background:#f6e6c8;border-radius:7px;font-size:20px;flex-grow:0;flex-shrink:0}.rs-bag .bag em{background:#5a3420;border-radius:7px}
+.rs-items{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:6px 14px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;align-content:start}
+.rs-items button{background:#fff;border:2px solid transparent;border-radius:12px;padding:6px 2px;font:700 12.5px "Noto Sans TC";display:flex;flex-direction:column;align-items:center;cursor:pointer;color:#3a2018;box-shadow:0 2px 8px #3a201814}
+.rs-items button i{font-style:normal;font-size:24px}.rs-items small{color:#8a6a60;font-size:10.5px}.rs-items button.on{border-color:#e85a8c;background:#fde8ef}
+.rs-call{flex:1;display:flex;flex-direction:column;gap:8px;padding:6px 14px calc(12px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;min-height:0}
+.rs-call .scene{background:#3a2018;color:#ffe9c4;border-radius:12px;padding:8px 12px;font-size:13.5px}
+.rs-call .chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.rs-call .msg{max-width:84%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.5;animation:rsIn .25s}
+@keyframes rsIn{from{opacity:0;transform:translateY(6px)}}
+.rs-call .msg.d{background:#fff;align-self:flex-start;box-shadow:0 2px 8px #3a201814}.rs-call .msg.d i{color:#c8202a;font-style:normal}
+.rs-call .msg.me{background:#e85a8c;color:#fff;align-self:flex-end}
+.rs-call .opts{display:flex;flex-direction:column;gap:6px}.rs-call .opts button{background:#fff;border:2px solid #f3b3cb;border-radius:12px;padding:10px 12px;font:700 14px "Noto Sans TC";text-align:left;cursor:pointer;color:#3a2018}
+.rs-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
+.rs-body .bodyfig{position:relative;height:min(48vh,360px);aspect-ratio:3/5}.rs-body svg{width:100%;height:100%}
+.rs-body .zone{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px dashed #2f9ad9;background:#ffffffb0;font-size:16px;cursor:pointer;color:#2f6fbf;font-weight:900;padding:0}
+.rs-body .zone.on{border-style:solid;background:#dff2ff;font-size:20px}.rs-body .sun{position:absolute;right:-18px;top:-12px;font-size:40px;transition:opacity .4s}
+.rs-tools button.pr{animation:rsPress .16s}
+.rs-trace{flex:1;position:relative;min-height:0;touch-action:none;margin:6px 12px;background:#fff8f0;border-radius:18px}.rs-trace canvas{position:absolute;inset:0}
+.rs-steps button.done2{background:#dff5e6;outline:3px solid #3fae6a}
 .rs-order{display:flex;gap:8px;justify-content:center}.rs-order .slot{width:64px;height:64px;border-radius:14px;border:2px dashed #e8a0bc;display:flex;align-items:center;justify-content:center;font:800 14px "Noto Sans TC";color:#c8a0b0;line-height:1.2}
 .rs-order .slot.on{border:2px solid #e85a8c;background:#fff;color:#3a2018}
 .rs-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
@@ -317,7 +345,6 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-cpr .chest.pr{animation:rsPress .16s}@keyframes rsPress{50%{transform:scale(.92)}}
 .rs-cpr .hand{font-size:54px}.rs-cpr .chest b{font:900 18px "Noto Sans TC"}.rs-cpr .chest small{font-size:11.5px;color:#6a5048}
 .rs-cpr .cfb{font:900 20px "Noto Sans TC";min-height:28px}.rs-cpr .gd{font-size:13px;color:#6a5048}
-.rs-road{flex:1;position:relative;min-height:0;touch-action:none}.rs-road canvas{position:absolute;inset:0;display:block}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -375,12 +402,9 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
  document.getElementById('rsShare').onclick=async()=>{const txt=`我在「進香島」醫護團救護小遊戲拿到 ${g.score} 分，救了 ${g.ok} 位香燈腳，稱號「${title}」！🚑 你也來試試：`+location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}try{await navigator.clipboard.writeText(txt);document.getElementById('rsShare').textContent='已複製 ✓'}catch(_){prompt('複製這段文字分享：',txt)}}}
 // ── 遊戲選單
-function hub(){stop();stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:46px">🚑</div><h2>醫護團救護遊戲</h2><p>選一個開始，三個都玩過就是合格的醫護團！</p>
-<div class="rs-menu">
-<button data-g="tri"><i>🩺</i><b>急救分類</b><span>中暑、抽筋、水泡…選對救護方法</span>${best()?`<em>最佳 ${best()}</em>`:''}</button>
-<button data-g="cpr"><i>❤️</i><b>CPR 叫叫CD</b><span>照順序叫叫CD，跟著節奏按壓 30 下</span>${bestOf('cprBest')?`<em>最佳 ${bestOf('cprBest')}</em>`:''}</button>
-<button data-g="amb"><i>🚨</i><b>救護車開路</b><span>閃過人潮和路障，把傷患送到醫院</span>${bestOf('ambBest')?`<em>最佳 ${bestOf('ambBest')}</em>`:''}</button>
-</div></div>`;BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:intro,cpr:cprIntro,amb:ambIntro})[b.dataset.g]())}
+function hub(){stop();stop2();const G=[['tri','🩺','急救分類','選對救護方法',best()],['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['fd','🔍','找出不舒服的人','人潮裡找傷患','fdBest'],['pk','🎒','醫護包打包','帶對救護用品','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','冰袋放對位置','htBest'],['bd','🩹','包紮連連看','選方法、畫繃帶','bdBest']];
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:40px">🚑</div><h2>醫護團救護遊戲</h2><p>八個救護任務，全部挑戰看看！</p><div class="rs-menu">${G.map(([k,ic,n,d,bk])=>{const b=typeof bk==='number'?bk:bestOf(bk);return`<button data-g="${k}"><i>${ic}</i><b>${n}</b><span>${d}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')}</div></div>`;
+ BD.querySelectorAll('.rs-menu button').forEach(b=>b.onclick=()=>({tri:intro,cpr:cprIntro,bl:blIntro,fd:fdIntro,pk:pkIntro,cl:clIntro,ht:htIntro,bd:bdIntro})[b.dataset.g]())}
 const bestOf=k=>{try{return+localStorage.getItem(k)||0}catch(_){return 0}},setOf=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 let T2=null,raf2=0;function stop2(){cancelAnimationFrame(raf2);if(T2&&T2.off)T2.off();T2=null}
 let AC=null;const beep=(f=880,d=.06,v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(_){}};
@@ -416,40 +440,145 @@ function cprEnd(o,good,ivs){stop2();const avg=ivs.length?Math.round(ivs.reduce((
  <p>平均 <b>${avg}</b> 下/分・完美節奏 <b>${good}</b> / 29・順序錯 <b>${o.err}</b> 次${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p>
  <div class="rs-tips"><b>CPR 小知識</b><br>🗣️ <b>叫</b>：拍肩呼叫，確認意識和呼吸<br>📞 <b>叫</b>：指定一個人打 119、一個人拿 AED<br>🫀 <b>C</b>：兩乳頭連線中央，每分鐘 100–120 下、深 5–6 公分，每下讓胸口回彈<br>⚡ <b>D</b>：AED 一到就打開，照語音指示做<br><span style="color:#8a6a60;font-size:12px">遊戲只是練節奏，正式技巧請參加 CPR + AED 課程。</span></div>${endBtns()}</div>`;
  document.getElementById('rsAgain').onclick=cprIntro;document.getElementById('rsMenu').onclick=hub;document.getElementById('rsShare').onclick=e=>shareTxt(e.target,`我在「進香島」CPR 叫叫CD 拿到 ${score} 分（平均 ${avg} 下/分），稱號「${title}」！🫀 一起來練習：`+location.href.split('#')[0])}
-// ── 救護車開路
-function ambIntro(){stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">🚑</div><h2>救護車開路</h2><p>前面有香燈腳需要送醫！<br>左右滑動（或點畫面左右邊、方向鍵）換車道，<br>閃過人潮、路障和機車，吃 ⚡ 會加速。<br>撞到 3 次就要換車了，看你能跑多遠！</p><button class="rs-big" id="rsGo">鳴笛出發</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;
- document.getElementById('rsGo').onclick=ambPlay;document.getElementById('rsMenu').onclick=hub}
-function ambPlay(){stop2();BD.innerHTML=`<div class="rs-hd"><span id="amD">0 m</span><span id="amH">🚑🚑🚑</span><span id="amP">送醫 0</span></div><div class="rs-road"><canvas id="amC"></canvas></div>`;
- const cv=document.getElementById('amC'),ctx=cv.getContext('2d'),box=cv.parentElement;let W=0,H=0,dpr=Math.min(2,devicePixelRatio||1);
- const fit=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};fit();
- const S={lane:1,x:1,dist:0,sp:260,hits:0,inv:0,obs:[],next:.8,boost:0,saved:0,t:0,flash:0,over:false},LN=3,OB=['🚶','🚶‍♀️','🧍','🚧','🛵','🧓','🚶‍♂️'],PU=['⚡','🙋'];
- const laneX=l=>{const rw=Math.min(W*.86,420),x0=(W-rw)/2;return x0+rw*(l+.5)/LN};
- const mv=d=>{S.lane=Math.max(0,Math.min(LN-1,S.lane+d))};
- const key=e=>{if(e.key==='ArrowLeft'){mv(-1);e.preventDefault()}if(e.key==='ArrowRight'){mv(1);e.preventDefault()}};
- let sx=null;const pd=e=>{sx=e.clientX},pu=e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>25)mv(dx>0?1:-1);else{const r=cv.getBoundingClientRect();mv(e.clientX-r.left<W/2?-1:1)}sx=null};
- addEventListener('keydown',key);cv.addEventListener('pointerdown',pd);cv.addEventListener('pointerup',pu);addEventListener('resize',fit);
- T2={off:()=>{removeEventListener('keydown',key);removeEventListener('resize',fit)}};let last=performance.now();
- const step=now=>{if(!T2)return;const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const sp=(S.sp+S.t*6)*(S.boost>0?1.5:1);S.dist+=sp*dt/10;S.boost-=dt;S.inv-=dt;S.flash+=dt;
-  S.x+=(S.lane-S.x)*Math.min(1,dt*14);S.next-=dt;
-  if(S.next<=0){const n=Math.random()<.25&&S.t>6?2:1,ls=[0,1,2].sort(()=>Math.random()-.5).slice(0,n);ls.forEach(l=>{const pu=Math.random()<.12;S.obs.push({l,y:-60,e:pu?PU[Math.random()<.5?0:1]:OB[Math.floor(Math.random()*OB.length)],pu})});S.next=Math.max(.42,1.05-S.t*.012)*(.8+Math.random()*.5)}
-  const ay=H-110;S.obs.forEach(o=>o.y+=sp*dt*1.25);
-  S.obs=S.obs.filter(o=>{if(o.hit)return o.y<H+80;if(o.l===S.lane&&Math.abs(o.y-ay)<46){o.hit=true;if(o.pu){if(o.e==='⚡'){S.boost=2.5;beep(990,.1)}else{S.saved++;beep(760,.08);beep(1020,.08)}return false}if(S.inv<=0){S.hits++;S.inv=1.2;beep(160,.25,.2);try{navigator.vibrate&&navigator.vibrate(80)}catch(_){}}}return o.y<H+80});
-  // draw
-  ctx.clearRect(0,0,W,H);const rw=Math.min(W*.86,420),x0=(W-rw)/2;ctx.fillStyle='#bfe3a6';ctx.fillRect(0,0,W,H);ctx.fillStyle='#8a8f96';ctx.fillRect(x0,0,rw,H);
-  ctx.fillStyle='#f2c14e';ctx.fillRect(x0+4,0,4,H);ctx.fillRect(x0+rw-8,0,4,H);ctx.fillStyle='#ffffffcc';const off=(S.dist*10*1.25)%60;for(let l=1;l<LN;l++){const lx=x0+rw*l/LN-2;for(let y=-60+off;y<H;y+=60)ctx.fillRect(lx,y,4,32)}
-  for(let y=(off*1.0)%140-140;y<H;y+=140){ctx.font='26px sans-serif';ctx.fillText('🌳',x0-36,y+40);ctx.fillText('🏮',x0+rw+8,y+90)}
-  ctx.textAlign='center';ctx.textBaseline='middle';S.obs.forEach(o=>{ctx.font=(o.pu?34:38)+'px sans-serif';if(o.pu){ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(laneX(o.l),o.y,24,0,7);ctx.fill()}ctx.fillText(o.e,laneX(o.l),o.y)});
-  const axp=laneX(0)+(laneX(1)-laneX(0))*S.x;if(!(S.inv>0&&Math.floor(S.t*10)%2)){ctx.save();ctx.translate(axp,ay);ctx.fillStyle='#ffffff';ctx.strokeStyle='#d9382e';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(-22,-40,44,80,10):ctx.rect(-22,-40,44,80);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#d9382e';ctx.fillRect(-4,-14,8,28);ctx.fillRect(-14,-4,28,8);ctx.fillStyle='#9fd0f0';ctx.fillRect(-16,-34,32,12);ctx.fillStyle=Math.floor(S.flash*6)%2?'#e0283c':'#2f6fbf';ctx.fillRect(-14,-42,12,5);ctx.fillStyle=Math.floor(S.flash*6)%2?'#2f6fbf':'#e0283c';ctx.fillRect(2,-42,12,5);ctx.restore();
-   if(S.boost>0){ctx.font='20px sans-serif';ctx.fillText('💨',axp,ay+54)}}
-  document.getElementById('amD').textContent=Math.floor(S.dist)+' m';document.getElementById('amH').textContent='🚑'.repeat(Math.max(0,3-S.hits))+'💥'.repeat(Math.min(3,S.hits));document.getElementById('amP').textContent='送醫 '+S.saved;
-  if(S.hits>=3){ambEnd(S);return}raf2=requestAnimationFrame(step)};raf2=requestAnimationFrame(step)}
-function ambEnd(S){stop2();const score=Math.floor(S.dist)+S.saved*100,b=bestOf('ambBest'),nb=score>b;if(nb)setOf('ambBest',score);const title=score>=2500?'金牌救護駕駛':score>=1500?'開路高手':score>=800?'救護新手':'還在考駕照';
- BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">🚑</div><div>撞到 3 次，換車！</div><div class="rs-score">${score}</div><span class="rs-title">${title}</span><p>開了 <b>${Math.floor(S.dist)}</b> m・接到 <b>${S.saved}</b> 位🙋傷患${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p>
- <div class="rs-tips"><b>讓路小知識</b><br>🚨 聽到救護車鳴笛，人和車都要往兩旁讓出中間<br>🚶 進香人潮多，醫護團會在前面幫忙開路<br>🚧 不要擋在路口或停車占用救護動線<br>📞 需要救護車時撥 <b>119</b>，說清楚地點和狀況</div>${endBtns()}</div>`;
- document.getElementById('rsAgain').onclick=ambPlay;document.getElementById('rsMenu').onclick=hub;document.getElementById('rsShare').onclick=e=>shareTxt(e.target,`我在「進香島」救護車開路跑了 ${Math.floor(S.dist)} m、拿到 ${score} 分，稱號「${title}」！🚑 你能開多遠？`+location.href.split('#')[0])}
+// ── 共用：結算畫面
+function endScreen(o){stop2();const b=bestOf(o.key),nb=o.score>b;if(nb)setOf(o.key,o.score);
+ BD.innerHTML=`<div class="rs-screen"><div style="font-size:44px">${o.icon}</div><div>${o.head}</div><div class="rs-score">${o.score}</div><span class="rs-title">${o.title}</span><p>${o.stats}${nb?'<br>🎉 新紀錄！':b?`<br>最佳紀錄 ${b} 分`:''}</p><div class="rs-tips"><b>${o.tipT||'救護小知識'}</b><br>${o.tips}</div>${endBtns()}</div>`;
+ document.getElementById('rsAgain').onclick=o.again;document.getElementById('rsMenu').onclick=hub;document.getElementById('rsShare').onclick=e=>shareTxt(e.target,`我在「進香島」${o.name}拿到 ${o.score} 分，稱號「${o.title}」！🚑 你也來試試：`+location.href.split('#')[0])}
+const gIntro=(ic,t,p,go,btn='開始')=>{stop2();BD.innerHTML=`<div class="rs-screen"><div style="font-size:50px">${ic}</div><h2>${t}</h2><p>${p}</p><button class="rs-big" id="rsGo">${btn}</button><button class="rs-sub" id="rsMenu">其他遊戲</button></div>`;document.getElementById('rsGo').onclick=go;document.getElementById('rsMenu').onclick=hub};
+const tier=(s,a)=>a.find(([v])=>s>=v)[1];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const timer=(sec,el,onEnd)=>{let t=sec,last=performance.now();const f=now=>{if(!T2)return;t-=(now-last)/1000;last=now;if(T2.pen){t-=T2.pen;T2.pen=0}const e=document.getElementById(el);if(e){e.textContent='⏱ '+Math.max(0,Math.ceil(t));e.classList.toggle('low',t<=8)}if(T2.tick)T2.tick(now);if(t<=0){onEnd();return}raf2=requestAnimationFrame(f)};raf2=requestAnimationFrame(f);return()=>t};
 
-window.openRescue=open;
+// ── 1 水泡大作戰
+const BL_STEPS=[{k:'wash',ic:'🧼',n:'洗手'},{k:'dis',ic:'🧴',n:'消毒'},{k:'patch',ic:'🩹',n:'水泡貼'},{k:'wrap',ic:'🧦',n:'穿好襪子'}],BL_BAD=[{k:'pin',ic:'🪡',n:'拿針亂刺',why:'沒消毒就刺破容易感染'},{k:'peel',ic:'✂️',n:'撕掉皮',why:'把皮撕掉傷口會更痛、更容易感染'}];
+function blIntro(){gIntro('🦶','水泡大作戰','走了一整天，香燈腳的腳底磨出水泡！<br>照順序點：<b>洗手 → 消毒 → 水泡貼 → 穿好襪子</b>。<br>45 秒內處理越多隻腳越好，點錯會讓感染值上升。',blPlay)}
+function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="blT">⏱ 45</span><span id="blF">🦶 0 隻</span><span id="blI">感染 0%</span></div><div class="rs-foot"><div class="foot" id="blFoot"></div><div class="cfb" id="blFb">先做什麼？</div></div><div class="rs-tools">${shuf([...BL_STEPS,...BL_BAD]).map(t=>`<button data-k="${t.k}"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>`;
+ const newFoot=()=>{S.step=0;const x=30+Math.random()*40,y=25+Math.random()*50;document.getElementById('blFoot').innerHTML=`<svg viewBox="0 0 100 160"><path d="M50 6c22 0 34 22 34 52 0 26-8 40-8 62 0 22-10 34-26 34s-26-12-26-34c0-22-8-36-8-62C16 28 28 6 50 6z" fill="#f6cdb2" stroke="#d99a7a" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<ellipse cx="${24+i*13}" cy="${12-Math.abs(i-1.5)*2}" rx="6" ry="5" fill="#f2bea0"/>`).join('')}<g id="blB" transform="translate(${x*0.8+10} ${y+40})"><circle r="13" fill="#fff3e6" stroke="#f08a7a" stroke-width="3"/><circle r="6" fill="#fff" opacity=".8" cx="-3" cy="-3"/></g></svg><div class="hands" id="blH"></div>`};
+ newFoot();const fb=t=>document.getElementById('blFb').innerHTML=t;
+ BD.querySelectorAll('.rs-tools button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,bad=BL_BAD.find(x=>x.k===k);
+  if(bad){S.mis++;S.inf=Math.min(100,S.inf+25);fb('❌ '+bad.why);beep(180,.2);T2.pen=2}
+  else if(k===BL_STEPS[S.step].k){beep(640+S.step*120);const B=document.getElementById('blB');
+   if(k==='wash'){document.getElementById('blH').textContent='🫧🫧🫧';fb('✅ 手洗乾淨了，接著？')}
+   if(k==='dis'){B.querySelector('circle').setAttribute('fill','#f0c26a');fb('✅ 消毒好了，接著？')}
+   if(k==='patch'){B.innerHTML='<rect x="-18" y="-14" width="36" height="28" rx="9" fill="#f4e2c8" stroke="#d9b48a" stroke-width="2"/><circle r="7" fill="#efd6b4"/>';fb('✅ 貼好了，最後？')}
+   if(k==='wrap'){document.getElementById('blFoot').classList.add('sock');fb('🎉 好了！換下一隻腳');S.feet++;S.inf=Math.max(0,S.inf-5);setTimeout(()=>{if(T2){document.getElementById('blFoot').classList.remove('sock');newFoot();fb('先做什麼？')}},550)}
+   S.step++}
+  else{S.mis++;S.inf=Math.min(100,S.inf+15);fb('⚠️ 順序不對：下一步要「'+BL_STEPS[S.step].n+'」');beep(200,.15)}
+  document.getElementById('blF').textContent='🦶 '+S.feet+' 隻';document.getElementById('blI').textContent='感染 '+S.inf+'%';if(S.inf>=100)T2.pen=99});
+ timer(45,'blT',()=>{const score=Math.max(0,S.feet*150-S.mis*30-S.inf*2);endScreen({key:'blBest',icon:'🦶',head:S.inf>=100?'感染太嚴重了！':'時間到！',score,name:'水泡大作戰',title:tier(score,[[1500,'水泡剋星'],[900,'腳底守護神'],[400,'小心翼翼'],[0,'手還太生']]),stats:`處理 <b>${S.feet}</b> 隻腳・失誤 <b>${S.mis}</b> 次・感染 <b>${S.inf}%</b>`,
+  tips:'🧼 處理前先洗手或用乾洗手<br>🧴 用優碘或酒精棉片消毒水泡周圍<br>🩹 小水泡不要刺破，貼上水泡貼保護<br>⚠️ 水泡太大、已經破掉或紅腫化膿，交給醫護團處理<br>🧦 穿乾燥、合腳的襪子和鞋，可以預防水泡',again:blIntro})})}
+
+// ── 2 找出需要幫忙的人
+const FD_OK=['🙂','😀','😄','😊','😃','🙂','😁','😌'],FD_HELP=[{e:'🥵',w:'滿臉通紅、流汗：可能中暑'},{e:'😵‍💫',w:'頭暈眼花：可能低血糖或中暑'},{e:'🤕',w:'頭部受傷'},{e:'😰',w:'冒冷汗、臉色發白'},{e:'🥴',w:'走路搖晃、精神不好'},{e:'🤢',w:'想吐：可能中暑或脫水'}];
+function fdIntro(){gIntro('🔍','找出需要幫忙的人','人潮裡藏著身體不舒服的香燈腳！<br>把<b>臉色不對勁</b>的人點出來，點錯會扣 2 秒。<br>一共 3 關，人會越來越多、越走越快。',fdPlay)}
+function fdPlay(){stop2();T2={};const S={lv:0,found:0,wrong:0,seen:new Set()};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="fdT">⏱ 45</span><span id="fdL">第 1 關</span><span id="fdN">找到 0</span></div><div class="rs-crowd" id="fdC"></div><div class="cfb" id="fdFb" style="text-align:center;padding:6px 0 calc(10px + env(safe-area-inset-bottom))">把不舒服的人點出來</div>`;
+ const C=document.getElementById('fdC');let P=[],left=0;
+ const level=()=>{C.innerHTML='';P=[];const n=[14,20,26][S.lv],h=[3,4,5][S.lv];left=h;document.getElementById('fdL').textContent='第 '+(S.lv+1)+' 關';
+  for(let i=0;i<n;i++){const help=i<h,d=document.createElement('button');const hp=help?FD_HELP[Math.floor(Math.random()*FD_HELP.length)]:null;d.textContent=help?hp.e:FD_OK[Math.floor(Math.random()*FD_OK.length)];d.className='p';
+   const p={d,x:Math.random()*.86+.02,y:Math.random()*.86+.02,vx:(Math.random()-.5)*(.03+S.lv*.03),vy:(Math.random()-.5)*(.03+S.lv*.03),help,hp};P.push(p);C.appendChild(d);
+   d.onclick=()=>{if(d.disabled)return;if(p.help){d.disabled=true;d.classList.add('got');S.found++;S.seen.add(hp.e);left--;beep(880);document.getElementById('fdFb').textContent='✅ '+hp.w;document.getElementById('fdN').textContent='找到 '+S.found;if(left<=0){S.lv++;if(S.lv>=3)T2.pen=999;else setTimeout(level,500)}}else{S.wrong++;T2.pen=2;d.classList.remove('no');void d.offsetWidth;d.classList.add('no');beep(200,.12);document.getElementById('fdFb').textContent='❌ 他看起來還好，扣 2 秒'}}}};
+ level();let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<.02||p.x>.88)p.vx*=-1;if(p.y<.02||p.y>.88)p.vy*=-1;p.d.style.left=(p.x*100)+'%';p.d.style.top=(p.y*100)+'%'})};
+ const get=timer(45,'fdT',()=>{const tl=Math.max(0,Math.round(get()));const done=S.lv>=3,score=Math.max(0,S.found*100-S.wrong*40+(done?tl*20:0));endScreen({key:'fdBest',icon:'🔍',head:done?'三關全破！':'時間到！',score,name:'找出需要幫忙的人',title:tier(score,[[1500,'火眼金睛'],[1000,'細心醫護'],[500,'觀察入門'],[0,'再看仔細一點']]),stats:`找到 <b>${S.found}</b> 人・點錯 <b>${S.wrong}</b> 次${done?'・剩 <b>'+tl+'</b> 秒':''}`,
+  tips:FD_HELP.map(h=>`${h.e} ${h.w}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">看到有人不對勁，主動問一句「你還好嗎？」，再請醫護團來。</span>',again:fdIntro})})}
+
+// ── 3 醫護包打包
+const PK_ITEMS=[{n:'水泡貼',ic:'🩹',s:1,g:1},{n:'彈性繃帶',ic:'🧻',s:1,g:1},{n:'消毒棉片',ic:'🧴',s:1,g:1},{n:'紗布',ic:'⬜',s:1,g:1},{n:'冰敷袋',ic:'🧊',s:2,g:1},{n:'電解質粉',ic:'💧',s:1,g:1},{n:'痠痛貼布',ic:'🟫',s:1,g:1},{n:'拋棄式手套',ic:'🧤',s:1,g:1},{n:'剪刀',ic:'✂️',s:1,g:1},{n:'耳溫槍',ic:'🌡️',s:1,g:1},{n:'三角巾',ic:'🔺',s:1,g:1},{n:'手電筒',ic:'🔦',s:1,g:1},
+ {n:'吹風機',ic:'💨',s:3,g:0,w:'很重又用不到'},{n:'平板電腦',ic:'📱',s:2,g:0,w:'救護用不到'},{n:'電鍋',ic:'🍚',s:3,g:0,w:'太大了'},{n:'枕頭',ic:'🛏️',s:3,g:0,w:'占空間'},{n:'香水',ic:'🧴',s:1,g:0,w:'不是醫療用品'},{n:'遊戲機',ic:'🎮',s:2,g:0,w:'救護用不到'}];
+function pkIntro(){gIntro('🎒','醫護包打包','明天就要出發了，幫醫護團把醫護包裝好！<br>背包只有 <b>14 格</b>，每樣東西占的格數不同。<br>挑對救護會用到的，沒用的不要帶，再按「出發」。',pkPlay)}
+function pkPlay(){stop2();T2={};const cap=14,sel=new Set();const it=shuf(PK_ITEMS);
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="pkT">⏱ 40</span><span id="pkC">0 / ${cap} 格</span></div><div class="rs-bag"><div class="bag" id="pkBag"></div><div class="cfb" id="pkFb">點物品放進背包，再點一次拿出來</div></div><div class="rs-items">${it.map((x,i)=>`<button data-i="${i}"><i>${x.ic}</i>${x.n}<small>${x.s} 格</small></button>`).join('')}</div><div style="text-align:center;padding:6px 0 calc(12px + env(safe-area-inset-bottom))"><button class="rs-big" id="pkGo">🎒 出發</button></div>`;
+ const used=()=>[...sel].reduce((a,i)=>a+it[i].s,0);const paint=()=>{document.getElementById('pkC').textContent=used()+' / '+cap+' 格';document.getElementById('pkBag').innerHTML=[...sel].map(i=>`<span style="flex-basis:${it[i].s*26}px">${it[i].ic}</span>`).join('')+'<em style="flex:'+(cap-used())+'"></em>'};
+ BD.querySelectorAll('.rs-items button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sel.has(i)){sel.delete(i);b.classList.remove('on')}else{if(used()+it[i].s>cap){document.getElementById('pkFb').textContent='🎒 裝不下了！拿出一些東西';beep(200,.12);return}sel.add(i);b.classList.add('on');beep(700,.05)}paint()});paint();
+ const fin=()=>{const g=[...sel].filter(i=>it[i].g),bad=[...sel].filter(i=>!it[i].g),miss=it.filter((x,i)=>x.g&&!sel.has(i));const score=Math.max(0,g.length*100-bad.length*80+(bad.length===0?150:0));
+  endScreen({key:'pkBest',icon:'🎒',head:'背包裝好了！',score,name:'醫護包打包',title:tier(score,[[1300,'打包達人'],[1000,'準備周全'],[600,'還算可以'],[0,'東西帶錯了']]),stats:`帶對 <b>${g.length}</b> 樣・多帶 <b>${bad.length}</b> 樣沒用的`,
+   tips:(bad.length?'❌ 不用帶：'+bad.map(i=>it[i].ic+it[i].n+'（'+it[i].w+'）').join('、')+'<br>':'')+(miss.length?'🤔 沒帶到：'+miss.map(x=>x.ic+x.n).join('、')+'<br>':'')+'✅ 醫護包重點：傷口處理（消毒、紗布、繃帶、水泡貼）、降溫補水（冰敷、電解質）、防護（手套）、量測（耳溫槍）',tipT:'打包檢討',again:pkIntro})};
+ document.getElementById('pkGo').onclick=()=>{T2.pen=999};timer(40,'pkT',fin)}
+
+// ── 4 119 報案練習
+const CALL=[{s:'大甲鎮瀾宮前，一位阿伯走著走著突然倒下，叫他都沒反應。',q:[
+  ['119 您好，請問是火災還是救護？',['救護！有人倒下了','火災','我也不知道'],0,'先講清楚是「救護」'],
+  ['請問地址在哪裡？',['台中市大甲區順天路，鎮瀾宮正門前','在廟這邊','你們用定位查一下'],0,'地點要講到「哪個區、哪條路、旁邊有什麼」'],
+  ['病人現在的狀況？',['六十多歲男性，突然倒下叫不醒','有人不舒服','很嚴重快點來啦'],0,'說出年紀、性別、發生什麼事'],
+  ['他有沒有正常呼吸？看胸口有沒有起伏。',['沒有正常呼吸','我不敢碰他','應該有吧'],0,'仔細看胸口，誠實回報'],
+  ['我教你壓胸，手放在胸口正中央，用力快速壓。',['好，我開始壓，請旁邊的人去拿 AED','等救護車來就好','先餵他喝水'],0,'跟著線上指導馬上壓胸，同時請人拿 AED'],
+  ['請留下您的電話。',['0912-345-678，我會保持暢通','不用了','等一下再說'],0,'留電話，救護車找不到人時才聯絡得上']]},
+ {s:'彰化溪湖福安宮附近，一位阿姨走到一半頭暈、全身發燙。',q:[
+  ['119 您好，請問是火災還是救護？',['救護，有人疑似中暑','火災','路過看到的'],0,'先講清楚是「救護」'],
+  ['請問地址在哪裡？',['彰化縣溪湖鎮，福安宮旁邊的路口','溪湖','進香隊伍裡面'],0,'縣市、鄉鎮、路名或明顯地標'],
+  ['病人現在的狀況？',['五十多歲女性，頭暈、皮膚很燙，還能講話','她怪怪的','我不認識她'],0,'描述症狀和意識'],
+  ['先把她移到陰涼處，鬆開衣物。她現在清醒嗎？',['清醒，能回答問題','我不確定','睡著了吧'],0,'意識清楚才能小口喝水'],
+  ['可以用冰敷袋冰敷頸部、腋下，小口補充水分。',['好，醫護團正在冰敷，我在旁邊顧著','直接潑冷水','讓她繼續走'],0,'冰敷大血管處、小口補水'],
+  ['請留下您的電話。',['0911-222-333，我會保持暢通','不用了','等一下再說'],0,'留電話方便聯絡']]},
+ {s:'雲林西螺大橋上，一位年輕人跌倒，小腿明顯變形、很痛。',q:[
+  ['119 您好，請問是火災還是救護？',['救護，有人跌倒受傷','火災','車禍嗎？我不確定'],0,'先講清楚是「救護」'],
+  ['請問地址在哪裡？',['雲林縣西螺鎮，西螺大橋上靠西螺這一端','橋上','進香的路上'],0,'大橋很長，要說靠哪一端'],
+  ['病人現在的狀況？',['二十多歲男性跌倒，小腿變形，意識清楚','腳受傷了','他很痛'],0,'說出受傷部位和意識'],
+  ['不要移動他的腳。有流血嗎？',['沒有大量流血','我幫他把腳扳直','扶他起來走走'],0,'疑似骨折不要亂扳、不要讓他走'],
+  ['等救護車時，請幫他保暖、陪著他。',['好，我在旁邊陪他，請人在橋頭引導救護車','我先走了','幫他按摩'],0,'派人到路口引導救護車'],
+  ['請留下您的電話。',['0933-444-555，我會保持暢通','不用了','等一下再說'],0,'留電話方便聯絡']]}];
+function clIntro(){gIntro('📞','119 報案練習','進香途中遇到緊急狀況，你打了 119！<br>回答調度員的問題，<b>選最清楚、最有用</b>的答案。<br>回答越快越正確，救護車越快到。',clPlay,'撥打 119')}
+function clPlay(){stop2();T2={};const sc=CALL[Math.floor(Math.random()*CALL.length)],S={i:0,ok:0,t0:performance.now(),miss:[]};
+ BD.innerHTML=`<div class="rs-hd"><span id="clI">問題 1 / ${sc.q.length}</span><span id="clA">🚑 預計 12 分鐘</span></div><div class="rs-call"><div class="scene">📍 ${sc.s}</div><div class="chat" id="clChat"></div><div class="opts" id="clO"></div></div>`;
+ const chat=document.getElementById('clChat'),add=(who,t)=>{const d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=1e9};let eta=12;
+ const ask=()=>{const q=sc.q[S.i];document.getElementById('clI').textContent='問題 '+(S.i+1)+' / '+sc.q.length;add('d','👩‍💼 '+q[0]);const o=document.getElementById('clO');o.innerHTML='';const t0=performance.now();
+  shuf(q[1].map((t,k)=>({t,k}))).forEach(({t,k})=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{o.innerHTML='';add('me',t);const dt=(performance.now()-t0)/1000;
+   if(k===q[2]){S.ok++;beep(760);eta=Math.max(4,eta-(dt<5?1.5:1))}else{S.miss.push(q[3]);beep(200,.15);eta+=1.5;add('d','👩‍💼 <i>'+q[3]+'</i>')}
+   document.getElementById('clA').textContent='🚑 預計 '+Math.round(eta)+' 分鐘';S.i++;if(S.i<sc.q.length)setTimeout(ask,600);else setTimeout(fin,900)};o.appendChild(b)})};
+ const fin=()=>{add('d','👩‍💼 救護車已經出發，請保持電話暢通。');setTimeout(()=>{const score=Math.max(0,S.ok*150+Math.round((12-eta)*40));endScreen({key:'clBest',icon:'📞',head:`救護車預計 ${Math.round(eta)} 分鐘到達`,score,name:'119 報案練習',title:tier(score,[[1100,'報案模範生'],[800,'冷靜可靠'],[450,'再清楚一點'],[0,'先深呼吸']]),stats:`答對 <b>${S.ok}</b> / ${sc.q.length} 題`,
+  tips:(S.miss.length?'這次要注意：<br>'+S.miss.map(m=>'・'+m).join('<br>')+'<br><br>':'')+'📞 報案重點：<b>救護</b> → <b>地點</b>（縣市、路名、地標）→ <b>發生什麼事</b> → <b>幾個人、意識呼吸</b> → <b>留電話</b><br>🫀 調度員會線上教你壓胸，照著做就對了<br><span style="color:#8a6a60;font-size:12px">不要先掛電話，等調度員說可以再掛。</span>',tipT:'119 報案要點',again:clIntro})},900)};
+ setTimeout(ask,400)}
+
+// ── 5 中暑降溫
+const HT_Z=[{k:'neck',n:'頸部',x:50,y:16,r:.11},{k:'armL',n:'左腋下',x:30,y:31,r:.12},{k:'armR',n:'右腋下',x:70,y:31,r:.12},{k:'groL',n:'左鼠蹊',x:42,y:56,r:.12},{k:'groR',n:'右鼠蹊',x:58,y:56,r:.12},{k:'head',n:'額頭',x:50,y:5,r:.03},{k:'feet',n:'腳底',x:50,y:94,r:0}];
+function htIntro(){gIntro('🥵','中暑降溫','一位香燈腳中暑了，體溫 <b>40.2°C</b>！<br>先<b>移到陰涼處</b>、<b>鬆開衣物</b>，再把冰袋放在最有效的位置，<br>搭配搧風。45 秒內降到 <b>38.5°C</b> 以下就成功！',htPlay)}
+function htPlay(){stop2();T2={};const S={tmp:40.2,shade:false,loose:false,ice:new Set(),bags:4,fan:0,water:false,mis:0};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="htT">⏱ 45</span><span id="htTmp">🌡️ 40.2°C</span><span id="htB">🧊 × 4</span></div>
+ <div class="rs-body"><div class="bodyfig" id="htFig"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="#f6cdb2" stroke="#d99a7a" stroke-width=".8"><circle cx="50" cy="8" r="7"/><rect x="38" y="16" width="24" height="34" rx="8"/><rect x="26" y="18" width="9" height="30" rx="4"/><rect x="65" y="18" width="9" height="30" rx="4"/><rect x="39" y="49" width="10" height="44" rx="4"/><rect x="51" y="49" width="10" height="44" rx="4"/></g><rect id="htShirt" x="37" y="16" width="26" height="30" rx="8" fill="#e85a8c" opacity=".9"/></svg>${HT_Z.map(z=>`<button class="zone" data-k="${z.k}" style="left:${z.x}%;top:${z.y}%">＋</button>`).join('')}<div class="sun" id="htSun">☀️</div></div>
+ <div class="cfb" id="htFb">先處理環境！</div></div>
+ <div class="rs-tools"><button data-a="shade"><i>🌳</i>移到陰涼</button><button data-a="loose"><i>👕</i>鬆開衣物</button><button data-a="fan"><i>🪭</i>搧風（連點）</button><button data-a="water"><i>💧</i>小口喝水</button><button data-a="hot"><i>☕</i>喝熱茶</button><button data-a="run"><i>🏃</i>繼續趕路</button></div>`;
+ const fb=t=>document.getElementById('htFb').innerHTML=t;
+ BD.querySelectorAll('.rs-tools button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+  if(a==='shade'&&!S.shade){S.shade=true;document.getElementById('htSun').style.opacity=0;fb('✅ 移到陰涼處了');beep(700)}
+  else if(a==='loose'&&!S.loose){S.loose=true;document.getElementById('htShirt').setAttribute('opacity','.35');fb('✅ 衣物鬆開，散熱比較快');beep(700)}
+  else if(a==='fan'){S.fan=Math.min(1,S.fan+.18);b.classList.remove('pr');void b.offsetWidth;b.classList.add('pr')}
+  else if(a==='water'&&!S.water){S.water=true;S.tmp-=.1;fb('✅ 他還清醒，可以小口喝水');beep(700)}
+  else if(a==='hot'||a==='run'){S.mis++;S.tmp+=.3;fb(a==='hot'?'❌ 熱飲會讓體溫更高':'❌ 中暑要休息，不能繼續走');beep(180,.2)}});
+ BD.querySelectorAll('.zone').forEach(z=>z.onclick=()=>{const k=z.dataset.k,Z=HT_Z.find(q=>q.k===k);if(S.ice.has(k)){S.ice.delete(k);S.bags++;z.textContent='＋';z.classList.remove('on')}
+  else{if(S.bags<=0){fb('冰袋用完了，先拿起放錯的');return}if(!S.shade){fb('⚠️ 先移到陰涼處，冰袋才有用');S.mis++;beep(200,.12);return}S.ice.add(k);S.bags--;z.textContent='🧊';z.classList.add('on');fb(Z.r>=.1?'✅ '+Z.n+'有大血管，降溫最有效':Z.r>0?'🤏 '+Z.n+'效果比較小':'❌ 腳底冰敷沒什麼用');Z.r>=.1?beep(760):beep(300,.1)}
+  document.getElementById('htB').textContent='🧊 × '+S.bags});
+ let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;let d=S.shade?0:.012;if(S.shade){d-=.004;if(S.loose)d-=.006;S.ice.forEach(k=>d-=HT_Z.find(z=>z.k===k).r*.12);d-=S.fan*.03}S.fan=Math.max(0,S.fan-dt*.5);S.tmp=Math.max(36.8,S.tmp+d*dt*3);
+  const e=document.getElementById('htTmp');if(e){e.textContent='🌡️ '+S.tmp.toFixed(1)+'°C';e.style.color=S.tmp<=38.5?'#2f9a5a':S.tmp>=40?'#c8202a':''}if(S.tmp<=38.5)T2.pen=999};
+ const get=timer(45,'htT',()=>{const ok=S.tmp<=38.5,tl=Math.max(0,Math.round(get())),score=Math.max(0,(ok?600+tl*20:Math.round((40.2-S.tmp)*300))-S.mis*60);endScreen({key:'htBest',icon:ok?'😮‍💨':'🥵',head:ok?`降到 ${S.tmp.toFixed(1)}°C，成功！`:`還有 ${S.tmp.toFixed(1)}°C，送醫院！`,score,name:'中暑降溫',title:tier(score,[[1300,'降溫大師'],[900,'冷靜救護'],[500,'有點慢'],[0,'再練習']]),stats:ok?`剩 <b>${tl}</b> 秒完成・失誤 <b>${S.mis}</b> 次`:`失誤 <b>${S.mis}</b> 次`,
+  tips:'🌳 第一步：移到陰涼、通風的地方<br>👕 鬆開衣物、脫掉帽子外套<br>🧊 冰敷<b>頸部、腋下、鼠蹊</b>（大血管經過的地方最有效）<br>🪭 搧風、噴水幫助散熱<br>💧 意識清楚才小口喝水；意識不清立刻打 119<br>❌ 不要喝熱飲、不要繼續趕路',again:htIntro})})}
+
+// ── 6 包紮連連看
+const BD_M=[{k:'ring',n:'環形包紮'},{k:'spiral',n:'螺旋包紮'},{k:'eight',n:'八字形包紮'},{k:'sling',n:'三角巾懸吊'}];
+const BD_C=[{ic:'✋',n:'手腕擦傷',m:'ring',why:'範圍小、粗細一樣的部位，一圈一圈纏'},{ic:'💪',n:'前臂長傷口',m:'spiral',why:'範圍長，往上螺旋纏、每圈蓋住前一圈一半'},{ic:'🦶',n:'腳踝扭傷',m:'eight',why:'關節處用八字形，固定又能保持穩定'},{ic:'🦵',n:'膝蓋擦傷',m:'eight',why:'關節會彎，用八字形比較不會滑掉'},{ic:'🦴',n:'手臂疑似骨折',m:'sling',why:'用三角巾把手臂吊在胸前固定，不要亂動'}];
+function bdIntro(){gIntro('🩹','包紮連連看','5 位受傷的香燈腳，先<b>選對包紮方法</b>，<br>再用手指<b>沿著虛線畫</b>，把繃帶纏好！',bdPlay)}
+function bdPath(k){const P=[];if(k==='ring'){for(let i=0;i<=60;i++){const t=i/60*Math.PI*2*2;P.push([.5+.28*Math.cos(t),.5+.1*Math.sin(t)+.03*Math.floor(i/30)])}}
+ else if(k==='spiral'){for(let i=0;i<=90;i++){const t=i/90*Math.PI*2*4;P.push([.5+.22*Math.cos(t),.82-i/90*.64+.05*Math.sin(t)])}}
+ else if(k==='eight'){for(let i=0;i<=80;i++){const t=i/80*Math.PI*2;P.push([.5+.3*Math.sin(t),.5+.3*Math.sin(t)*Math.cos(t)*1.4+.0])}}
+ else{P.push(...[[.25,.2],[.35,.4],[.45,.6],[.55,.72],[.7,.6],[.75,.4],[.75,.2]].flatMap((p,i,a)=>i?[...Array(8)].map((_,j)=>[a[i-1][0]+(p[0]-a[i-1][0])*(j+1)/8,a[i-1][1]+(p[1]-a[i-1][1])*(j+1)/8]):[p]))}return P}
+function bdPlay(){stop2();T2={};const cases=shuf(BD_C),S={i:0,ok:0,tr:0,t0:performance.now()};
+ const round=()=>{const c=cases[S.i];BD.innerHTML=`<div class="rs-hd"><span>第 ${S.i+1} / 5 位</span><span id="bdS">正確 ${S.ok}</span></div><div class="rs-screen" style="justify-content:flex-start;padding-top:10px"><div style="font-size:60px">${c.ic}</div><h2 style="font-size:24px">${c.n}</h2><p>要用哪一種包紮？</p><div class="rs-steps" id="bdO">${BD_M.map(m=>`<button data-k="${m.k}"><b>${m.n}</b></button>`).join('')}</div><div class="cfb" id="bdFb"></div></div>`;
+  BD.querySelectorAll('#bdO button').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===c.m;BD.querySelectorAll('#bdO button').forEach(x=>x.disabled=true);if(ok){S.ok++;beep(760);b.classList.add('done2')}else{beep(200,.15);b.classList.add('bad');BD.querySelector(`#bdO button[data-k="${c.m}"]`).classList.add('done2')}
+   document.getElementById('bdFb').innerHTML=(ok?'✅ ':'❌ 應該用「'+BD_M.find(m=>m.k===c.m).n+'」：')+c.why;setTimeout(()=>trace(c),1400)})};
+ const trace=c=>{BD.innerHTML=`<div class="rs-hd"><span>${c.ic} ${c.n}・${BD_M.find(m=>m.k===c.m).n}</span><span id="bdP">0%</span></div><div class="rs-trace"><canvas id="bdC"></canvas></div><div class="cfb" style="text-align:center;padding:6px 0 calc(12px + env(safe-area-inset-bottom))" id="bdFb2">用手指沿著虛線畫，纏好繃帶</div>`;
+  const cv=document.getElementById('bdC'),ctx=cv.getContext('2d'),box=cv.parentElement,dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth,H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const sz=Math.min(W,H)*.9,ox=(W-sz)/2,oy=(H-sz)/2,P=bdPath(c.m).map(([x,y])=>[ox+x*sz,oy+y*sz]),hit=P.map(()=>false);let draw=false,lastP=null,done=false;
+  const paint=()=>{ctx.clearRect(0,0,W,H);ctx.fillStyle='#f6cdb2';ctx.strokeStyle='#d99a7a';ctx.lineWidth=2;ctx.beginPath();if(c.m==='sling'){ctx.ellipse(ox+sz*.5,oy+sz*.5,sz*.32,sz*.4,0,0,7)}else if(c.m==='eight'){ctx.ellipse(ox+sz*.5,oy+sz*.5,sz*.22,sz*.42,0,0,7)}else{ctx.rect(ox+sz*.3,oy+sz*.08,sz*.4,sz*.84)}ctx.fill();ctx.stroke();
+   ctx.setLineDash([6,8]);ctx.strokeStyle='#c8a0b0';ctx.lineWidth=3;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();ctx.setLineDash([]);
+   ctx.strokeStyle='#ffffff';ctx.lineWidth=16;ctx.lineCap='round';ctx.shadowColor='#0002';ctx.shadowBlur=4;for(let i=1;i<P.length;i++)if(hit[i]&&hit[i-1]){ctx.beginPath();ctx.moveTo(...P[i-1]);ctx.lineTo(...P[i]);ctx.stroke()}ctx.shadowBlur=0;
+   const nx=hit.indexOf(false);if(nx>=0){ctx.fillStyle='#e85a8c';ctx.beginPath();ctx.arc(...P[nx],8,0,7);ctx.fill()}};
+  const mv=e=>{if(!draw||done)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let ch=false;P.forEach((p,i)=>{if(!hit[i]&&Math.hypot(p[0]-x,p[1]-y)<26){hit[i]=true;ch=true}});if(ch){const pc=Math.round(hit.filter(Boolean).length/P.length*100);document.getElementById('bdP').textContent=pc+'%';paint();if(pc>=88){done=true;S.tr+=pc;beep(880);document.getElementById('bdFb2').textContent='🎉 包好了！';setTimeout(next,700)}}};
+  cv.addEventListener('pointerdown',e=>{draw=true;cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',()=>draw=false);paint()};
+ const next=()=>{S.i++;if(S.i<cases.length)round();else{const sec=(performance.now()-S.t0)/1000,score=Math.max(0,S.ok*200+Math.max(0,400-Math.round(sec*4)));endScreen({key:'bdBest',icon:'🩹',head:'5 位都包紮好了！',score,name:'包紮連連看',title:tier(score,[[1300,'包紮職人'],[1000,'手很巧'],[600,'包得起來'],[0,'繃帶打結了']]),stats:`方法選對 <b>${S.ok}</b> / 5・用了 <b>${Math.round(sec)}</b> 秒`,
+  tips:BD_C.map(c=>`${c.ic} <b>${c.n}</b> → ${BD_M.find(m=>m.k===c.m).n}：${c.why}`).join('<br>')+'<br><span style="color:#8a6a60;font-size:12px">包紮不要太緊，手指腳趾發紫、發麻要鬆開。</span>',again:bdIntro})}};
+ round()}
+
+window.openRescue=open;window.__rsPen=v=>{if(T2)T2.pen=v};
 const tb=document.getElementById('tools');if(tb){const b=document.createElement('button');b.className='btn rbtn';b.id='bRescue';b.innerHTML='🚑<span class="ql"> 救護遊戲</span>';b.onclick=open;const h=document.getElementById('bHelp');tb.insertBefore(b,h)}
 if(location.hash==='#rescue')setTimeout(open,800);
 })()</script>
