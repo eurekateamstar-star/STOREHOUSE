@@ -338,9 +338,10 @@ const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML='�
 .rs-cpr .zone{position:absolute;left:33.3%;width:16.7%;top:0;bottom:0;background:#7fd6a0;border-radius:4px}
 .rs-cpr .needle{position:absolute;top:-6px;width:4px;height:34px;background:#3a2018;border-radius:2px;left:0;transition:left .15s}
 .rs-cpr .lb{position:absolute;top:26px;left:0;right:0;display:flex;justify-content:space-between;font-size:11px;color:#8a6a60}
-.rs-cpr .chest{--g:0;margin-top:18px;width:min(70vw,260px);height:min(70vw,260px);border-radius:50%;border:none;background:radial-gradient(circle,#ffe0d0 0%,#f8c0b0 70%);box-shadow:0 0 0 calc(var(--g)*14px) #e85a8c55,0 10px 30px #3a201830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#3a2018;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:box-shadow .08s}
-.rs-cpr .chest.pr{animation:rsPress .16s}@keyframes rsPress{50%{transform:scale(.92)}}
-.rs-cpr .hand{font-size:54px}.rs-cpr .chest b{font:900 18px "Noto Sans TC"}.rs-cpr .chest small{font-size:11.5px;color:#6a5048}
+.rs-cpr .chest{--g:0;margin-top:4px;width:min(84vw,340px);border-radius:24px;border:none;background:linear-gradient(#dfe7ea,#c8d3d8);padding:8px 8px 10px;box-shadow:0 10px 30px #3a201830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#3a2018;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:box-shadow .08s}
+.rs-cpr .anne{width:100%;height:auto;display:block}.rs-cpr .anne g{transform-box:view-box}.rs-cpr .an-tgt{opacity:calc(.25 + var(--g)*.75);stroke-width:calc(3px + var(--g)*3px)}
+.rs-cpr .chest.pr .an-hands{animation:anPush .18s}.rs-cpr .chest.pr .an-body{animation:anChest .18s;transform-origin:150px 380px}@keyframes anPush{50%{transform:translate(-2px,9px) scale(.97)}}@keyframes anChest{50%{transform:scaleY(.965)}}
+.rs-cpr .chest b{font:900 18px "Noto Sans TC"}.rs-cpr .chest small{font-size:11.5px;color:#6a5048}
 .rs-cpr .cfb{font:900 20px "Noto Sans TC";min-height:28px}.rs-cpr .gd{font-size:13px;color:#6a5048}
 .rs-crowd .p{position:absolute;width:23%;max-width:110px;aspect-ratio:594/640;background:none;border:none;padding:0;cursor:pointer;animation:rsWalk .5s ease-in-out infinite alternate;transform-origin:50% 100%}
 .rs-crowd .p img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #0003)}
@@ -457,10 +458,51 @@ function cprOrder(){const sh=[...STEPS].sort(()=>Math.random()-.5);let i=0,err=0
  BD.querySelectorAll('.rs-steps button').forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.k===STEPS[i].k;if(ok){b.disabled=true;b.classList.add('done');const s=STEPS[i];const sl=BD.querySelectorAll('#ordSlots .slot')[i];sl.innerHTML=s.ic+'<br>'+s.t;sl.classList.add('on');beep(660);i++;
   if(i===4){document.getElementById('ordP').textContent='✅ 順序正確！準備壓胸…';setTimeout(()=>cprPump({err,ordT:(performance.now()-t0)/1000}),1100)}else document.getElementById('ordP').textContent='下一步呢？'}
   else{err++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');beep(200,.15);document.getElementById('ordP').textContent=i===0?'先確認他有沒有意識！':i===1?'接著要叫人打 119、拿 AED':i===2?'119 叫了，馬上開始壓胸':'壓胸要持續到 AED 來'}})}
+const ANNE=`<svg class="anne" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg"><defs>
+<radialGradient id="anS" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fbe2cf"/><stop offset=".6" stop-color="#f0c6a6"/><stop offset="1" stop-color="#d9a585"/></radialGradient>
+<radialGradient id="anH" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#fbe4d2"/><stop offset=".7" stop-color="#efc4a3"/><stop offset="1" stop-color="#d49d7c"/></radialGradient>
+<linearGradient id="anJ" x1="0" x2="1"><stop offset="0" stop-color="#1f4f8a"/><stop offset=".5" stop-color="#2f6fbf"/><stop offset="1" stop-color="#1f4f8a"/></linearGradient>
+<linearGradient id="anHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset="1" stop-color="#5e3a1e"/></linearGradient>
+<linearGradient id="anArm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a04a"/><stop offset="1" stop-color="#d9741e"/></linearGradient>
+<radialGradient id="anHand" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f7d2b6"/><stop offset="1" stop-color="#d9a07c"/></radialGradient>
+<filter id="anBl"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<ellipse cx="150" cy="372" rx="128" ry="10" fill="#3a2018" opacity=".18" filter="url(#anBl)"/>
+<g class="an-body">
+ <path d="M18 380C14 300 22 228 44 200C62 178 96 170 150 170C204 170 238 178 256 200C278 228 286 300 282 380Z" fill="url(#anJ)"/>
+ <path d="M70 182C96 174 204 174 230 182L222 380H78Z" fill="url(#anS)"/>
+ <path d="M70 182L78 380M230 182L222 380" stroke="#16406f" stroke-width="5" fill="none"/>
+ <path d="M70 182L64 232L84 250M230 182L236 232L216 250" stroke="#2a5f9e" stroke-width="3" fill="none" opacity=".8"/>
+ <g fill="none" stroke="#b9806a" stroke-linecap="round" opacity=".55" stroke-width="2">
+  <path d="M92 214C112 236 138 238 150 226C162 238 188 236 208 214"/><path d="M150 190V300"/><path d="M104 300C126 310 174 310 196 300" opacity=".5"/><path d="M98 196C120 188 134 190 146 196M154 196C166 190 180 188 202 196" opacity=".45"/></g>
+ <circle cx="116" cy="230" r="4.5" fill="#c98a76"/><circle cx="184" cy="230" r="4.5" fill="#c98a76"/>
+ <circle class="an-tgt" cx="150" cy="252" r="22" fill="none" stroke="#e85a8c" stroke-width="3" stroke-dasharray="5 5"/>
+ <rect x="128" y="178" width="44" height="18" rx="9" fill="#e0b394"/>
+</g>
+<g class="an-head">
+ <path d="M120 178C122 160 126 150 150 150C174 150 178 160 180 178Z" fill="url(#anS)"/>
+ <ellipse cx="96" cy="94" rx="9" ry="16" fill="#e4b090"/><ellipse cx="204" cy="94" rx="9" ry="16" fill="#e4b090"/>
+ <ellipse cx="150" cy="92" rx="56" ry="66" fill="url(#anH)"/>
+ <path d="M94 82C92 40 120 24 150 24C182 24 210 42 206 84C200 64 186 52 168 48C156 58 128 60 104 58C98 66 96 74 94 82Z" fill="url(#anHair)"/>
+ <g stroke="#4a2e18" stroke-width="1.3" opacity=".5" fill="none"><path d="M112 40C122 50 130 54 146 56"/><path d="M134 30C144 42 156 48 170 50"/><path d="M160 28C172 36 184 46 192 60"/><path d="M122 34C120 44 112 52 104 56"/></g>
+ <path d="M118 86C124 82 132 82 138 86M162 86C168 82 176 82 182 86" stroke="#6a4630" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M120 98C126 102 132 102 137 98M163 98C168 102 174 102 180 98" stroke="#5a3a26" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+ <path d="M150 96C147 110 144 118 146 122C148 125 153 125 155 122" stroke="#c48c6c" stroke-width="2" fill="none"/>
+ <ellipse cx="150" cy="134" rx="11" ry="5.5" fill="#7a3a30"/><path d="M139 133C145 130 155 130 161 133" stroke="#b86a5a" stroke-width="2" fill="none"/>
+ <ellipse cx="124" cy="116" rx="11" ry="6" fill="#f0a898" opacity=".35"/><ellipse cx="176" cy="116" rx="11" ry="6" fill="#f0a898" opacity=".35"/>
+</g>
+<g class="an-hands">
+ <path d="M300 380L300 330C270 316 222 296 186 276L170 298C204 322 244 350 268 380Z" fill="url(#anArm)"/>
+ <path d="M300 380L300 350C276 338 232 316 196 296L182 316C214 338 250 362 270 380Z" fill="#c9661a" opacity=".55"/>
+ <ellipse cx="160" cy="260" rx="30" ry="24" fill="url(#anHand)" stroke="#c48a68" stroke-width="1.5"/>
+ <g fill="url(#anHand)" stroke="#c48a68" stroke-width="1.3"><rect x="124" y="244" width="30" height="10" rx="5" transform="rotate(-10 139 249)"/><rect x="121" y="255" width="32" height="10" rx="5" transform="rotate(-4 137 260)"/><rect x="122" y="266" width="30" height="10" rx="5" transform="rotate(4 137 271)"/><rect x="127" y="276" width="25" height="9" rx="4.5" transform="rotate(12 139 280)"/></g>
+ <ellipse cx="168" cy="252" rx="26" ry="20" fill="url(#anHand)" stroke="#c48a68" stroke-width="1.5"/>
+ <path d="M146 242C152 236 162 234 170 236" stroke="#c48a68" stroke-width="1.5" fill="none"/>
+ <path d="M188 238C196 232 204 236 202 246C200 252 194 254 190 250" fill="url(#anHand)" stroke="#c48a68" stroke-width="1.3"/>
+</g></svg>`;
 function cprPump(o){stop2();let n=0,last=0,good=0,ivs=[],guide=true;const N=30;
  BD.innerHTML=`<div class="rs-hd"><span id="cpN">0 / 30</span><span id="cpR">— 下/分</span><span id="cpG">完美 0</span></div>
  <div class="rs-cpr"><div class="meter"><div class="zone"></div><div class="needle" id="cpNd"></div><div class="lb"><span>太慢</span><span>100–120</span><span>太快</span></div></div>
- <button class="chest" id="cpBtn"><span class="hand">🫸</span><b>按這裡壓胸</b><small>手打直、用掌根，壓 5–6 公分</small></button><div class="cfb" id="cpFb">跟著閃爍的圈圈按</div>
+ <button class="chest" id="cpBtn">${ANNE}<b>點安妮的胸口壓胸</b><small>雙手交扣、手臂打直，用掌根壓 5–6 公分</small></button><div class="cfb" id="cpFb">跟著閃爍的圈圈按</div>
  <label class="gd"><input type="checkbox" id="cpGd" checked> 節拍提示</label></div>`;
  const btn=document.getElementById('cpBtn'),nd=document.getElementById('cpNd'),fb=document.getElementById('cpFb');let ph=performance.now();
  document.getElementById('cpGd').onchange=e=>guide=e.target.checked;
