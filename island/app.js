@@ -944,7 +944,7 @@ function updFS(){fsOn=false;let best=9;for(const f of FSC){const d=(f.u-prog)*RO
   else if(kind==='police'){person('police',0,.1);for(let i=0;i<3;i++){const cn=new THREE.Mesh(new THREE.ConeGeometry(.03,.09,8),M(0xf47b20));cn.position.set(-.12+i*.12,.045,.24);g.add(cn)}g.add(B(.3,.1,.012,0xf2c14e,0,.12,-.06),B(.012,.22,.012,0x888888,-.14,0,-.06),B(.012,.22,.012,0x888888,.14,0,-.06))}
   else if(kind==='bins'){for(let i=0;i<3;i++)g.add(C(.05,.042,.11,[0x4a9bc9,0x6aa86a,0x9a9a9a][i],-.12+i*.12,0,0,8));person('vol',.26,.02)}
   else if(kind==='arch'){for(const x of[-.66,.66])g.add(C(.02,.025,.78,0xc9382e,x,0,0,6));g.add(B(1.34,.14,.014,0xd9382e,0,.62,0),B(1.34,.025,.016,0xf2c14e,0,.6,0),B(1.34,.025,.016,0xf2c14e,0,.765,0));for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xf0503a}));l.position.set(-.4+i*.2,.55,0);g.add(l)}tagAt('恭迎白沙屯媽祖','',.86)}
-  else if(kind==='trike'){g.add(B(.15,.09,.24,0xffffff,0,.04,0),B(.155,.02,.245,0xe0283c,0,.07,0),B(.13,.09,.11,0xffffff,0,.13,-.05),B(.06,.016,.004,0xe0283c,0,.165,.008),B(.016,.06,.004,0xe0283c,0,.165,.008));for(const[x,z]of[[0,.11],[-.08,-.09],[.08,-.09]]){const wl=C(.035,.035,.02,0x2b2b2b,x,0,z,8);wl.rotation.z=Math.PI/2;wl.position.y=.035;g.add(wl)}person('emt',.18,.02);tagAt('童綜合 行動醫療','emt',.5)}
+  else if(kind==='trike'){const tk=emtTrike();tk.scale.setScalar(.32);tk.rotation.y=Math.PI/2;tk.position.set(-.1,0,.02);g.add(tk);person('emt',.17,.06);tagAt('童綜合 行動醫療','emt',.5)}
   else if(kind==='kneel'){for(let i=0;i<6;i++)person('kneel',(hash(n,i)-.5)*.05,i*.13,Math.PI,1);tagAt('鑽轎腳','',.42)}
   else if(kind==='fire'){const NF=90,mu=new THREE.InstancedMesh(FSG.c,FSG.mu,NF),md=new THREE.InstancedMesh(FSG.d,FSG.md,NF),PP=[...Array(NF)].map((_,i)=>[(hash(n,i)-.5)*1.15,(hash(i,n+3)-.5)*.5]).sort((a,b)=>b[1]-a[1]);for(let i=0;i<NF;i++){const lx=PP[i][0],lz=PP[i][1];dm.position.set(lx,.006,lz);dm.rotation.set(0,(hash(i,7)-.5)*.6,0);dm.scale.set(1,1,1);dm.updateMatrix();mu.setMatrixAt(i,dm.matrix);dm.rotation.set(0,hash(i,9)*3,0);dm.position.y=.003;dm.updateMatrix();md.setMatrixAt(NF-1-i,dm.matrix);mu.setColorAt(i,col.setHex(i%7===0?0xf2c14e:0xd9282e));md.setColorAt(i,col.setHex([0xd9282e,0xe0483a,0xf2c14e,0xf7a8c2][i%4]))}md.count=0;g.add(mu,md);g.add(B(1.2,.01,.06,0xd9382e,0,0,-.27));FSC.push({u,mu,md,NF,g,last:-1});person('local',.78,0,-1.57);tagAt('鞭炮','',.3)}
   sh(g);propsG.add(g);props.push(g)}}
@@ -1039,8 +1039,7 @@ function emtTrike(){const g=new THREE.Group(),PK=0xe4378a,WH=0xf6f6f4,BK=0x22232
  sh(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});return g}
 const VEH=[{o:vehGLB('med'),lag:2.6,side:-.43,who:{role:'medvan',name:'醫護團專車'},tag:['醫護團 專車','med']},
  {o:vehGLB('sup'),lag:8.5,side:.43,who:{role:'supply',name:'醫護團物資車'},tag:['醫護團 物資車','med']},
- {o:vehGLB('amb'),lag:5,side:-.43,who:{role:'emt',name:'童綜合救護車'},tag:['童綜合 救護車','emt']},
- {o:(()=>{const t=emtTrike();t.scale.setScalar(.25);return t})(),lag:3.8,side:.4,who:{role:'emt',name:'童綜合行動急診車'},tag:['童綜合 行動急診車','emt']}];
+ {o:vehGLB('amb'),lag:5,side:-.43,who:{role:'emt',name:'童綜合救護車'},tag:['童綜合 救護車','emt']}];
 VEH.forEach(v=>{v.o.userData.who=v.who;scene.add(v.o)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>VEH.forEach(v=>(v.o.userData.plates||[]).forEach(([p,txt,fg,bg])=>{const n=sideText(txt,fg,bg);p.material.map=n.material.map;p.material.needsUpdate=true})));
 scene.add(palq);fx(palq,90,'confetti',[1.5,1.3,1.5]);
