@@ -995,9 +995,52 @@ function vehGLB(k,txt,fg,bg){const D=VEH3[k],buf=b=>Uint8Array.from(atob(b),c=>c
  const t=new THREE.TextureLoader().load(D.tex);t.flipY=false;t.anisotropy=4;const S=.66,g=new THREE.Group(),m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t,roughness:.6,metalness:.05,emissive:0x333333,emissiveMap:t}));m.scale.setScalar(S);g.add(m);
  if(txt)for(const sx of[-1,1]){const pl=sideText(txt,fg,bg,.36,.06);pl.position.set(sx*(D.w*S/2+.004),D.h*S*.36,-.03);pl.rotation.y=sx>0?Math.PI/2:-Math.PI/2;g.add(pl);g.userData.plates=(g.userData.plates||[]).concat([[pl,txt,fg,bg]])}
  return sh(g)}
+// 童綜合行動急診車（三輪電動車＋醫療箱＋衛星天線）
+function emtTrike(){const g=new THREE.Group(),PK=0xe4378a,WH=0xf6f6f4,BK=0x222326;
+ const yong=ctex('trYong',128,128,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.strokeStyle='#ef3f96';x.lineWidth=9;x.beginPath();x.arc(w/2,h/2,52,0,7);x.stroke();x.fillStyle='#ef3f96';x.font='900 70px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('勇',w/2,h/2+4)});
+ const side=ctex('trSide',256,200,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.fillStyle='#e4378a';x.fillRect(0,0,w,128);
+  x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(52,52,30,0,7);x.stroke();x.fillStyle='#fff';x.font='900 36px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('勇',52,54);
+  x.font='italic 900 15px sans-serif';x.fillText('BRAVE',52,96);x.font='700 9px "Noto Sans TC",sans-serif';x.fillText('白沙屯拱天宮',52,112);
+  x.font='900 25px "Noto Sans TC",sans-serif';x.textAlign='left';x.fillText('童綜合醫療',96,44);x.fillText('特勤隊',96,80);
+  const C=['#3a9ad9','#3fae6a','#e4378a','#f2a03a','#7a5ac8','#2f6fbf'];for(let i=0;i<9;i++){x.fillStyle=C[i%6];x.beginPath();x.arc(24+(i%5)*48,148+Math.floor(i/5)*28,6,0,7);x.fill();x.fillStyle='#777';x.fillRect(34+(i%5)*48,145+Math.floor(i/5)*28,26,6)}});
+ const shield=ctex('trShield',256,40,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.fillStyle='#e4378a';x.font='900 26px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('童綜急救車',w/2,h/2+2)});
+ const wheel=(x,y,z,r,w)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,16),MS(0x1a1a1a,{roughness:.9}));t.rotation.z=Math.PI/2;t.position.set(x,y,z);g.add(t);const hb=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,w+.005,10),MS(0x3a3a3a,{metalness:.4}));hb.rotation.z=Math.PI/2;hb.position.set(x,y,z);g.add(hb)};
+ // 輪
+ wheel(0,.12,.56,.12,.07);for(const sx of[-1,1])wheel(sx*.27,.12,-.38,.12,.09);
+ g.add(B(.03,.22,.03,0x999999,0,.12,.52));
+ // 前車身（白色流線、勇字圓徽）
+ g.add(B(.24,.3,.12,WH,0,.18,.4));const fr=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),MS(WH,{roughness:.35}));fr.scale.set(.92,.8,1.0);fr.position.set(0,.47,.47);g.add(fr);
+ const fd=new THREE.Mesh(new THREE.CylinderGeometry(.135,.135,.09,16,1,true,-Math.PI/2,Math.PI),MS(WH,{roughness:.35,side:THREE.DoubleSide}));fd.rotation.z=Math.PI/2;fd.position.set(0,.13,.56);g.add(fd);
+ const em=new THREE.Mesh(new THREE.CircleGeometry(.085,24),TM(yong,{roughness:.4}));em.position.set(0,.5,.6);em.rotation.x=-.3;g.add(em);
+ const hl=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0xfff6d8}));hl.scale.set(1.4,.7,.5);hl.position.set(0,.36,.6);g.add(hl);
+ for(const sx of[-1,1]){g.add(B(.03,.02,.02,0xf08a1a,sx*.1,.26,.6))}
+ // 車把、後照鏡
+ g.add(B(.34,.02,.02,BK,0,.55,.4));for(const sx of[-1,1]){g.add(C(.006,.006,.14,BK,sx*.16,.55,.4,4));g.add(B(.05,.06,.01,BK,sx*.17,.69,.4))}
+ // 腳踏板、座墊、後車身
+ g.add(B(.26,.05,.34,0x3a3b3e,0,.16,.18));const body=new THREE.Mesh(new THREE.BoxGeometry(.26,.2,.3),MS(WH,{roughness:.35}));body.position.set(0,.3,-.04);g.add(body);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.24,.06,.28),MS(BK,{roughness:.6}));seat.position.set(0,.43,-.02);g.add(seat);g.add(B(.2,.1,.04,BK,0,.44,-.17));
+ for(let i=0;i<3;i++)g.add(B(.004,.06,.04,0x555555,.131,.24,-.02+i*.05));
+ // 後軸、避震
+ g.add(B(.56,.04,.06,0x333333,0,.1,-.38));for(const sx of[-1,1])g.add(C(.012,.012,.18,0x555555,sx*.2,.12,-.3,6));
+ // 醫療箱
+ const sm=TM(side,{roughness:.5}),wm=MS(WH,{roughness:.5});const bx=new THREE.Mesh(new THREE.BoxGeometry(.6,.46,.5),[sm,sm,wm,wm,wm,sm]);bx.position.set(0,.47,-.42);g.add(bx);
+ g.add(B(.62,.02,.52,0xdddddd,0,.69,-.42));
+ // 頂上：平板衛星天線＋白色圓筒天線
+ const dish=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.04,24),MS(0xc8ccd0,{metalness:.3,roughness:.4}));dish.scale.set(1,1,.8);dish.position.set(.02,.73,-.42);g.add(dish);g.add(B(.26,.03,.2,0xb8bcc0,.02,.71,-.42));
+ g.add(C(.05,.05,.17,0xf4f4f2,-.17,.75,-.5,14),C(.055,.05,.02,0xe8e8e6,-.17,.92,-.5,14));
+ // 遮陽頂與擋風
+ for(const sx of[-1,1]){g.add(C(.01,.01,.62,BK,sx*.17,.46,-.18,6))}
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(.48,.02,.84),MS(0x1c1d20,{roughness:.4,metalness:.2}));roof.position.set(0,1.09,.12);roof.rotation.x=-.04;g.add(roof);
+ const ws=new THREE.Mesh(new THREE.PlaneGeometry(.42,.5),new THREE.MeshStandardMaterial({color:0xddeeff,transparent:true,opacity:.28,roughness:.05,side:THREE.DoubleSide,depthWrite:false}));ws.position.set(0,.82,.5);ws.rotation.x=-.32;g.add(ws);
+ const bn=new THREE.Mesh(new THREE.PlaneGeometry(.4,.06),TM(shield,{side:THREE.DoubleSide}));bn.position.set(0,1.03,.535);bn.rotation.x=-.32;g.add(bn);
+ for(const sx of[-1,1])g.add(C(.007,.007,.52,0x777777,sx*.205,.58,.42,4));
+ // 後燈、車牌
+ g.add(B(.08,.03,.01,0xd01818,-.2,.3,-.675),B(.08,.03,.01,0xd01818,.2,.3,-.675),B(.12,.06,.01,0xffffff,0,.28,-.676));
+ sh(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});return g}
 const VEH=[{o:vehGLB('med'),lag:2.6,side:-.43,who:{role:'medvan',name:'醫護團專車'},tag:['醫護團 專車','med']},
  {o:vehGLB('sup'),lag:8.5,side:.43,who:{role:'supply',name:'醫護團物資車'},tag:['醫護團 物資車','med']},
- {o:vehGLB('amb'),lag:5,side:-.43,who:{role:'emt',name:'童綜合救護車'},tag:['童綜合 救護車','emt']}];
+ {o:vehGLB('amb'),lag:5,side:-.43,who:{role:'emt',name:'童綜合救護車'},tag:['童綜合 救護車','emt']},
+ {o:(()=>{const t=emtTrike();t.scale.setScalar(.25);return t})(),lag:3.8,side:.4,who:{role:'emt',name:'童綜合行動急診車'},tag:['童綜合 行動急診車','emt']}];
 VEH.forEach(v=>{v.o.userData.who=v.who;scene.add(v.o)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>VEH.forEach(v=>(v.o.userData.plates||[]).forEach(([p,txt,fg,bg])=>{const n=sideText(txt,fg,bg);p.material.map=n.material.map;p.material.needsUpdate=true})));
 scene.add(palq);fx(palq,90,'confetti',[1.5,1.3,1.5]);
