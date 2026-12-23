@@ -1361,7 +1361,7 @@ function findScene(){const S3=new THREE.Scene();S3.background=new THREE.Color(0x
  // 角色尺寸
  const PV=PILV.length?PILV:VARS,mk=(vi,tint)=>{const V=PV[((vi%PV.length)+PV.length)%PV.length],g=new THREE.Group(),mats=tint?V.mats.map(m=>{const c=m.clone();c.color.setHex(tint);return c}):V.mats;
   const subs=V.frames.map((fr,f)=>{const o=new THREE.Group();fr.forEach((geo,n)=>{const m=new THREE.Mesh(geo,mats[n]);o.add(m)});o.visible=f===0;g.add(o);return o});g.userData.subs=subs;return g};
- const probe=mk(0),bb=new THREE.Box3().setFromObject(probe),H=bb.max.y-bb.min.y||.3,K=1/H;// 角色高度 = 1
+ const probe=mk(0),bb=new THREE.Box3().setFromObject(probe),H=bb.max.y-bb.min.y||.3,K=1/H,F0=-bb.min.y*K;// 角色高度 = 1
  const L=30,P=[],ped=[],tgt=[];const add=o=>{S3.add(o);return o};
  const box=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),MS(c));m.position.set(x,y+h/2,z);return add(m)};
  // 地面：草地、人行道、馬路、標線
@@ -1374,7 +1374,7 @@ function findScene(){const S3=new THREE.Scene();S3.background=new THREE.Color(0x
  for(let x=0;x<L+4;x+=3.1){const s=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xe0303a}));s.scale.y=1.25;s.position.set(x,2.4,-1.85);add(s)}
  // 點心桌（正常休息的人）
  const snack=x=>{box(1.4,.5,.6,0xf6efe6,x,0,-1.6);box(1.5,.05,.7,0xe85a8c,x,.5,-1.6);for(let i=0;i<4;i++)box(.18,.14,.18,[0xffffff,0xf2c14e,0x7fd6a0,0xf08a3a][i],x-.5+i*.33,.55,-1.6)};
- const person=(vi,x,z,o={})=>{const g=mk(vi,o.tint);g.scale.setScalar(K);g.position.set(x,o.y||0,z);g.rotation.y=o.ry??0;if(o.rx)g.rotation.x=o.rx;if(o.rz)g.rotation.z=o.rz;add(g);const p={g,x,z,vx:o.vx||0,ph:Math.random()*6,kind:o.kind||'ok',sway:o.sway,limp:o.limp,base:{...o},help:!!o.help};g.traverse(m=>m.userData.p=p);P.push(p);return p};
+ const person=(vi,x,z,o={})=>{const g=mk(vi,o.tint);g.scale.setScalar(K);g.position.set(x,o.lying?(o.y||0):F0,z);g.rotation.y=o.ry??0;if(o.rx)g.rotation.x=o.rx;if(o.rz)g.rotation.z=o.rz;add(g);const p={g,x,z,vx:o.vx||0,ph:Math.random()*6,kind:o.kind||'ok',sway:o.sway,limp:o.limp,base:{...o},help:!!o.help};g.traverse(m=>m.userData.p=p);P.push(p);return p};
  const bubbleTex=e=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(64,58,50,0,7);x.fill();x.beginPath();x.moveTo(40,96);x.lineTo(30,124);x.lineTo(66,104);x.fill();x.font='64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,62);const t=new THREE.CanvasTexture(c);return t};
  const bubble=(p,e)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(e),transparent:true,depthTest:false}));s.scale.set(.55,.55,1);s.position.set(p.x+.35,(p.base.lying?.7:1.35),p.z);s.material.opacity=0;add(s);p.bub=s};
  // 隨機場景配置
@@ -1384,15 +1384,15 @@ function findScene(){const S3=new THREE.Scene();S3.background=new THREE.Color(0x
   if(h.k==='crash'){const sc=new THREE.Group();const bd=new THREE.Mesh(new THREE.BoxGeometry(.9,.26,.26),MS(0xd9382e));bd.position.y=.18;sc.add(bd);const st=new THREE.Mesh(new THREE.BoxGeometry(.42,.07,.24),MS(0x222222));st.position.set(-.1,.34,0);sc.add(st);const fs=new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.26),MS(0xf6f6f4));fs.position.set(.4,.36,0);sc.add(fs);const hb=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.46),MS(0x333333));hb.position.set(.42,.6,0);sc.add(hb);for(const dx of[-.36,.36]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,14),MS(0x222222));w.rotation.x=Math.PI/2;w.position.set(dx,.16,.16);sc.add(w)}sc.rotation.x=Math.PI/2.1;sc.position.set(x-.6,.18,.7);add(sc);box(.3,.25,.2,0xf2c14e,x-1.1,0,1.1);
    p=person(i*3+1,x+.3,.85,{rx:-Math.PI/2,y:.14,lying:1,help:1});const hm=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),MS(0xffffff));hm.position.set(x+.3,.12,.2);add(hm)}
   else if(h.k==='faint'){p=person(i*3+2,x,-1.9,{rx:-Math.PI/2,ry:0,y:.12,lying:1,help:1,rz:.3});box(.8,.04,.5,0x6a8fb8,x,0,-1.9)}
-  else if(h.k==='heat'){p=person(i*3,x,-1.25,{tint:0xffa08a,y:-.32,rx:.35,help:1});p.g.scale.set(K,K*.78,K);const fan=new THREE.Mesh(new THREE.CircleGeometry(.18,10,0,Math.PI),MS(0xf2c14e,{side:THREE.DoubleSide}));fan.position.set(x+.35,.4,-1.0);add(fan)}
-  else if(h.k==='ankle'){p=person(i*3+4,x,-1.2,{y:-.38,rz:.25,help:1});p.g.scale.set(K,K*.7,K);const r=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.7}));r.position.set(x+.15,.05,-.95);add(r);p.pulse=r}
+  else if(h.k==='heat'){p=person(i*3,x,-1.25,{tint:0xffa08a,rx:.3,help:1});p.g.scale.set(K,K*.78,K);p.g.position.y=F0*.78;const fan=new THREE.Mesh(new THREE.CircleGeometry(.18,10,0,Math.PI),MS(0xf2c14e,{side:THREE.DoubleSide}));fan.position.set(x+.35,.4,-1.0);add(fan)}
+  else if(h.k==='ankle'){p=person(i*3+4,x,-1.2,{rz:.22,help:1});p.g.scale.set(K,K*.7,K);p.g.position.y=F0*.7;const r=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.7}));r.position.set(x+.15,.05,-.95);add(r);p.pulse=r}
   else if(h.k==='dizzy'){p=person(i*3+5,x,.2,{sway:1,help:1})}
-  else if(h.k==='knee'){p=person(i*3+6,x,1.2,{y:-.3,rx:.25,help:1});p.g.scale.set(K,K*.72,K);const r=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:0xd01010}));r.position.set(x,.18,1.45);add(r)}
+  else if(h.k==='knee'){p=person(i*3+6,x,1.2,{rx:.22,help:1});p.g.scale.set(K,K*.72,K);p.g.position.y=F0*.72;const r=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:0xd01010}));r.position.set(x,.18,1.45);add(r)}
   else if(h.k==='pale'){p=person(i*3+7,x,-1.75,{tint:0xd8dde0,rz:-.22,help:1})}
   p.hk=h;bubble(p,{crash:'🤕',faint:'😵',heat:'🥵',ankle:'😣',dizzy:'😵‍💫',knee:'😖',pale:'😰'}[h.k]);tgt.push(p)});
  // 正常的人：走路、樹下休息、吃點心、聊天
  for(let i=0;i<30;i++){const dir=i%2?1:-1;person(i+11,Math.random()*L,-.5+Math.random()*1.8,{ry:dir>0?Math.PI/2:-Math.PI/2,vx:dir*(.55+Math.random()*.35)})}
- trees.forEach((tx,i)=>{if(i%2||tx<0||tx>L)return;if(tgt.some(t=>Math.abs(t.x-tx)<1.3))return;person(i+40,tx+.3,-2.0,{y:-.3,ry:.3});P[P.length-1].g.scale.set(K,K*.76,K)});
+ trees.forEach((tx,i)=>{if(i%2||tx<0||tx>L)return;if(tgt.some(t=>Math.abs(t.x-tx)<1.3))return;person(i+40,tx+.3,-2.0,{ry:.3});P[P.length-1].g.scale.set(K,K*.76,K);P[P.length-1].g.position.y=F0*.76});
  [5.5,18.5].forEach((x,i)=>{if(tgt.some(t=>Math.abs(t.x-x)<1.6))return;snack(x);person(60+i,x-.3,-1.05,{ry:Math.PI});person(62+i,x+.4,-1.0,{ry:Math.PI+.3})});
  for(let i=0;i<4;i++){const x=2+i*7+Math.random()*2;if(tgt.some(t=>Math.abs(t.x-x)<1.2))continue;person(70+i,x,1.5,{ry:.6});person(74+i,x+.45,1.45,{ry:-.6})}
  let camX=L*.08,t=0;const pan=dx=>{camX=Math.max(0,Math.min(L,camX+dx))};
