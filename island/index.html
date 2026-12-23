@@ -496,6 +496,10 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .rs-book .nd i u{background:#2f9a5a}.rs-book .nd.done i u{background:#e0283c}
 .rs-book .nd s{position:absolute;top:-24px;margin:0}.rs-book .nd.c0 s,.rs-book .nd s{left:50%;transform:translateX(-50%)}.rs-book .stn{position:absolute;width:50px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 2px #0003)}.rs-book .stl{position:absolute;transform:translate(-50%,-50%);font:900 10.5px 'Noto Sans TC';color:#2f6f3a;background:#fff;border:1.5px solid #2f9a5a;border-radius:9px;padding:0 6px;white-space:nowrap;pointer-events:none}.rs-book .pk{position:absolute;width:44px;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
 .rs-book .pp{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}.rs-book .pp.a{width:44px;left:300px;top:20px;display:none}.rs-book .pp.b{width:0}
+.rs-foot .blstep{position:absolute;top:62px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;font:800 12px "Noto Sans TC";color:#8a6a60;z-index:2}.rs-foot .blstep span{background:#fff8;border-radius:10px;padding:2px 8px}.rs-foot .blstep span.now{background:#f2a41e;color:#fff}.rs-foot .blstep span.ok{background:#3fae6a;color:#fff}.rs-foot .blstep i{font-style:normal;color:#c9b0a8}
+.rs-foot .rubbar{position:absolute;left:50%;bottom:44px;width:180px;height:12px;transform:translateX(-50%);border-radius:10px;background:#fff;box-shadow:0 2px 6px #0002;overflow:hidden;opacity:0;transition:opacity .2s}.rs-foot .rubbar.on{opacity:1}.rs-foot .rubbar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8641e,#a8521a)}
+.tl.ghost.g-dis,.tl.ghost.g-patch{transform:translate(-80%,-20%) scale(1.05);opacity:.9}.tl.ghost.g-patch{transform:translate(-50%,-50%) scale(1.05);background:none;box-shadow:none}.tl.ghost.g-patch b,.tl.ghost.g-dis b{display:none}.tl.ghost.g-dis{background:none;box-shadow:none}
+.rs-foot .foot.shk{animation:rsShake .35s}.rs-trtools.bl .tl svg,.tl.ghost svg{height:44px}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -669,7 +673,7 @@ const timer=(sec,el,onEnd)=>{let t=sec,left=0,last=performance.now();const f=now
 
 // ── 1 水泡大作戰
 const BL_STEPS=[{k:'wash',ic:'🧼',n:'洗手'},{k:'dis',ic:'🧴',n:'消毒'},{k:'patch',ic:'🩹',n:'水泡貼'},{k:'wrap',ic:'🧦',n:'穿好襪子'}],BL_BAD=[{k:'pin',ic:'🪡',n:'拿針亂刺',why:'沒消毒就刺破容易感染'},{k:'peel',ic:'✂️',n:'撕掉皮',why:'把皮撕掉傷口會更痛、更容易感染'}];
-function blIntro(){gIntro('🦶','水泡大作戰','走了一整天，香燈腳的腳底磨出水泡！<br>照順序點：<b>洗手 → 消毒 → 水泡貼 → 穿好襪子</b>。<br>45 秒內處理越多隻腳越好，點錯會讓感染值上升。',blPlay)}
+function blIntro(){gIntro('🦶','水泡大作戰','走了一整天，香燈腳的腳底磨出水泡！<br>把下面的用品<b>拖到腳上</b>：<br>洗手 → 消毒（在水泡上<b>來回擦</b>）→ 水泡貼（<b>對準水泡</b>貼）→ 穿好襪子。<br>拖錯東西會讓感染值上升。',blPlay)}
 // 寫實腳底 SVG
 const BL_SPOT=[[105,292,17,'腳跟'],[72,114,15,'前腳掌內側'],[140,122,14,'前腳掌外側'],[64,68,13,'大拇趾'],[158,170,12,'腳掌外緣'],[125,62,9,'第三趾']];
 function footSVG(sp,tone){const id='f'+Math.random().toString(36).slice(2,7),[bx,by,r]=sp,T=tone;
@@ -699,21 +703,41 @@ function footSVG(sp,tone){const id='f'+Math.random().toString(36).slice(2,7),[bx
  <g id="blSock" opacity="0"><path d="${sole}" fill="url(#${id}k)" stroke="#cfcfc8" stroke-width="2"/><path d="M36 104C30 46 70 28 104 30C150 32 178 58 172 110C150 98 60 98 36 104Z" fill="url(#${id}k)" stroke="#cfcfc8" stroke-width="2"/><path d="M58 300C80 326 132 326 150 300" fill="none" stroke="#e85a8c" stroke-width="5" opacity=".7"/></g>
  </svg>`}
 const BL_TONE=[['#f7d3bb','#efc0a2','#e0a585','#c98b6b'],['#f3c7a6','#e6b08a','#d4956e','#b97a55'],['#e9b893','#d99f78','#c4835c','#a8683f'],['#fadcc8','#f2c8ae','#e4ad90','#cc9274']];
-function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0};
- BD.innerHTML=`<div class="rs-hd"><span class="t" id="blT">⏱ 45</span><span id="blF">🦶 0 隻</span><span id="blI">感染 0%</span></div><div class="rs-foot"><div class="foot" id="blFoot"></div><div class="cfb" id="blFb">先做什麼？</div></div><div class="rs-tools">${shuf([...BL_STEPS,...BL_BAD]).map(t=>`<button data-k="${t.k}"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>`;
- const newFoot=()=>{S.step=0;const sp=BL_SPOT[Math.floor(Math.random()*BL_SPOT.length)],f=document.getElementById('blFoot');f.innerHTML=footSVG(sp,BL_TONE[Math.floor(Math.random()*BL_TONE.length)])+'<div class="hands" id="blH"></div>';f.querySelector('svg').style.transform=Math.random()<.5?'scaleX(-1)':'';S.spot=sp[3]};
- newFoot();const fb=t=>document.getElementById('blFb').innerHTML=t;
- BD.querySelectorAll('.rs-tools button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,bad=BL_BAD.find(x=>x.k===k);
-  if(bad){S.mis++;S.inf=Math.min(100,S.inf+25);fb('❌ '+bad.why);beep(180,.2);T2.pen=2}
-  else if(k===BL_STEPS[S.step].k){beep(640+S.step*120);const B=document.getElementById('blB');
-   if(k==='wash'){document.getElementById('blH').textContent='🫧🫧🫧';fb('✅ 手洗乾淨了，接著？')}
-   if(k==='dis'){document.getElementById('blIod').setAttribute('opacity','.4');fb('✅ 用優碘消毒水泡周圍，接著？')}
-   if(k==='patch'){document.getElementById('blPatch').setAttribute('opacity','1');document.getElementById('blIod').setAttribute('opacity','.12');fb('✅ 水泡貼服貼地蓋住水泡，最後？')}
-   if(k==='wrap'){document.getElementById('blSock').setAttribute('opacity','1');fb('🎉 好了！換下一隻腳');S.feet++;S.inf=Math.max(0,S.inf-5);setTimeout(()=>{if(T2){newFoot();fb('這次水泡在「'+S.spot+'」，先做什麼？')}},650)}
-   S.step++}
-  else{S.mis++;S.inf=Math.min(100,S.inf+15);fb('⚠️ 順序不對：下一步要「'+BL_STEPS[S.step].n+'」');beep(200,.15)}
-  document.getElementById('blF').textContent='🦶 '+S.feet+' 隻';document.getElementById('blI').textContent='感染 '+S.inf+'%';if(S.inf>=100)T2.pen=99});
- timer(45,'blT',()=>{const score=Math.max(0,S.feet*150-S.mis*30-S.inf*2);endScreen({key:'blBest',icon:'🦶',head:S.inf>=100?'感染太嚴重了！':'時間到！',score,name:'水泡大作戰',title:tier(score,[[1500,'水泡剋星'],[900,'腳底守護神'],[400,'小心翼翼'],[0,'手還太生']]),stats:`處理 <b>${S.feet}</b> 隻腳・失誤 <b>${S.mis}</b> 次・感染 <b>${S.inf}%</b>`,
+const BL_SVG={
+wash:`<svg viewBox="0 0 60 60"><rect x="16" y="22" width="28" height="32" rx="7" fill="#8fd3f4" stroke="#2f7fb0" stroke-width="2.5"/><rect x="25" y="12" width="10" height="10" fill="#fff" stroke="#2f7fb0" stroke-width="2"/><path d="M30 12V6h12" stroke="#2f7fb0" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="20" y="32" width="20" height="12" rx="3" fill="#fff"/><text x="30" y="42" text-anchor="middle" font-size="8" font-weight="900" fill="#2f7fb0">乾洗手</text><circle cx="49" cy="18" r="4" fill="#fff" stroke="#8fd3f4" stroke-width="1.5"/><circle cx="54" cy="10" r="2.5" fill="#fff" stroke="#8fd3f4" stroke-width="1.5"/></svg>`,
+dis:`<svg viewBox="0 0 60 60"><rect x="6" y="24" width="20" height="30" rx="5" fill="#a8521a" stroke="#6a3010" stroke-width="2"/><rect x="10" y="16" width="12" height="9" rx="2" fill="#fff" stroke="#6a3010" stroke-width="2"/><rect x="9" y="34" width="14" height="10" rx="2" fill="#fff"/><text x="16" y="42" text-anchor="middle" font-size="7" font-weight="900" fill="#a8521a">優碘</text><path d="M30 52L52 12" stroke="#f4efe6" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="53" cy="10" rx="4" ry="6" fill="#c8641e" transform="rotate(30 53 10)"/><ellipse cx="29" cy="54" rx="4" ry="6" fill="#fff" stroke="#ddd" transform="rotate(30 29 54)"/></svg>`,
+patch:`<svg viewBox="0 0 60 60"><g transform="rotate(-25 30 30)"><rect x="4" y="19" width="52" height="22" rx="11" fill="#f3cfa6" stroke="#c99a6c" stroke-width="2"/><rect x="20" y="21" width="20" height="18" rx="5" fill="#fbe6cf" stroke="#d9b088" stroke-width="1.5"/><g fill="#d9b088"><circle cx="10" cy="27" r="1"/><circle cx="14" cy="33" r="1"/><circle cx="46" cy="27" r="1"/><circle cx="50" cy="33" r="1"/></g></g></svg>`,
+wrap:`<svg viewBox="0 0 60 60"><path d="M20 4h20v30c0 4 2 6 6 8l6 3c5 3 5 11-2 12H26c-8 0-12-6-12-14V4z" fill="#f1f1ee" stroke="#b8b8b0" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 4h20v8H20z" fill="#e85a8c"/><path d="M24 50c6 2 18 2 26 0" stroke="#e85a8c" stroke-width="3" fill="none"/></svg>`,
+pin:`<svg viewBox="0 0 60 60"><path d="M10 52L50 10" stroke="#9aa4ae" stroke-width="3" stroke-linecap="round"/><ellipse cx="48" cy="12" rx="3" ry="6" fill="none" stroke="#6a747e" stroke-width="2" transform="rotate(45 48 12)"/><path d="M50 10c6-4 8 4 2 10" stroke="#e0283c" stroke-width="2" fill="none"/></svg>`,
+peel:`<svg viewBox="0 0 60 60"><g stroke="#4a5560" stroke-width="3" fill="none"><circle cx="16" cy="44" r="8" stroke="#e0283c" stroke-width="4"/><circle cx="34" cy="50" r="8" stroke="#e0283c" stroke-width="4"/><path d="M21 38L50 8M28 44L54 14" stroke-linecap="round"/></g></svg>`};
+const BL_TOOLS=[{k:'wash',n:'洗手'},{k:'dis',n:'優碘棉棒'},{k:'patch',n:'水泡貼'},{k:'wrap',n:'襪子'},{k:'pin',n:'針',why:'沒消毒就拿針刺，細菌會跑進去'},{k:'peel',n:'剪刀',why:'把水泡皮剪掉，傷口會更痛、更容易感染'}];
+function blPlay(){stop2();T2={};const S={feet:0,mis:0,step:0,inf:0,rub:0};const ORD=['wash','dis','patch','wrap'],NM={wash:'洗手',dis:'消毒',patch:'貼水泡貼',wrap:'穿襪子'};
+ BD.innerHTML=`<div class="rs-hd"><span class="t" id="blT">⏱ 60</span><span id="blF">🦶 0 隻</span><span id="blI">感染 0%</span></div><div class="rs-foot"><div class="foot" id="blFoot"></div><div class="blstep" id="blSt"></div><div class="cfb" id="blFb"></div></div><div class="rs-trtools bl">${shuf(BL_TOOLS).map(t=>`<div class="tl" data-k="${t.k}">${BL_SVG[t.k]}<b>${t.n}</b></div>`).join('')}</div>`;
+ const fb=t=>document.getElementById('blFb').innerHTML=t,hud=()=>{document.getElementById('blF').textContent='🦶 '+S.feet+' 隻';document.getElementById('blI').textContent='感染 '+S.inf+'%';document.getElementById('blI').classList.toggle('low',S.inf>=60);if(S.inf>=100)T2.pen=999};
+ const stepUI=()=>{document.getElementById('blSt').innerHTML=ORD.map((k,i)=>`<span class="${i<S.step?'ok':i===S.step?'now':''}">${i<S.step?'✓':i+1} ${NM[k]}</span>`).join('<i>›</i>')};
+ const newFoot=()=>{S.step=0;S.rub=0;const sp=BL_SPOT[Math.floor(Math.random()*BL_SPOT.length)],f=document.getElementById('blFoot');f.innerHTML=footSVG(sp,BL_TONE[Math.floor(Math.random()*BL_TONE.length)])+'<div class="hands" id="blH"></div><div class="rubbar" id="blRub"><u></u></div>';f.querySelector('svg').style.transform=Math.random()<.5?'scaleX(-1)':'';S.spot=sp[3];stepUI();fb(`水泡在「${sp[3]}」，先把<b>洗手</b>拖到腳上`)};
+ const bub=()=>{const r=document.getElementById('blB').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:Math.max(18,r.width*.32)}};
+ const onFoot=(x,y)=>{const r=document.getElementById('blFoot').querySelector('svg').getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
+ const bad=(k,why)=>{S.mis++;S.inf=Math.min(100,S.inf+(why?25:10));beep(190,.18);const f=document.getElementById('blFoot');f.classList.remove('shk');void f.offsetWidth;f.classList.add('shk');hud()};
+ const done=()=>{S.step++;stepUI();beep(640+S.step*120)};
+ const drop=(k,x,y,moved)=>{const t=BL_TOOLS.find(q=>q.k===k);if(!onFoot(x,y)){if(moved)fb('拖到<b>腳上</b>再放開喔');return}
+  if(t.why){bad(k,1);fb('❌ '+t.why);T2.pen=2;return}
+  if(k==='dis'&&S.step>1)return;
+  if(k!==ORD[S.step]){bad(k);fb(`⚠️ 順序不對，現在要「<b>${NM[ORD[S.step]]}</b>」`);return}
+  if(k==='wash'){document.getElementById('blH').textContent='🫧🫧🫧';done();fb('✅ 手乾淨了！接著拿<b>優碘棉棒</b>在水泡上<b>來回擦</b>')}
+  else if(k==='dis'){fb('👉 拿著棉棒在水泡上<b>多擦幾下</b>，進度條滿了才算消毒好')}
+  else if(k==='patch'){const b=bub();if(Math.hypot(x-b.x,y-b.y)>b.r*1.6){S.mis++;beep(220,.1);fb('😅 沒貼準！要把水泡貼<b>對準水泡</b>正中間');return}
+   document.getElementById('blPatch').setAttribute('opacity','1');document.getElementById('blIod').setAttribute('opacity','.12');done();fb('✅ 貼得剛剛好！最後把<b>襪子</b>拖上去')}
+  else if(k==='wrap'){document.getElementById('blSock').setAttribute('opacity','1');done();S.feet++;S.inf=Math.max(0,S.inf-5);hud();fb('🎉 這隻腳處理好了！');setTimeout(()=>{if(T2)newFoot()},800)}};
+ const rubMove=(x,y,last)=>{if(ORD[S.step]!=='dis')return;const b=bub();if(Math.hypot(x-b.x,y-b.y)>b.r*2.2)return;S.rub=Math.min(100,S.rub+Math.hypot(x-last.x,y-last.y)*.45);const io=document.getElementById('blIod');io.setAttribute('opacity',(S.rub/100*.45).toFixed(2));const rb=document.getElementById('blRub');rb.classList.add('on');rb.firstChild.style.width=S.rub+'%';
+  if(S.rub>=100){rb.classList.remove('on');done();fb('✅ 消毒完成！把<b>水泡貼</b>對準水泡貼上去')}};
+ BD.querySelectorAll('.rs-trtools.bl .tl').forEach(t=>t.addEventListener('pointerdown',e=>{e.preventDefault();const k=t.dataset.k,g=t.cloneNode(true);g.classList.add('ghost','g-'+k);document.body.appendChild(g);let last={x:e.clientX,y:e.clientY},moved=false;
+  const mv=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>8)moved=true;if(k==='dis'&&onFoot(ev.clientX,ev.clientY))rubMove(ev.clientX,ev.clientY,last);last={x:ev.clientX,y:ev.clientY}};mv(e);
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();if(T2&&(moved||k))drop(k,ev.clientX,ev.clientY,moved)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}));
+ T2.off=()=>document.querySelectorAll('body>.tl.ghost').forEach(g=>g.remove());
+ newFoot();hud();
+ timer(60,'blT',()=>{const score=Math.max(0,S.feet*200-S.mis*30-S.inf*3);endScreen({key:'blBest',icon:'🦶',head:S.inf>=100?'感染太嚴重了！':'時間到！',score,name:'水泡大作戰',title:tier(score,[[1500,'水泡剋星'],[900,'腳底守護神'],[400,'小心翼翼'],[0,'手還太生']]),stats:`處理 <b>${S.feet}</b> 隻腳・失誤 <b>${S.mis}</b> 次・感染 <b>${S.inf}%</b>`,
   tips:'🧼 處理前先洗手或用乾洗手<br>🧴 用優碘或酒精棉片消毒水泡周圍<br>🩹 小水泡不要刺破，貼上水泡貼保護<br>⚠️ 水泡太大、已經破掉或紅腫化膿，交給醫護團處理<br>🧦 穿乾燥、合腳的襪子和鞋，可以預防水泡',again:blIntro})})}
 
 // ── 3 醫護包打包（格子背包，拖進去、點一下旋轉）
