@@ -91,8 +91,8 @@ const PEOPLE=[
   lead:'回宮日在通霄秋茂園舉行換轎儀式，白沙屯媽祖從粉紅超跑改乘八人大轎，一路在鞭炮聲中回到拱天宮。',
   facts:['回宮日在秋茂園換轎後才出現','八個人扛，前後由交通組開路','換轎後沿路滿地鞭炮，鞭炮海前要落轎等候'],at:['qiumao','gongtian']},
  {id:'jtz',g:'隊伍',name:'拱天宮交通組',tag:'走在頭旗前面開路',bg:'#e9eef8',shirt:'#26347a',hat:'cap',hatc:'#1f2f4f',em:'🦺',
-  lead:'走在隊伍最前面、頭旗之前，替鑾轎開路。換成八人大轎後，交通組拿著指揮棒走在鞭炮海的最前緣，藍衣交通組跟在後面與轎子兩側。',
-  facts:['深藍帽、螢光反光背心，帽子寫「白沙屯 拱天宮」','走在頭旗前面引導人潮','回宮日帶著鞭炮海往前推進','轎子兩側也有交通組護轎'],at:['gongtian','qiumao']},
+  lead:'走在隊伍最前面、頭旗之前，替鑾轎開路。換成八人大轎後，鞭炮先點燃炸完，交通組再拿著指揮棒從鞭炮海後方帶路前進，藍衣交通組跟在後面與轎子兩側。',
+  facts:['深藍帽、螢光反光背心，帽子寫「白沙屯 拱天宮」','走在頭旗前面引導人潮','回宮日等鞭炮放完再帶隊往前走','轎子兩側也有交通組護轎'],at:['gongtian','qiumao']},
  {id:'jiaoban',g:'隊伍',name:'大轎班',tag:'穿黃衣扛轎，聽媽祖的',bg:'#fff6cc',shirt:'#f7d21a',hat:'cap',hatc:'#f7d21a',em:'💪',
   lead:'四個人扛一頂轎。轎子前後、左右、上下的擺動就是媽祖的意思，轎班只能跟著走，所以才會突然加速、急轉彎、衝進巷子。',
   facts:['黃衣黃帽，衣服上繡著「天上聖母」','去程扛的是四人小轎粉紅超跑；回宮日在秋茂園換成八人大轎','2025 急行軍時由 3 組轎班輪替趕路','粉紅超跑是四人小轎，據報導重約 70 公斤','大甲媽祖是八人大轎，約 200 公斤','行轎動作大，旁人要馬上讓出空間，不要超越鑾轎'],at:['dajia','changhua','qiumao']},
@@ -672,25 +672,6 @@ const tubes=[tube(0,uGo,0xe85a8c),tube(uGo,1,0xd2922a)];
   const wv=[];for(let i=1;i<poles.length;i++){const A=poles[i-1],Bp=poles[i];if(Math.hypot(A.x-Bp.x,A.z-Bp.z)>step*1.9)continue;for(const off of[-.05,.05]){const ax=A.x+Math.cos(A.r)*off,az=A.z-Math.sin(A.r)*off,bx=Bp.x+Math.cos(Bp.r)*off,bz=Bp.z-Math.sin(Bp.r)*off;
    let px=ax,py=A.y+.57,pz=az;for(let k=1;k<=6;k++){const f=k/6,x=ax+(bx-ax)*f,z=az+(bz-az)*f,y=A.y+.57+(Bp.y-A.y)*f-.06*Math.sin(Math.PI*f);wv.push(px,py,pz,x,y,z);px=x;py=y;pz=z}}}
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));scene.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0x4a4744,transparent:true,opacity:.55})))
-  {// 路樹 roadside trees along the pilgrimage route
-   const HG=new Map(),hk=(x,z)=>Math.floor(x/.6)+','+Math.floor(z/.6);HOUSEL.forEach(h=>{const k=hk(h.x,h.z);(HG.get(k)||HG.set(k,[]).get(k)).push(h)});
-   const nearHouse=(x,z,d)=>{const cx=Math.floor(x/.6),cz=Math.floor(z/.6);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=HG.get((cx+a)+','+(cz+b));if(L&&L.some(h=>Math.hypot(h.x-x,h.z-z)<d))return true}return false};
-   const kinds=['camphor','banyan','palm','casuarina'],RT=kinds.map(()=>[]);const step=LOWGPU?.66:.48;
-   for(const side of[-1,1]){let d=side>0?step*.5:0,j=0;
-    for(let i=1;i<n;i++){d+=Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z);if(d<step)continue;d=0;j++;
-     const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
-     const off=(side>0?1.04:.92)+hash(i,side)*.08,x=P[i].x+tz*off*side,z=P[i].z-tx*off*side,c=cellAt(x,z),rc=cellAt(P[i].x,P[i].z);
-     if(!c||!rc||c.river||rc.river||c.type==='mtn')continue;
-     const urban=c.type==='urban',hr=hash(i*.37,j+side*5);if(hr<(urban?.55:.18))continue;
-     if(PL.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.4)||nearHouse(x,z,.36))continue;
-     if(side>0&&poles.some(p=>Math.abs(p.x-x)<.2&&Math.abs(p.z-z)<.2))continue;
-     // species by setting: coast → 木麻黃, town → 大王椰子, countryside → 樟樹/榕樹 in runs
-     const run=hash(Math.floor(i/14),side*3),k=c.coast&&run<.75?3:urban?(run<.6?2:0):run<.22?2:run<.62?0:1;
-     RT[k].push({x,y:c.h,z,s:[.5,.5,.62,.56][k]+hash(j,i)*.14,r:hash(i,j)*6.28,t:hash(j*3,side)})}}
-   const dm=new THREE.Object3D(),cc=new THREE.Color();
-   RT.forEach((L,k)=>{if(!L.length)return;const im=new THREE.InstancedMesh(TREEGEO[kinds[k]],TRM,L.length);
-    L.forEach((o,i)=>{dm.position.set(o.x,o.y,o.z);dm.rotation.set(0,o.r,0);dm.scale.set(o.s*(.92+o.t*.16),o.s,o.s*(.92+o.t*.16));dm.updateMatrix();im.setMatrixAt(i,dm.matrix);cc.setRGB(1.04+o.t*.2,1.08+o.t*.12,1+o.t*.1);im.setColorAt(i,cc)});
-    im.castShadow=true;im.receiveShadow=true;scene.add(im)})}
   }
 }
 // bridges face the route
@@ -858,7 +839,7 @@ fx(FRONT,320,'pop',[1.1,.6,1.1],()=>frontOn);fx(FRONT,7,'flash',[1.1,.6,1.1],()=
 fx(FSP,240,'pop',[.9,.5,.5],()=>fsOn);fx(FSP,7,'flash',[.9,.5,.5],()=>fsOn);fx(FSP,110,'paper',[.9,.5,.5],()=>fsOn);fx(FSP,70,'smoke',[1.5,1.1,1.1],()=>fsOn);
 const putU=(o,u,side)=>{u=Math.max(0,Math.min(1,u));const q=ptAt(u),tg=tanAt(u);o.position.set(q.x+tg.z*side,q.y,q.z-tg.x*side);o.rotation.y=Math.atan2(tg.x,tg.z)};
 function frontU(){if(cer&&cer.d.fire)return cer.burnU??cer.d.s;if(bigMode&&!(cer&&cer.d.swap)){const P=PATCH[0];return prog>=P.a?P.e+(prog-P.a):-1}return -1}
-function leadU(){const base=prog+LEAD_()*UU;if(cer&&cer.d.swap)return PATCH[0].s+.3*UU;if(cer&&cer.d.fire)return (cer.burnU??cer.d.s)+.3*UU;let w=base;if(bigMode)for(const P of PATCH)if(prog>=P.a)w=Math.max(w,P.e+.3*UU+(prog-P.a));return w}
+function leadU(){const base=prog+LEAD_()*UU;if(cer&&cer.d.swap)return PATCH[0].s-.45*UU;if(cer&&cer.d.fire)return (cer.burnU??cer.d.s)-.45*UU;let w=base;if(bigMode)for(const P of PATCH)if(prog>=P.a)w=Math.max(w,P.e-.45*UU+(prog-P.a));return w}
 let landK=0;
 let dtG=.016,tG=0;function updGuard(){const nw=performance.now();dtG=Math.min(.1,(nw-(tG||nw))/1000);tG=nw;const fc=cer&&cer.d.fire,tgt=fc&&cer.t<(cer.end0||9)-.4?1:0;landK+=(tgt-landK)*Math.min(1,.06);const L=palq.userData.land;L[0].position.y=.035-.3*landK+SB;L[0].rotation.z=SR;palqIn.position.y=PIY+SB;palqIn.rotation.z=SR;SB=SR=0;const st=landK>.5;L[1].visible=!st;L[2].visible=st;
  const walkTo=(k,q,face)=>{if(!k.cur)k.cur=k.m.position.clone();const d=q.clone().sub(k.cur),L=Math.hypot(d.x,d.z),st=dtG*(fc?.9:1.8);if(L>.015){k.cur.addScaledVector(d,Math.min(1,st/L));k.gm=true;k.m.rotation.y=Math.atan2(d.x,d.z)}else{k.cur.copy(q);k.gm=false;if(face!=null)k.m.rotation.y=face}k.m.position.copy(k.cur);return L<=.015};
