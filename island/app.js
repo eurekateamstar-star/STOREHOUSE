@@ -251,12 +251,65 @@ hexMesh.castShadow=hexMesh.receiveShadow=true;scene.add(hexMesh);
  const mk=(a,o)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:o})))};
  mk(cp,.95);mk(tp,.28)}
 
+// ---- realistic tree geometry
+const TRM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,side:THREE.DoubleSide});
+function mergeT(parts){const pos=[],nor=[],col=[],c=new THREE.Color(),v=new THREE.Vector3(),fn=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3();
+ parts.forEach(P=>{const g=P.g.index?P.g.toNonIndexed():P.g,p=g.attributes.position;
+  for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);d.fromBufferAttribute(p,i+2);fn.subVectors(d,b).cross(v.subVectors(a,b)).normalize();const fr=hash(a.x*31+i,a.y*17+a.z*7);
+   for(let k=0;k<3;k++){v.fromBufferAttribute(p,i+k);pos.push(v.x,v.y,v.z);
+    if(P.cen){const o=v.clone().sub(P.cen).normalize();o.multiplyScalar(.7).add(fn.clone().multiplyScalar(.3)).normalize();nor.push(o.x,o.y,o.z)}else nor.push(fn.x,fn.y,fn.z);
+    P.col(c,v,fr);col.push(c.r,c.g,c.b)}}});
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.computeBoundingSphere();return G}
+function lumpy(r,det,amt,seed){const g=new THREE.IcosahedronGeometry(r,det),p=g.attributes.position,v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=hash(Math.round(v.x*500)+seed,Math.round(v.y*500)*1.7+Math.round(v.z*500)*.3);v.multiplyScalar(1+(n-.5)*amt);p.setXYZ(i,v.x,v.y,v.z)}return g}
+// foliage colour: dark & cool underneath, warm & bright on top, leafy speckle per face
+const leafCol=(lo,hi,y0,y1,sp=.22)=>(c,v,fr)=>{const t=Math.min(1,Math.max(0,(v.y-y0)/(y1-y0)));c.setRGB(lo[0]+(hi[0]-lo[0])*t,lo[1]+(hi[1]-lo[1])*t,lo[2]+(hi[2]-lo[2])*t).multiplyScalar(1-sp/2+fr*sp)};
+const barkCol=(h)=>(c,v,fr)=>{c.setHex(h).multiplyScalar(.82+fr*.3)};
+function crownParts(blobs,det,seed,col,cen){return blobs.map(([x,y,z,r],k)=>{const g=lumpy(r,det,.38,seed+k*13);g.translate(x,y,z);return{g,col,cen:cen||new THREE.Vector3(x,y,z)}})}
+function branch(x0,y0,z0,x1,y1,z1,r0,r1,col){const l=Math.hypot(x1-x0,y1-y0,z1-z0),g=new THREE.CylinderGeometry(r1,r0,l,5,1);g.translate(0,l/2,0);
+ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x1-x0,y1-y0,z1-z0).normalize());g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));g.translate(x0,y0,z0);return{g,col}}
+const TREEGEO={};
+{// generic broadleaf crown (grey shading, tinted by instance colour) for the countryside
+ const gs=leafCol([.5,.55,.55],[1.12,1.12,.95],.25,.8);
+ TREEGEO.blob=mergeT(crownParts([[0,.5,0,.24],[.13,.43,.05,.16],[-.11,.45,-.07,.17],[.02,.64,-.03,.15],[-.04,.4,.13,.14]],0,3,gs,new THREE.Vector3(0,.48,0)));
+ const cs=leafCol([.5,.56,.56],[1.1,1.1,1],.2,1.1,.18),cp=[];
+ [[.26,.36,.3],[.2,.3,.52],[.13,.26,.72]].forEach(([r,h,y],k)=>{const g=new THREE.ConeGeometry(r,h,7,1);const p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);if(v.y<0){const n=hash(i+k*9,k);v.x*=.85+n*.35;v.z*=.85+n*.35;v.y-=n*.05}p.setXYZ(i,v.x,v.y,v.z)}g.translate(0,y,0);cp.push({g,col:cs,cen:new THREE.Vector3(0,y-h/3,0)})});
+ TREEGEO.cone=mergeT(cp);
+ const tb=barkCol(0xffffff);TREEGEO.trunk=mergeT([branch(0,0,0,0,.36,0,.045,.028,tb),branch(0,.26,0,.09,.42,.03,.018,.01,tb),branch(0,.3,0,-.08,.45,-.04,.016,.009,tb)]);
+ // roadside species, real colours in vertex colours
+ const bark=barkCol(0x6b5442),greyBark=barkCol(0x9a948a);
+ // 樟樹 camphor: upright trunk, dense rounded crown
+ TREEGEO.camphor=mergeT([branch(0,0,0,0,.34,0,.05,.032,bark),branch(0,.27,0,.12,.46,.04,.022,.012,bark),branch(0,.3,0,-.1,.48,-.06,.02,.011,bark),branch(0,.32,0,.02,.5,-.12,.018,.01,bark),
+  ...crownParts([[0,.6,0,.25],[.17,.52,.06,.18],[-.16,.54,-.08,.19],[.04,.74,.02,.17],[-.05,.5,.17,.16],[.08,.55,-.17,.16],[-.12,.68,.07,.13]],1,11,leafCol([.16,.27,.13],[.5,.68,.3],.35,.9),new THREE.Vector3(0,.58,0))]);
+ // 榕樹 banyan: short thick trunk, wide umbrella crown, aerial roots
+ const rt=[];for(let k=0;k<6;k++){const a=k*1.05+.3,r=.14+hash(k,2)*.12;rt.push(branch(Math.cos(a)*r,.42,Math.sin(a)*r,Math.cos(a)*r*1.05,.08+hash(k,5)*.12,Math.sin(a)*r*1.05,.006,.004,barkCol(0x7a6650)))}
+ TREEGEO.banyan=mergeT([branch(0,0,0,0,.3,0,.075,.05,greyBark),branch(0,.22,0,.22,.4,.05,.03,.016,greyBark),branch(0,.24,0,-.2,.41,-.08,.03,.016,greyBark),branch(0,.25,0,.03,.42,.22,.026,.014,greyBark),...rt,
+  ...crownParts([[0,.52,0,.27],[.26,.47,.05,.2],[-.25,.48,-.06,.21],[.05,.46,.25,.19],[-.06,.47,-.24,.2],[.18,.58,-.16,.16],[-.17,.6,.15,.16],[0,.66,0,.18]].map(([x,y,z,r])=>[x,y,z,r]),1,23,leafCol([.14,.25,.12],[.44,.6,.26],.35,.8),new THREE.Vector3(0,.4,0)).map(P=>{P.g.scale(1,.78,1);P.g.translate(0,.1,0);return P})]);
+ // 大王椰子 royal palm: tall smooth grey trunk, green crownshaft, arching fronds
+ const fr=[],fc=leafCol([.16,.32,.12],[.44,.62,.22],.6,1.02,.15),H=.92;
+ for(let k=0;k<11;k++){const a=k/11*6.283+hash(k,7)*.3,up=k<3?.5:k<7?.15:-.2,L=.36+hash(k,3)*.08,seg=6,pos=[];
+  const ca=Math.cos(a),sa=Math.sin(a);let px=0,py=H,pz=0;
+  for(let i=0;i<=seg;i++){const t=i/seg,r=L*t,y=H+.05+up*t*L*1.2-.55*t*t*L,w=.075*Math.sin(Math.PI*Math.min(1,t*1.15))+.004;
+   const x=ca*r,z=sa*r,nx=-sa*w,nz=ca*w,dr=-.025*Math.sin(Math.PI*t);pos.push([x+nx,y+dr,z+nz],[x,y,z],[x-nx,y+dr,z-nz])}
+  const P=[];for(let i=0;i<seg;i++){const A=pos[i*3+1],B2=pos[i*3+4],tx=B2[0]-A[0],ty=B2[1]-A[1],tz=B2[2]-A[2];
+   P.push(A[0]-sa*.006,A[1],A[2]+ca*.006,B2[0],B2[1],B2[2],A[0]+sa*.006,A[1],A[2]-ca*.006);
+   for(let q=0;q<4;q++){const f=q/4,x=A[0]+tx*f,y=A[1]+ty*f,z=A[2]+tz*f,t=(i+f)/seg,ll=.085*Math.sin(Math.PI*Math.min(1,.15+t*.95))+.012;
+    for(const sd of[-1,1]){const ex=-sa*sd,ez=ca*sd,dr=.03+.05*t;P.push(x,y,z,x+tx*.28,y+ty*.28,z+tz*.28,x+ex*ll+tx*.9,y-dr*ll*6,z+ez*ll+tz*.9)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));fr.push({g,col:fc,cen:new THREE.Vector3(0,H-.15,0)})}
+ const tk=new THREE.CylinderGeometry(.028,.042,H-.12,7,4),tp=tk.attributes.position;for(let i=0;i<tp.count;i++){const y=tp.getY(i);const f=1+.18*Math.exp(-Math.pow((y+.05)/.12,2));tp.setX(i,tp.getX(i)*f);tp.setZ(i,tp.getZ(i)*f)}tk.translate(0,(H-.12)/2,0);
+ const cs2=new THREE.CylinderGeometry(.03,.032,.15,7);cs2.translate(0,H-.05,0);
+ TREEGEO.palm=mergeT([{g:tk,col:barkCol(0xb2aca0)},{g:cs2,col:barkCol(0x6f8a3c)},...fr]);
+ // 木麻黃 casuarina (coastal windbreak): tall, thin, wispy grey-green layers
+ const cz=leafCol([.2,.27,.18],[.44,.52,.34],.25,1.05,.25),cl=[];
+ [[0,.42,0,.13],[.05,.56,.02,.14],[-.04,.7,-.02,.12],[.02,.84,.03,.1],[0,.96,0,.07],[-.06,.5,.05,.1],[.06,.64,-.05,.1]].forEach(([x,y,z,r],k)=>{const g=lumpy(r,1,.5,40+k*7);g.scale(1,1.35,1);g.translate(x,y,z);cl.push({g,col:cz,cen:new THREE.Vector3(0,y,0)})});
+ TREEGEO.casuarina=mergeT([branch(0,0,0,.02,.9,0,.035,.012,barkCol(0x5e4c3c)),...cl]);
+}
 // ---- trees / houses
 const HOUSEL=[],TREEL=[];let HOUSEM=null,TREEM=null;
 {const L=[];cells.forEach(c=>{if(c.de<10&&hash(c.z*1.3,c.x*7.1)>c.de/10)return;const t=c.type,n=t==='mtn'?2:t==='hill'?(hash(c.x,c.z*3)<.8?1:0):t==='plain'?(hash(c.x*5,c.z)<.17?1:0):t==='urban'?(hash(c.x*5,c.z)<.25?1:0):0;
   for(let k=0;k<n;k++){const a=hash(c.x+k,c.z)*6.28,r=.12+hash(c.z,c.x+k)*.42;if(nearPlace(c.x+Math.cos(a)*r,c.z+Math.sin(a)*r))continue;L.push({x:c.x+Math.cos(a)*r,y:c.h,z:c.z+Math.sin(a)*r,s:(t==='plain'||t==='urban'?.6:.75)+hash(k,c.x)*.6,cone:t==='mtn'&&hash(c.x,k+c.z)<.45,k:hash(c.z+k,c.x)})}});
- const bg=new THREE.IcosahedronGeometry(.27,0);bg.translate(0,.5,0);const cg=new THREE.ConeGeometry(.24,.7,6);cg.translate(0,.5,0);const tg=new THREE.CylinderGeometry(.04,.06,.3,5);tg.translate(0,.15,0);
- const nb=L.filter(o=>!o.cone).length,B1=new THREE.InstancedMesh(bg,M(0xffffff),nb),C1=new THREE.InstancedMesh(cg,M(0xffffff),L.length-nb),T1=new THREE.InstancedMesh(tg,M(0x8a6a4a),L.length);let ib=0,ic=0;
+ const bg=TREEGEO.blob,cg=TREEGEO.cone,tg=TREEGEO.trunk;
+ const nb=L.filter(o=>!o.cone).length,B1=new THREE.InstancedMesh(bg,TRM,nb),C1=new THREE.InstancedMesh(cg,TRM,L.length-nb),T1=new THREE.InstancedMesh(tg,M(0x8a6a4a),L.length);let ib=0,ic=0;
  L.forEach((o,i)=>{TREEL.push({x:o.x,z:o.z,i,cone:o.cone,k:o.cone?ic:ib});dm.position.set(o.x,o.y,o.z);dm.rotation.set(0,o.k*6,0);dm.scale.setScalar(o.s);dm.updateMatrix();T1.setMatrixAt(i,dm.matrix);
   if(o.cone){C1.setMatrixAt(ic,dm.matrix);col.setHex([0x5d8f66,0x4f8259,0x6a9b70][Math.floor(o.k*3)]);C1.setColorAt(ic++,col)}else{B1.setMatrixAt(ib,dm.matrix);col.setHex([0x8fb98a,0x7fae7d,0xa3c79a,0x6f9f74,0x97bf8f][Math.floor(o.k*5)]);B1.setColorAt(ib++,col)}});
  [B1,C1,T1].forEach(m=>{m.castShadow=true;scene.add(m)});TREEM=[B1,C1,T1]}
@@ -426,7 +479,7 @@ const B=(w,h,d,c,x=0,y=0,z=0,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w
 const C=(rt,rb,h,c,x=0,y=0,z=0,seg=8)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));m.position.set(x,y+h/2,z);return m};
 const P4=(r,h,c,x,y,z,sx=1,sz=1)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,4),M(c));m.rotation.y=Math.PI/4;m.scale.set(sx,1,sz);m.position.set(x,y+h/2,z);return m};
 const box=(w,h,d,c)=>B(w,h,d,c);
-function blobTree(s=1,k=0){const g=new THREE.Group();g.add(C(.035,.05,.32,0x8a6a4a));const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.25,0),M([0x8fb98a,0x7fae7d,0xa3c79a][k%3]));b.position.y=.5;b.rotation.set(k,k*2,0);g.add(b);if(k%2){const b2=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,0),M(0x9cc494));b2.position.set(.14,.36,.08);g.add(b2)}g.scale.setScalar(s);return g}
+function blobTree(s=1,k=0){const BT=blobTree.m||(blobTree.m=[0xffffff,0xe8f2d6,0xf6ffe8].map(c=>{const m=TRM.clone();m.color.setHex(c);return m}));const t=new THREE.Mesh(TREEGEO[k%3===2?'banyan':'camphor'],BT[k%3]);t.rotation.y=k*1.7;t.castShadow=true;t.scale.setScalar(s*.82);const g=new THREE.Group();g.add(t);return g}
 function lamp(){const g=new THREE.Group();g.add(C(.012,.018,.48,0x5b5048));const l=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),new THREE.MeshBasicMaterial({color:0xfff2c0}));l.position.y=.5;g.add(l);return g}
 function tent(c1,c2=0xffffff){const g=new THREE.Group();for(const[x,z]of[[-.26,-.2],[.26,-.2],[-.26,.2],[.26,.2]])g.add(C(.012,.012,.36,0xdddddd,x,0,z,5));g.add(B(.6,.05,.48,c2,0,.34,0));g.add(P4(.43,.2,c1,0,.39,0,1,.8));return g}
 function medicTent(){const g=tent(0x2f6fd0);g.add(B(.36,.14,.16,0xffffff,0,0,-.05));const k=B(.12,.09,.08,0xffffff,.05,.14,-.05);g.add(k,B(.07,.02,.005,0xe0283c,.05,.175,-.008),B(.02,.07,.005,0xe0283c,.05,.15,-.008));for(const sx of[-1,1])g.add(B(.1,.03,.006,0xe0283c,sx*.15,.39,.245),B(.03,.1,.006,0xe0283c,sx*.15,.39,.245));
@@ -618,7 +671,27 @@ const tubes=[tube(0,uGo,0xe85a8c),tube(uGo,1,0xd2922a)];
   IP.castShadow=IA.castShadow=true;scene.add(IP,IA);
   const wv=[];for(let i=1;i<poles.length;i++){const A=poles[i-1],Bp=poles[i];if(Math.hypot(A.x-Bp.x,A.z-Bp.z)>step*1.9)continue;for(const off of[-.05,.05]){const ax=A.x+Math.cos(A.r)*off,az=A.z-Math.sin(A.r)*off,bx=Bp.x+Math.cos(Bp.r)*off,bz=Bp.z-Math.sin(Bp.r)*off;
    let px=ax,py=A.y+.57,pz=az;for(let k=1;k<=6;k++){const f=k/6,x=ax+(bx-ax)*f,z=az+(bz-az)*f,y=A.y+.57+(Bp.y-A.y)*f-.06*Math.sin(Math.PI*f);wv.push(px,py,pz,x,y,z);px=x;py=y;pz=z}}}
-  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));scene.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0x4a4744,transparent:true,opacity:.55})))}
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));scene.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0x4a4744,transparent:true,opacity:.55})))
+  {// 路樹 roadside trees along the pilgrimage route
+   const HG=new Map(),hk=(x,z)=>Math.floor(x/.6)+','+Math.floor(z/.6);HOUSEL.forEach(h=>{const k=hk(h.x,h.z);(HG.get(k)||HG.set(k,[]).get(k)).push(h)});
+   const nearHouse=(x,z,d)=>{const cx=Math.floor(x/.6),cz=Math.floor(z/.6);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=HG.get((cx+a)+','+(cz+b));if(L&&L.some(h=>Math.hypot(h.x-x,h.z-z)<d))return true}return false};
+   const kinds=['camphor','banyan','palm','casuarina'],RT=kinds.map(()=>[]);const step=LOWGPU?.66:.48;
+   for(const side of[-1,1]){let d=side>0?step*.5:0,j=0;
+    for(let i=1;i<n;i++){d+=Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z);if(d<step)continue;d=0;j++;
+     const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+     const off=(side>0?1.04:.92)+hash(i,side)*.08,x=P[i].x+tz*off*side,z=P[i].z-tx*off*side,c=cellAt(x,z),rc=cellAt(P[i].x,P[i].z);
+     if(!c||!rc||c.river||rc.river||c.type==='mtn')continue;
+     const urban=c.type==='urban',hr=hash(i*.37,j+side*5);if(hr<(urban?.55:.18))continue;
+     if(PL.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.4)||nearHouse(x,z,.36))continue;
+     if(side>0&&poles.some(p=>Math.abs(p.x-x)<.2&&Math.abs(p.z-z)<.2))continue;
+     // species by setting: coast → 木麻黃, town → 大王椰子, countryside → 樟樹/榕樹 in runs
+     const run=hash(Math.floor(i/14),side*3),k=c.coast&&run<.75?3:urban?(run<.6?2:0):run<.22?2:run<.62?0:1;
+     RT[k].push({x,y:c.h,z,s:[.5,.5,.62,.56][k]+hash(j,i)*.14,r:hash(i,j)*6.28,t:hash(j*3,side)})}}
+   const dm=new THREE.Object3D(),cc=new THREE.Color();
+   RT.forEach((L,k)=>{if(!L.length)return;const im=new THREE.InstancedMesh(TREEGEO[kinds[k]],TRM,L.length);
+    L.forEach((o,i)=>{dm.position.set(o.x,o.y,o.z);dm.rotation.set(0,o.r,0);dm.scale.set(o.s*(.92+o.t*.16),o.s,o.s*(.92+o.t*.16));dm.updateMatrix();im.setMatrixAt(i,dm.matrix);cc.setRGB(1.04+o.t*.2,1.08+o.t*.12,1+o.t*.1);im.setColorAt(i,cc)});
+    im.castShadow=true;im.receiveShadow=true;scene.add(im)})}
+  }
 }
 // bridges face the route
 ['dadu','xiluo','zhongzhang'].forEach(id=>{const m=ROUTE.marks.find(k=>k.p===id),t=tanAt(m.u),p=PLACES[id];p.pos.set(p.x,BRH+.1,p.z);p.top=BRH});
