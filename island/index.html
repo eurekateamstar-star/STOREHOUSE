@@ -493,7 +493,7 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .rs-book .hd h2{font:900 24px "Noto Sans TC";color:#3a2018;text-shadow:none}.rs-book .hd p{font-size:11.5px;color:#4a3a30;font-weight:700;padding:0 10px}
 .rs-book .nd i{border-color:#2f9a5a;box-shadow:0 4px 0 #237a44}.rs-book .nd.done i{border-color:#e0283c;box-shadow:0 4px 0 #b51c2e}.rs-book .nd.next i{border-color:#f2a41e;box-shadow:0 4px 0 #c47a0a}
 .rs-book .nd i u{background:#2f9a5a}.rs-book .nd.done i u{background:#e0283c}
-.rs-book .nd s{position:absolute;top:-24px;margin:0}.rs-book .nd.c0 s,.rs-book .nd s{left:50%;transform:translateX(-50%)}.rs-book .pk{position:absolute;width:44px;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
+.rs-book .nd s{position:absolute;top:-24px;margin:0}.rs-book .nd.c0 s,.rs-book .nd s{left:50%;transform:translateX(-50%)}.rs-book .stn{position:absolute;width:50px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 2px #0003)}.rs-book .stl{position:absolute;transform:translate(-50%,-50%);font:900 10.5px 'Noto Sans TC';color:#2f6f3a;background:#fff;border:1.5px solid #2f9a5a;border-radius:9px;padding:0 6px;white-space:nowrap;pointer-events:none}.rs-book .pk{position:absolute;width:44px;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
 .rs-book .pp{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}.rs-book .pp.a{width:44px;left:300px;top:20px;display:none}.rs-book .pp.b{width:0}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
@@ -555,7 +555,7 @@ function end(){const g=G;stop();const b=best(),nb=g.score>b;if(nb)setBest(g.scor
 function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按壓 30 下','cprBest'],['mt','🃏','症狀配對翻牌','症狀配處理方法','mtBest'],['bl','🦶','水泡大作戰','照順序處理水泡','blBest'],['pk','🎒','醫護包打包','拖進背包、旋轉排好','pkBest'],['cl','📞','119 報案練習','說清楚救護車快到','clBest'],['ht','🥵','中暑降溫','一步步選對處理','htBest'],['ph','📸','進香攝影師','在 3D 地圖拍名場面','phBest'],['qz','🎤','進香知識搶答','10 題限時搶答','qzBest']];
  const RP=[[16,650],[150,650],[300,642],[350,590],[300,545],[170,548],[70,525],[50,460],[110,418],[258,425],[342,385],[330,305],[236,290],[120,300],[52,245],[78,178],[196,158],[300,172],[376,108]],NI=[1,3,5,8,10,13,15,17];
  const crv=Q=>{let D='M'+Q[0];for(let i=0;i<Q.length-1;i++){const p0=Q[i-1]||Q[i],p1=Q[i],p2=Q[i+1],p3=Q[i+2]||p2;D+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`}return D};
- const main=crv(RP),SPR=[[[78,178],[40,128]],[[236,290],[232,320],[226,348]],[[300,545],[322,512],[340,476]],[[110,418],[84,392],[64,370]],[[170,548],[150,508]]].map(crv),NP=[RP[1],RP[3],[340,476],RP[7],[64,370],RP[11],[226,348],RP[17]],PK=[[340,476],[64,370],[226,348]];
+ const main=crv(RP),SPR=[[[78,178],[42,132]],[[236,290],[232,320],[226,348]],[[300,545],[322,512],[340,476]],[[110,418],[84,392],[64,370]],[[170,548],[156,506]]].map(crv),NP=[RP[1],RP[3],[340,476],RP[7],[64,370],RP[11],[226,348],RP[17]],PK=[[340,476],[64,370],[226,348],[42,132],[156,506]];
  const sc=G.map(([k,ic,n,d,bk])=>typeof bk==='number'?bk:bestOf(bk)),done=sc.filter(Boolean).length,tot=sc.reduce((a,b)=>a+b,0),nx=sc.findIndex(v=>!v),star=v=>v>=1200?3:v>=900?2:v>0?1:0;
  const tree=(x,y,r=15)=>`<g transform="translate(${x} ${y})"><rect x="-2.5" y="${r*.5}" width="5" height="${r*.8}" rx="2" fill="#a0683a"/><ellipse rx="${r*.85}" ry="${r}" fill="#3fae4a" stroke="#2a8a35" stroke-width="2"/><ellipse cx="${-r*.3}" cy="${-r*.35}" rx="${r*.3}" ry="${r*.35}" fill="#6cd06a"/></g>`;
  const bush=(x,y)=>`<g transform="translate(${x} ${y})" fill="#55c05a" stroke="#2a8a35" stroke-width="2"><circle cx="-10" r="9"/><circle cx="10" r="9"/><circle cy="-6" r="11"/></g>`;
@@ -572,14 +572,14 @@ function hub(){stop();stop2();const G=[['cpr','❤️','CPR 叫叫CD','節奏按
  ${SPR.map(d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round"/>`).join('')}${PK.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="24" fill="#fff"/>`).join('')}<path d="${main}" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
  ${temple(62,606,.72)}${tag(62,560,'白沙屯拱天宮','#c8202a')}
  ${paddy(255,598)}${tag(255,620,'通霄・苑裡')}${flw(128,604)}${flw(142,614,'#ffd23e')}${flw(290,604,'#fff')}
- ${temple(245,480,.62,'#2f6fb0')}${tag(245,502,'大甲鎮瀾宮','#2f6fb0')}${tree(120,490,14)}${flw(190,505,'#fff')}
+ ${temple(245,480,.62,'#2f6fb0')}${tag(245,502,'大甲鎮瀾宮','#2f6fb0')}${tree(96,512,12)}${flw(190,505,'#fff')}
  ${crack(300,362)}${tag(158,404,'清水・彰化')}${flw(150,350)}${tree(30,360,12)}
  ${bridge(170,228)}${tag(170,252,'西螺大橋','#c8202a')}${tree(355,215,13)}${bush(336,262)}${flw(110,232,'#ffd23e')}
  ${temple(258,122,.6,'#f2a41e')}${tag(168,118,'北港朝天宮','#c47a0a')}${tree(30,112,0)}
  ${arrow(20,676,'#e8407a')}${arrow(366,82,'#3aa8e8')}`;
  BD.innerHTML=`<div class="rs-maze-wrap"><div class="rs-maze rs-book"><svg viewBox="0 0 390 700" width="390" height="700">${art}</svg>
  <div class="hd"><h2>一起去進香吧！</h2><p>從 <span style="color:#e8407a">➡ 白沙屯</span> 走到 <span style="color:#2a8ad8">➡ 北港</span>，沿路完成救護任務・已挑戰 <b>${done}/${G.length}</b>${tot?`・<b>${tot}</b> 分`:''}</p></div>
- <img class="pk" src="img/pink.webp" alt="" style="left:72px;top:610px">
+ <img class="stn" src="img/medvan.webp" alt="" style="left:42px;top:132px"><span class="stl" style="left:42px;top:168px">🩺 醫護站</span><img class="stn" src="img/snack.webp" alt="" style="left:156px;top:504px;width:38px"><span class="stl" style="left:156px;top:472px">🍙 補給站</span><img class="pk" src="img/pink.webp" alt="" style="left:72px;top:610px">
  ${G.map(([k,ic,n],x)=>{const c=NP[x];return`<button class="nd${sc[x]?' done':''}${x===nx?' next':''}" data-g="${k}" style="left:${c[0]}px;top:${c[1]}px"><i>${ic}<u>${x+1}</u></i>${star(sc[x])?`<em>${'★'.repeat(star(sc[x]))}</em>`:''}<b>${n}</b>${x===nx?'<s>🚶 下一關</s>':''}</button>`}).join('')}
  <img class="pp a" src="img/pilf.webp" alt=""><img class="pp b" src="img/xd4.webp" alt="">
  </div></div>`;
