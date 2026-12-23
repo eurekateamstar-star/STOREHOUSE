@@ -441,7 +441,7 @@ const TXF={tile:(c=['#b8502a','#f08a4a','#c45a2e','#e0703a'])=>ctex('tile'+c[1],
    x.fillStyle='#f2c14e';for(let r=0;r<5;r++)for(let c2=0;c2<2;c2++){x.beginPath();x.arc(14+c2*(w-28),20+r*22,3,0,7);x.fill()}}),
  band:()=>ctex('band',128,16,(x,w,h)=>{x.fillStyle='#1f4f8f';x.fillRect(0,0,w,h);x.fillStyle='#f2c14e';x.fillRect(0,0,w,2);x.fillRect(0,h-2,w,2);for(let i=0;i<w;i+=16){x.fillStyle='#3aa38a';x.fillRect(i+2,4,6,8);x.fillStyle='#e85a3c';x.beginPath();x.arc(i+12,8,3,0,7);x.fill()}},1),
  win:()=>ctex('win',64,64,(x,w,h)=>{x.fillStyle='#b8402e';x.fillRect(0,0,w,h);x.fillStyle='#cfc8bc';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.fillStyle='#4a3a30';x.beginPath();x.arc(32,32,23,0,7);x.fill();x.strokeStyle='#cfc8bc';x.lineWidth=3;for(let i=-20;i<=20;i+=8){x.beginPath();x.moveTo(32+i,10);x.lineTo(32+i,54);x.stroke();x.beginPath();x.moveTo(10,32+i);x.lineTo(54,32+i);x.stroke()}}),
- plaque:n=>ctex('plq'+n,256,96,(x,w,h)=>{x.fillStyle='#f2c14e';x.fillRect(0,0,w,h);x.fillStyle='#1d3f7a';x.fillRect(8,8,w-16,h-16);x.fillStyle='#f6d36a';x.font='900 58px "Noto Serif TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,w/2,h/2+3)})};
+ plaque:n=>ctex('plq'+n,256,96,(x,w,h)=>{x.fillStyle='#f2c14e';x.fillRect(0,0,w,h);x.fillStyle='#1d3f7a';x.fillRect(8,8,w-16,h-16);x.fillStyle='#f6d36a';let fs=58;x.font='900 '+fs+'px "Noto Serif TC",serif';while(x.measureText(n).width>w-36&&fs>20){fs-=2;x.font='900 '+fs+'px "Noto Serif TC",serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(n,w/2,h/2+3)})};
 function curvedRoof(W,D,H,RW,lift,mat){const nu=14,nv=6,pos=[],uv=[],ix=[];let base=0;
  const face=(fn)=>{for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,p=fn(u,v);pos.push(p[0],p[1],p[2]);uv.push(u*W*6,v*3)}
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=base+j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;ix.push(a,c,b,b,c,d)}base+=(nu+1)*(nv+1)};
@@ -455,7 +455,7 @@ function templeRoof(g,W,D,H,y,z,lift,orn,V={}){const tm=TXF.tile(V.tile),mat=TM(
  const RG=V.ridge||0x2f8a62,GD=0xf2c14e;
  const ridge=[[-rw-.16,H+.13,0],[-rw-.06,H+.05,0],[-rw*.5,H+.03,0],[0,H+.03,0],[rw*.5,H+.03,0],[rw+.06,H+.05,0],[rw+.16,H+.13,0]];const rt=tubeAlong(ridge,.028,RG,30);rt.position.set(0,y,z);g.add(rt);
  for(const sx of[-1,1])for(const a of[-.55,.55]){const f=new THREE.Mesh(new THREE.ConeGeometry(.018,.13,5),MS(RG));f.position.set(sx*(rw+.2),y+H+.17,z+a*.06);f.rotation.set(a,0,sx*-.9);g.add(f)}
- for(const sx of[-1,1])for(const sz of[-1,1]){const e=[[sx*rw,H,sz*0],[sx*(W*.82),H*.35,sz*D*.6],[sx*(W+.03),lift+.02,sz*(D+.03)],[sx*(W+.1),lift+.12,sz*(D+.1)]];const t=tubeAlong(e,.016,RG,16);t.position.set(0,y,z);g.add(t)}
+ for(const sx of[-1,1])for(const sz of[-1,1]){const e=[[sx*rw,H,sz*0],[sx*(W*.8),H*.4,sz*D*.55],[sx*(W-.01),lift+.02,sz*(D-.01)],[sx*(W+.04),lift+.06,sz*(D+.04)]];const t=tubeAlong(e,.011,RG,16);t.position.set(0,y,z);g.add(t)}
  for(const sz of[1,-1]){const e=[];for(let i=0;i<=12;i++){const u=i/12;e.push([(2*u-1)*W,lift*Math.pow(Math.abs(2*u-1),4),sz*D])}const t=tubeAlong(e,.012,GD,24);t.position.set(0,y,z);g.add(t)}
  if(orn){const pearl=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),MS(0xe0283c,{roughness:.3,emissive:0x400000}));pearl.position.set(0,y+H+.1,z);g.add(pearl);
   const fl=new THREE.Mesh(new THREE.ConeGeometry(.03,.1,6),MS(GD,{metalness:.6,roughness:.3}));fl.position.set(0,y+H+.19,z);g.add(fl);
@@ -497,9 +497,15 @@ TXF.metal=()=>ctex('metal',128,64,(x,w,h)=>{x.fillStyle='#dfe5e8';x.fillRect(0,0
 TXF.shutter=()=>ctex('shutter',64,64,(x,w,h)=>{x.fillStyle='#a8a59f';x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<h;y+=4)x.fillRect(0,y,w,1);x.fillStyle='#6e6b66';x.fillRect(0,0,w,5)});
 TXF.sign=(t,bg,fg)=>ctex('sg'+t+bg,256,64,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,0,w,4);x.fillStyle=fg;let fs=40;x.font='900 '+fs+'px "Noto Sans TC",sans-serif';while(x.measureText(t).width>w-20&&fs>14){fs-=2;x.font='900 '+fs+'px "Noto Sans TC",sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)});
 function texBox(w,h,d,front,side,top,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,top,top,front,front]);m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;return m}
-const sname=p=>(p&&p.name||'').split('・').pop(),tname=p=>{const m=(p.name||'').match(/(.{2,3}[宮殿寺堂])$/);return m?m[1]:'天上聖母'};
+function paifang(g,z,txt,c=0xc0392b){const GD=0xf2c14e;for(const x of[-.55,-.2,.2,.55])g.add(C(.03,.035,.62,c,x,.15,z,8),B(.09,.05,.09,0xbdb6aa,x,.13,z));g.add(B(1.25,.06,.07,GD,0,.72,z),B(.46,.12,.04,0x1d3f7a,0,.6,z+.02));
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.1),TM(TXF.plaque(txt)));pl.position.set(0,.66,z+.045);g.add(pl);const r=new THREE.Group();templeRoof(r,.66,.08,.1,0,0,.05,false,{});r.position.set(0,.78,z);g.add(r);for(const x of[-.37,.37]){const r2=new THREE.Group();templeRoof(r2,.2,.07,.07,0,0,.04,false,{});r2.position.set(x,.63,z);g.add(r2)}}
+function bellDrum(g){for(const sx of[-1,1]){const x=sx*1.0,z=.25;g.add(B(.26,.28,.26,0xb8402e,x,.15,z),B(.3,.03,.3,0xf2c14e,x,.43,z));for(const a of[-.1,.1])for(const b of[-.1,.1])g.add(C(.012,.012,.2,0x8a2a22,x+a,.46,z+b,5));const b2=sx<0?new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.09,10),MS(0x9a7a2e,{metalness:.6,roughness:.4})):new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.07,12),MS(0xc0392b));if(sx>0)b2.rotation.x=Math.PI/2;b2.position.set(x,.56,z);g.add(b2);const r=new THREE.Group();templeRoof(r,.2,.2,.14,0,0,.05,false,{});r.position.set(x,.66,z);g.add(r)}}
+function burnTower(g,x,z){for(let i=0;i<4;i++){const r=.12-i*.022;g.add(C(r,r+.01,.14,i%2?0xc0392b:0xe8d8b8,x,.12+i*.16,z,6));const rr=new THREE.Mesh(new THREE.CylinderGeometry(.005,r+.04,.05,6),M(0xe0703a));rr.position.set(x,.29+i*.16,z);g.add(rr)}g.add(C(.0,.03,.12,0xf2c14e,x,.76,z,6))}
+const TEMPLEV={dajia:{v:1,pf:'鎮瀾宮'},huwei:{v:0,bell:1},tuku:{v:3,tower:1},xihu:{v:2,pf:'福安宮',lions:1},shengang:{v:5,bell:1},tongwan:{v:4,tower:1}};
+const tvi=p=>p?(TEMPLEV[p.id]?TEMPLEV[p.id].v:hash(p.x*3,p.z*7)*6|0):0,dressT=(g,p)=>{const o=p&&TEMPLEV[p.id];if(!o)return g;const f=g.scale.x;g.scale.setScalar(1);if(o.pf)paifang(g,1.12,o.pf);if(o.bell)bellDrum(g);if(o.tower)burnTower(g,.78,.75);if(o.lions)for(const x of[-.3,.3]){g.add(B(.14,.16,.16,0xb9b0a2,x,.05,1.02));const h=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),MS(0xc8c0b2));h.position.set(x,.3,1.04);g.add(h)}sh(g);g.scale.setScalar(f);return g};
+const sname=p=>(p&&p.name||'').split('・').pop(),tname=p=>{const m=(p.name||'').match(/(.{2}[宮殿寺堂])$/);return m?m[1]:'天上聖母'};
 const MODELS={
- templeBig:p=>temple(1,0,p&&tname(p),p?hash(p.x*3,p.z*7)*6|0:0),temple:p=>{const g=temple(0,0,p&&tname(p),p?hash(p.x*3,p.z*7)*6|0:0);g.scale.setScalar(.92);return g},
+ templeBig:p=>dressT(temple(1,0,p&&tname(p),tvi(p)),p),temple:p=>{const g=dressT(temple(0,0,p&&tname(p),tvi(p)),p);g.scale.setScalar(.92);return g},
  factory:p=>{const g=new THREE.Group(),nm=sname(p)||'工業';{const mt=TM(TXF.metal());TXF.metal().repeat.set(3,1);g.add(texBox(1.5,.5,.9,mt,mt,M(0xe6ebee)),B(1.52,.07,.92,0xf47b20,0,.3,0))}for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.9,3),M(0x8fa3b0));r.rotation.x=Math.PI/2;r.rotation.y=Math.PI/6;r.position.set(-.5+i*.5,.6,0);g.add(r)}
   g.add(texBox(.42,.36,.02,TM(TXF.shutter()),M(0x6f8090),M(0x6f8090),-.35,0,.46),B(.2,.3,.02,0x4a5a68,.3,0,.46),texBox(.6,.09,.02,TM(TXF.sign(nm,'#f47b20','#ffffff')),M(0xf47b20),M(0xf47b20),.15,.38,.47),C(.05,.07,.95,0xf4ecdf,.62,0,-.3),C(.055,.055,.12,0xe8773a,.62,.8,-.3));for(let i=0;i<4;i++)g.add(B(.16,.1,.16,[0xd9b98a,0xc9a573][i%2],.55+(i%2)*.18,(i>1?.1:0),.62));return g},
  showroom:()=>{const g=new THREE.Group();g.add(B(1.6,.06,1,0xd8cdbd),B(1.46,.5,.86,0xbfe3ee,0,.06,0,{transparent:true,opacity:.6}),B(1.6,.08,1,0x2f3136,0,.56,0),B(1.2,.2,.04,0x2f3136,0,.64,.48));for(const x of[-.72,0,.72])g.add(B(.04,.5,.04,0x2f3136,x,.06,.43));
@@ -508,10 +514,21 @@ const MODELS={
   for(let i=0;i<6;i++){const a=B(.22,.02,.3,i%2?0xffffff:0xf47b20,-.55+i*.22,.42,.56);a.rotation.x=.35;g.add(a)}
   const stack=(x,z,n)=>{for(let i=0;i<n;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.085,.04,6,12),M(0x2b2b2b));t.rotation.x=Math.PI/2;t.position.set(x,.04+i*.08,z);g.add(t)}};stack(.5,.62,4);stack(.72,.55,3);stack(-.7,.6,2);
   const big=new THREE.Mesh(new THREE.TorusGeometry(.2,.085,8,16),M(0x2b2b2b));big.position.set(-.35,1.25,.1);g.add(big);return g},
- hall:p=>{const g=new THREE.Group(),nm=sname(p)||'公所';const ofc=TM(TXF.office());g.add(B(1.6,.08,1,0xd8cdbd),texBox(1.4,.72,.75,ofc,ofc,M(0xe9e2d6),0,.08,-.05),B(1.42,.04,.77,0xd8cdbd,0,.44,-.05),B(1.56,.07,.9,0xe8773a,0,.8,-.05),B(.9,.12,.5,0xf4ecdf,0,.87,-.05));
-  for(const x of[-.5,-.17,.17,.5])g.add(C(.035,.035,.72,0xffffff,x,.08,.38,8));g.add(B(.3,.32,.03,0x5a7f9a,0,.08,.33),B(.36,.04,.05,0xb9b2a6,0,.4,.34),texBox(.7,.1,.02,TM(TXF.sign(nm,'#1f4f8f','#ffffff')),M(0x1f4f8f),M(0x1f4f8f),0,.62,.335),B(.62,.03,.3,0xe9e2d6,0,.4,.48),C(.02,.02,.32,0xffffff,-.27,.08,.6,6),C(.02,.02,.32,0xffffff,.27,.08,.6,6));
-  {g.add(C(.01,.012,1.1,0xd0d0d0,.72,.08,.55,6));const fl=new THREE.Mesh(new THREE.PlaneGeometry(.22,.15),TM(ctex('roc',60,40,(x,w,h)=>{x.fillStyle='#d9282e';x.fillRect(0,0,w,h);x.fillStyle='#1f3f9f';x.fillRect(0,0,w/2,h/2);x.fillStyle='#fff';x.beginPath();x.arc(w/4,h/4,5,0,7);x.fill()}),{side:THREE.DoubleSide}));fl.position.set(.83,1.08,.55);g.add(fl);for(const x of[-.55,.55])g.add(blobTree(.6,x>0?1:2).translateX(x).translateZ(.6))}
-  const cl=C(.07,.07,.02,0xffffff,0,.94,.2,12);cl.rotation.x=Math.PI/2;g.add(cl,C(.01,.01,.75,0xbbbbbb,-.95,0,.4,5),B(.2,.12,.01,0xd9532b,-.84,.6,.4));return g},
+ hall:p=>{const g=new THREE.Group(),nm=sname(p)||'公所',ofc=TM(TXF.office()),wt=M(0xf1ebe0),GR=0xb9b2a6;
+  g.add(B(1.7,.08,1.1,0xd8cdbd));
+  g.add(texBox(1.4,.72,.72,ofc,ofc,M(0xe9e2d6),0,.08,-.1));
+  g.add(B(1.44,.05,.76,GR,0,.44,-.1),B(1.46,.06,.78,0xe9e2d6,0,.8,-.1));for(let i=0;i<14;i++)g.add(B(.06,.07,.02,0xd8d2c6,-.65+i*.1,.86,.29));
+  g.add(B(.42,.28,.36,0xf1ebe0,-.35,.86,-.15),B(.46,.03,.4,GR,-.35,1.14,-.15));
+  for(const x of[-.58,-.15,.25])g.add(B(.12,.07,.06,0xe9ecef,x,.88,.15));g.add(C(.07,.07,.12,0xe9ecef,.45,.86,-.3,10),C(.075,.075,.02,0x9aa,.45,.98,-.3,10));
+  g.add(B(.62,.04,.42,0xe9e2d6,0,.46,.42),B(.66,.03,.46,0x8a8a8a,0,.5,.42));for(const x of[-.28,.28])g.add(C(.028,.028,.38,0xffffff,x,.08,.6,10));
+  g.add(B(.36,.32,.02,0x7fa3b8,0,.08,.27),B(.012,.32,.025,0x555555,0,.08,.28),B(.4,.025,.03,0x9a9a9a,0,.4,.28));
+  g.add(texBox(.84,.11,.02,TM(TXF.sign(nm,'#1f4f8f','#ffffff')),M(0x1f4f8f),M(0x1f4f8f),0,.57,.64));
+  for(let i=0;i<3;i++)g.add(B(.7-i*.08,.03,.1,0xcfc6b8,0,.08-i*0,.72+i*.0).translateY(-i*.0));g.add(B(.74,.04,.14,0xcfc6b8,0,.04,.72));
+  for(const x of[-.55,.55]){g.add(B(.34,.08,.18,0x8a7a6a,x,.08,.62));for(let k=0;k<5;k++){const f=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),M([0xe85a8c,0xf2c14e,0xffffff,0xe0283c,0xb07be0][k]));f.position.set(x-.13+k*.065,.19,.62+(k%2?.03:-.03));g.add(f)}}
+  g.add(C(.012,.015,1.25,0xd0d0d0,.78,.08,.55,6));const fl=new THREE.Mesh(new THREE.PlaneGeometry(.24,.16),TM(ctex('roc2',60,40,(x,w,h)=>{x.fillStyle='#d9282e';x.fillRect(0,0,w,h);x.fillStyle='#1f3f9f';x.fillRect(0,0,w/2,h/2);x.fillStyle='#fff';x.beginPath();x.arc(w/4,h/4,5,0,7);x.fill()}),{side:THREE.DoubleSide}));fl.position.set(.9,1.24,.55);g.add(fl);
+  g.add(C(.01,.01,.5,0x333333,-.75,.08,.6,5),B(.14,.1,.02,0xffffff,-.75,.5,.6));
+  for(const x of[-.55,.55])g.add(blobTree(.55,x>0?1:2).translateX(x*1.35).translateZ(.2));
+  return g},
  stall:()=>{const g=new THREE.Group();const a=snackTent();a.position.set(-.45,0,-.2);const b=tent(0xe85a8c);b.position.set(.45,0,-.2);b.add(B(.4,.12,.16,0xf6efe6));g.add(a,b);for(let i=0;i<5;i++)g.add(C(.07,.08,.12,0xc9a573,-.2+i*.16,0,.35+(i%2)*.1,7));const sg=B(.5,.14,.03,0xfff4e0,0,.5,-.6);g.add(sg,C(.012,.012,.5,0x8a6a4a,-.2,0,-.6,5),C(.012,.012,.5,0x8a6a4a,.2,0,-.6,5));return g},
  park:()=>{const g=new THREE.Group();g.add(B(.7,.05,.7,0xd8cdbd,-.45,0,-.2));for(const[x,z]of[[-.72,-.47],[-.18,-.47],[-.72,.07],[-.18,.07]])g.add(C(.025,.025,.4,0xb93a2c,x,.05,z,6));g.add(P4(.55,.24,0xe8773a,-.45,.45,-.2));
   // 八人大轎
