@@ -398,6 +398,21 @@ body.rs-alt #stage{right:0!important}body.rs-alt #labels{display:none!important}
 .pkit .ico{position:absolute;left:50%;top:50%;display:block;pointer-events:none}.pkit .ico svg{width:100%;height:100%;padding:8%;box-sizing:border-box;filter:drop-shadow(0 2px 1.5px #0003)}
 .pkit>b small{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);background:#ffffffd9;border-radius:6px;padding:0 4px;font-size:max(8.5px,calc(var(--cs)*.17))!important;color:#5a3a26;font-weight:800}
 .pkit.tr>b small{display:none}
+.htscene{position:relative;width:min(94vw,440px);flex:1;max-height:min(60vh,520px);min-height:300px;border-radius:22px;overflow:hidden;box-shadow:0 8px 22px #3a201830;--heat:1}
+.htscene .sky{position:absolute;inset:0;background:linear-gradient(#ffd27a,#ffe9b8 45%,#f3d2a0 62%);transition:background .8s}
+.htscene .sunb{position:absolute;right:8%;top:5%;font-size:54px;filter:drop-shadow(0 0 18px #ffb000);transition:opacity .6s;animation:htSun 3s ease-in-out infinite}@keyframes htSun{50%{transform:scale(1.08) rotate(10deg)}}
+.htscene .road{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#8f8f8f,#6f6f6f);transition:background .8s}.htscene .road::after{content:'';position:absolute;left:0;right:0;top:46%;height:6px;background:repeating-linear-gradient(90deg,#f6f1e4 0 40px,transparent 40px 70px);transition:opacity .6s}
+.htscene .heatw{position:absolute;left:0;right:0;bottom:30%;height:12%;background:repeating-linear-gradient(90deg,#fff0 0 14px,#fff5 14px 16px);filter:blur(2px);animation:htHaze 1.2s ease-in-out infinite alternate;transition:opacity .6s}@keyframes htHaze{to{transform:translateY(-6px) skewX(6deg)}}
+.htscene .tree{position:absolute;left:-12%;right:-12%;top:-30%;height:58%;background:radial-gradient(circle at 20% 70%,#3f8a4a 0 22%,transparent 23%),radial-gradient(circle at 45% 60%,#4f9a55 0 26%,transparent 27%),radial-gradient(circle at 72% 72%,#3a7f44 0 23%,transparent 24%),radial-gradient(circle at 92% 58%,#4a9150 0 20%,transparent 21%);opacity:0;transform:translateY(-30%);transition:all .8s}
+.htscene .wind{position:absolute;inset:0;opacity:0;transition:opacity .8s}.htscene .wind i{position:absolute;height:3px;width:70px;border-radius:3px;background:#fffb;animation:htWind 2.2s linear infinite}.htscene .wind i:nth-child(1){top:34%;animation-delay:0s}.htscene .wind i:nth-child(2){top:52%;animation-delay:.7s}.htscene .wind i:nth-child(3){top:66%;animation-delay:1.4s}@keyframes htWind{from{left:-20%}to{left:110%}}
+.htscene.shade .sky{background:linear-gradient(#bfe2d0,#dff1e6 50%,#cfe6c8 62%)}.htscene.shade .road{background:linear-gradient(#a9cf8f,#8fbf78)}.htscene.shade .road::after,.htscene.shade .heatw,.htscene.shade .sunb{opacity:0}.htscene.shade .tree{opacity:1;transform:none}.htscene.shade .wind{opacity:1}
+.htscene.moving .bodyfig{transform:translateX(-50%) translateX(-120%);opacity:0}
+.htscene .place{position:absolute;left:10px;top:10px;background:#fffd;border-radius:10px;padding:3px 10px;font:800 13px "Noto Sans TC";color:#3a2018;z-index:3}
+.htscene .bodyfig{position:absolute!important;left:50%;bottom:4%;height:86%!important;aspect-ratio:593/640!important;transform:translateX(-50%);transition:transform .45s,opacity .45s}
+.htscene .abo{width:100%;height:100%;object-fit:contain;display:block;filter:sepia(calc(var(--heat)*.45)) saturate(calc(1 + var(--heat)*.9)) hue-rotate(calc(var(--heat)*-12deg)) drop-shadow(0 6px 6px #0004);user-select:none}
+.htscene .swt{position:absolute;inset:0;width:100%;height:100%;opacity:var(--heat);pointer-events:none}
+.htscene .steam{position:absolute;left:30%;right:30%;top:2%;height:16%;opacity:var(--heat);pointer-events:none}.htscene .steam i{position:absolute;bottom:0;width:6px;height:26px;border-radius:6px;background:#fff8;filter:blur(2px);animation:htSteam 1.6s ease-in infinite}.htscene .steam i:nth-child(1){left:20%}.htscene .steam i:nth-child(2){left:50%;animation-delay:.5s}.htscene .steam i:nth-child(3){left:80%;animation-delay:1s}@keyframes htSteam{from{transform:translateY(10px);opacity:0}40%{opacity:1}to{transform:translateY(-24px);opacity:0}}
+.htscene .bodyfig.loose::after{content:'👕 已鬆開';position:absolute;left:50%;top:52%;transform:translateX(-50%);background:#fffe;border-radius:8px;padding:1px 6px;font:800 11px "Noto Sans TC";color:#2f9a5a;white-space:nowrap}
 #tools .rbtn{background:linear-gradient(120deg,#7fd6b0,#2f9a7a);color:#fff;box-shadow:0 6px 18px #2f9a7a55}
 </style>
 <div id="rescue" role="dialog" aria-label="醫護團救護小遊戲"><button class="rx" id="rsX" aria-label="關閉">✕</button><div id="rsBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
@@ -673,54 +688,18 @@ function clPlay(){stop2();T2={};const sc=CALL[Math.floor(Math.random()*CALL.leng
  setTimeout(ask,400)}
 
 // ── 5 中暑降溫
-const HT_FIG=`<svg viewBox="0 0 300 600" xmlns="http://www.w3.org/2000/svg"><defs>
-<linearGradient id="hsk" x1="0" x2="1"><stop offset="0" stop-color="#c98b65"/><stop offset=".35" stop-color="#e9b48e"/><stop offset=".65" stop-color="#eebb96"/><stop offset="1" stop-color="#c48462"/></linearGradient>
-<radialGradient id="hfc" cx="45%" cy="40%" r="62%"><stop offset="0" stop-color="#f3c4a0"/><stop offset=".75" stop-color="#e2a57e"/><stop offset="1" stop-color="#c88a64"/></radialGradient>
-<linearGradient id="hsh" x1="0" x2="1"><stop offset="0" stop-color="#d8dde4"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd3db"/></linearGradient>
-<linearGradient id="hpt" x1="0" x2="1"><stop offset="0" stop-color="#8f7a58"/><stop offset=".5" stop-color="#b8a07a"/><stop offset="1" stop-color="#857050"/></linearGradient>
-<radialGradient id="hred" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff3a2a" stop-opacity=".85"/><stop offset="1" stop-color="#ff3a2a" stop-opacity="0"/></radialGradient>
-<filter id="hbl"><feGaussianBlur stdDeviation="3"/></filter></defs>
-<ellipse cx="150" cy="590" rx="70" ry="8" fill="#3a2018" opacity=".15" filter="url(#hbl)"/>
-<!-- 腿 -->
-<path d="M112 368C110 420 114 470 118 520C120 548 118 566 116 578L142 578C142 560 142 540 144 520C148 470 150 420 150 380Z" fill="url(#hsk)"/>
-<path d="M188 368C190 420 186 470 182 520C180 548 182 566 184 578L158 578C158 560 158 540 156 520C152 470 150 420 150 380Z" fill="url(#hsk)"/>
-<path d="M126 452C130 458 136 458 140 452M160 452C164 458 170 458 174 452" stroke="#b77a55" stroke-width="1.5" fill="none" opacity=".6"/>
-<path d="M108 576C104 586 112 592 128 592C140 592 146 588 144 578ZM192 576C196 586 188 592 172 592C160 592 154 588 156 578Z" fill="#3a4a6a"/>
-<!-- 手臂 -->
-<path d="M100 132C86 140 80 170 76 210C72 250 66 290 62 330C60 342 58 352 60 360L76 360C78 346 80 336 84 324C92 290 98 250 104 214C108 190 112 168 116 150Z" fill="url(#hsk)"/>
-<path d="M200 132C214 140 220 170 224 210C228 250 234 290 238 330C240 342 242 352 240 360L224 360C222 346 220 336 216 324C208 290 202 250 196 214C192 190 188 168 184 150Z" fill="url(#hsk)"/>
-<path d="M58 356C52 368 54 384 62 390C70 394 78 388 80 376C82 368 78 360 76 358ZM242 356C248 368 246 384 238 390C230 394 222 388 220 376C218 368 222 360 224 358Z" fill="url(#hfc)" stroke="#b77a55" stroke-width="1"/>
-<!-- 軀幹（背心） -->
-<path d="M100 132C112 124 128 120 150 120C172 120 188 124 200 132C196 150 190 162 188 176C186 230 190 290 192 312L108 312C110 290 114 230 112 176C110 162 104 150 100 132Z" fill="url(#hsk)"/>
-<path id="htShirt" d="M112 176C114 156 120 138 128 126L136 126C138 146 144 156 150 156C156 156 162 146 164 126L172 126C180 138 186 156 188 176C186 230 190 290 192 316L108 316C110 290 114 230 112 176Z" fill="url(#hsh)" stroke="#b9c0ca" stroke-width="1"/>
-<path d="M120 200C130 212 170 212 180 200" stroke="#d8dde4" stroke-width="2" fill="none"/>
-<!-- 短褲 -->
-<path d="M106 308L194 308C196 330 198 350 196 376L156 380L150 350L144 380L104 376C102 350 104 330 106 308Z" fill="url(#hpt)" stroke="#6e5a3c" stroke-width="1.2"/>
-<path d="M106 316H194" stroke="#6e5a3c" stroke-width="3"/>
-<!-- 脖子、頭 -->
-<path d="M136 92L136 122C142 128 158 128 164 122L164 92Z" fill="url(#hsk)"/>
-<path d="M136 112C144 118 156 118 164 112" stroke="#b77a55" stroke-width="1.2" fill="none" opacity=".6"/>
-<ellipse cx="118" cy="66" rx="6" ry="11" fill="#d99c76"/><ellipse cx="182" cy="66" rx="6" ry="11" fill="#d99c76"/>
-<ellipse cx="150" cy="62" rx="31" ry="38" fill="url(#hfc)"/>
-<path d="M119 56C116 30 130 20 150 20C172 20 186 32 181 58C178 44 170 36 160 34C150 40 132 42 122 40C120 46 119 52 119 56Z" fill="#2e2a28"/>
-<path d="M132 56C137 53 142 53 146 56M154 56C158 53 163 53 168 56" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round" transform="rotate(4 139 55)"/>
-<path d="M133 64C137 66 141 66 144 64M156 64C159 66 163 66 167 64" stroke="#3a2a22" stroke-width="2" fill="none" stroke-linecap="round"/>
-<path d="M150 64C149 72 147 76 148 78C150 80 153 79 154 77" stroke="#b77a55" stroke-width="1.6" fill="none"/>
-<ellipse cx="150" cy="88" rx="6" ry="3.2" fill="#8a3a32"/>
-<g class="flush" style="opacity:var(--heat,1)"><ellipse cx="134" cy="76" rx="10" ry="6" fill="url(#hred)"/><ellipse cx="166" cy="76" rx="10" ry="6" fill="url(#hred)"/><ellipse cx="150" cy="44" rx="22" ry="7" fill="url(#hred)" opacity=".5"/><ellipse cx="150" cy="108" rx="16" ry="10" fill="url(#hred)" opacity=".5"/></g>
-<g class="sweat" style="opacity:var(--heat,1)" fill="#bfe6ff" stroke="#6ab6e6" stroke-width=".8"><path d="M124 42c-3 5-4 7-4 9a4 4 0 0 0 8 0c0-2-1-4-4-9Z"/><path d="M178 50c-3 5-4 7-4 9a4 4 0 0 0 8 0c0-2-1-4-4-9Z"/><path d="M128 100c-2 4-3 5-3 7a3 3 0 0 0 6 0c0-2-1-3-3-7Z"/></g>
-</svg>`;
-const HT_Z=[{k:'neck',n:'頸部',x:50,y:18.5,r:.11},{k:'armL',n:'左腋下',x:37.5,y:25.5,r:.12},{k:'armR',n:'右腋下',x:62.5,y:25.5,r:.12},{k:'groL',n:'左鼠蹊',x:43,y:57,r:.12},{k:'groR',n:'右鼠蹊',x:57,y:57,r:.12},{k:'head',n:'額頭',x:50,y:7.5,r:.03},{k:'feet',n:'腳底',x:50,y:97,r:0}];
+const HT_FIG=`<img class="abo" src="img/xd4.webp" alt="戴斗笠的阿伯" draggable="false"><svg class="swt" viewBox="0 0 593 640"><g fill="#bfe6ff" stroke="#5aaee0" stroke-width="2"><path d="M218 150c-7 12-9 16-9 21a9 9 0 0 0 18 0c0-5-2-9-9-21Z"/><path d="M380 160c-7 12-9 16-9 21a9 9 0 0 0 18 0c0-5-2-9-9-21Z"/><path d="M236 214c-5 9-7 12-7 16a7 7 0 0 0 14 0c0-4-2-7-7-16Z"/><path d="M362 226c-5 9-7 12-7 16a7 7 0 0 0 14 0c0-4-2-7-7-16Z"/></g><g fill="#ff4a3a" opacity=".45"><ellipse cx="252" cy="196" rx="24" ry="14"/><ellipse cx="348" cy="196" rx="24" ry="14"/></g></svg><div class="steam"><i></i><i></i><i></i></div>`;
+const HT_Z=[{k:'neck',n:'頸部',x:50.6,y:40.5,r:.11},{k:'armL',n:'左腋下',x:35,y:47.5,r:.12},{k:'armR',n:'右腋下',x:66,y:47.5,r:.12},{k:'groL',n:'左鼠蹊',x:44,y:73,r:.12},{k:'groR',n:'右鼠蹊',x:57,y:73,r:.12},{k:'head',n:'額頭',x:50.6,y:22,r:.03},{k:'feet',n:'腳底',x:50.6,y:95,r:0}];
 function htIntro(){gIntro('🥵','中暑降溫','一位香燈腳中暑了，體溫 <b>40.2°C</b>！<br>先<b>移到陰涼處</b>、<b>鬆開衣物</b>，再把冰袋放在最有效的位置，<br>搭配搧風。45 秒內降到 <b>38.5°C</b> 以下就成功！',htPlay)}
 function htPlay(){stop2();T2={};const S={tmp:40.2,shade:false,loose:false,ice:new Set(),bags:4,fan:0,water:false,mis:0};
  BD.innerHTML=`<div class="rs-hd"><span class="t" id="htT">⏱ 45</span><span id="htTmp">🌡️ 40.2°C</span><span id="htB">🧊 × 4</span></div>
- <div class="rs-body"><div class="bodyfig" id="htFig">${HT_FIG}${HT_Z.map(z=>`<button class="zone" data-k="${z.k}" style="left:${z.x}%;top:${z.y}%">＋</button>`).join('')}<div class="sun" id="htSun">☀️</div></div>
+ <div class="rs-body"><div class="htscene" id="htScene"><div class="sky"></div><div class="sunb">☀️</div><div class="tree"></div><div class="wind"><i></i><i></i><i></i></div><div class="road"></div><div class="heatw"></div><div class="place" id="htPlace">🔥 大太陽下的台 1 線</div><div class="bodyfig" id="htFig">${HT_FIG}${HT_Z.map(z=>`<button class="zone" data-k="${z.k}" style="left:${z.x}%;top:${z.y}%">＋</button>`).join('')}</div></div>
  <div class="cfb" id="htFb">先處理環境！</div></div>
  <div class="rs-tools"><button data-a="shade"><i>🌳</i>移到陰涼</button><button data-a="loose"><i>👕</i>鬆開衣物</button><button data-a="fan"><i>💨</i>搧風（連點）</button><button data-a="water"><i>💧</i>小口喝水</button><button data-a="hot"><i>☕</i>喝熱茶</button><button data-a="run"><i>🏃</i>繼續趕路</button></div>`;
  const fb=t=>document.getElementById('htFb').innerHTML=t;
  BD.querySelectorAll('.rs-tools button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-  if(a==='shade'&&!S.shade){S.shade=true;document.getElementById('htSun').style.opacity=0;fb('✅ 移到陰涼處了');beep(700)}
-  else if(a==='loose'&&!S.loose){S.loose=true;document.getElementById('htShirt').setAttribute('opacity','.25');fb('✅ 衣物鬆開，散熱比較快');beep(700)}
+  if(a==='shade'&&!S.shade){S.shade=true;const sc=document.getElementById('htScene');sc.classList.add('moving');setTimeout(()=>{sc.classList.remove('moving');sc.classList.add('shade');document.getElementById('htPlace').textContent='🌳 樹蔭下、通風的騎樓旁'},450);fb('✅ 扶到樹蔭下通風的地方了');beep(700)}
+  else if(a==='loose'&&!S.loose){S.loose=true;document.getElementById('htFig').classList.add('loose');fb('✅ 衣物鬆開，散熱比較快');beep(700)}
   else if(a==='fan'){S.fan=Math.min(1,S.fan+.18);b.classList.remove('pr');void b.offsetWidth;b.classList.add('pr')}
   else if(a==='water'&&!S.water){S.water=true;S.tmp-=.1;fb('✅ 他還清醒，可以小口喝水');beep(700)}
   else if(a==='hot'||a==='run'){S.mis++;S.tmp+=.3;fb(a==='hot'?'❌ 熱飲會讓體溫更高':'❌ 中暑要休息，不能繼續走');beep(180,.2)}});
@@ -728,7 +707,7 @@ function htPlay(){stop2();T2={};const S={tmp:40.2,shade:false,loose:false,ice:ne
   else{if(S.bags<=0){fb('冰袋用完了，先拿起放錯的');return}if(!S.shade){fb('⚠️ 先移到陰涼處，冰袋才有用');S.mis++;beep(200,.12);return}S.ice.add(k);S.bags--;z.textContent='🧊';z.classList.add('on');fb(Z.r>=.1?'✅ '+Z.n+'有大血管，降溫最有效':Z.r>0?'🤏 '+Z.n+'效果比較小':'❌ 腳底冰敷沒什麼用');Z.r>=.1?beep(760):beep(300,.1)}
   document.getElementById('htB').textContent='🧊 × '+S.bags});
  let lt=performance.now();T2.tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;let d=S.shade?0:.012;if(S.shade){d-=.004;if(S.loose)d-=.006;S.ice.forEach(k=>d-=HT_Z.find(z=>z.k===k).r*.12);d-=S.fan*.03}S.fan=Math.max(0,S.fan-dt*.5);S.tmp=Math.max(36.8,S.tmp+d*dt*3);
-  const e=document.getElementById('htTmp');if(e){e.textContent='🌡️ '+S.tmp.toFixed(1)+'°C';const fg=document.getElementById('htFig');if(fg)fg.style.setProperty('--heat',Math.max(0,Math.min(1,(S.tmp-37.6)/2.6)).toFixed(2));e.style.color=S.tmp<=38.5?'#2f9a5a':S.tmp>=40?'#c8202a':''}if(S.tmp<=38.5)T2.pen=999};
+  const e=document.getElementById('htTmp');if(e){e.textContent='🌡️ '+S.tmp.toFixed(1)+'°C';const fg=document.getElementById('htScene');if(fg)fg.style.setProperty('--heat',Math.max(0,Math.min(1,(S.tmp-37.6)/2.6)).toFixed(2));e.style.color=S.tmp<=38.5?'#2f9a5a':S.tmp>=40?'#c8202a':''}if(S.tmp<=38.5)T2.pen=999};
  const get=timer(45,'htT',()=>{const ok=S.tmp<=38.5,tl=Math.max(0,Math.round(get())),score=Math.max(0,(ok?600+tl*20:Math.round((40.2-S.tmp)*300))-S.mis*60);endScreen({key:'htBest',icon:ok?'😮‍💨':'🥵',head:ok?`降到 ${S.tmp.toFixed(1)}°C，成功！`:`還有 ${S.tmp.toFixed(1)}°C，送醫院！`,score,name:'中暑降溫',title:tier(score,[[1300,'降溫大師'],[900,'冷靜救護'],[500,'有點慢'],[0,'再練習']]),stats:ok?`剩 <b>${tl}</b> 秒完成・失誤 <b>${S.mis}</b> 次`:`失誤 <b>${S.mis}</b> 次`,
   tips:'🌳 第一步：移到陰涼、通風的地方<br>👕 鬆開衣物、脫掉帽子外套<br>🧊 冰敷<b>頸部、腋下、鼠蹊</b>（大血管經過的地方最有效）<br>🪭 搧風、噴水幫助散熱<br>💧 意識清楚才小口喝水；意識不清立刻打 119<br>❌ 不要喝熱飲、不要繼續趕路',again:htIntro})})}
 
