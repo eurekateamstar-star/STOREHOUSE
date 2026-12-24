@@ -434,22 +434,26 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
  const fr=(w,h,px,py,pz,ry)=>{const t=ft.clone();t.needsUpdate=true;t.repeat.set(w/.12,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.6}));m.position.set(px,py,pz);m.rotation.y=ry;g.add(m)};
  for(const[w,px,pz,ry,a,b]of[[vz*2,vx+.003,0,Math.PI/2,0,0],[vz*2,-vx-.003,0,-Math.PI/2,0,0],[vx*2,0,vz+.003,0,0,0],[vx*2,0,-vz-.003,Math.PI,0,0]])fr(w,.05,px,v0-.022,pz,ry);
  for(const[w,px,pz,ry]of[[hz*2,hx+.003,0,Math.PI/2],[hz*2,-hx-.003,0,-Math.PI/2],[hx*2,0,hz+.003,0],[hx*2,0,-hz-.003,Math.PI]])fr(w,.035,px,b0-.012,pz,ry);
- // pink satin roof: draped cloth with sag between ribs + rolled corners
- const rh=.105,rt=v0+vh+rh,ex=.012;
- const sc=document.createElement('canvas');sc.width=256;sc.height=256;{const x=sc.getContext('2d');x.fillStyle='#f37cb4';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle=`rgba(255,235,245,${.05+Math.random()*.05})`;x.fillRect(0,i,256,1);x.fillStyle=`rgba(255,235,245,${.04+Math.random()*.04})`;x.fillRect(i,0,1,256)}}
- const st=new THREE.CanvasTexture(sc);st.wrapS=st.wrapT=THREE.RepeatWrapping;
- const SAT=new THREE.MeshPhysicalMaterial({color:0xffffff,map:st,roughness:.72,metalness:0,sheen:new THREE.Color(0xffd0e6),side:THREE.DoubleSide,emissive:0x5a1030,emissiveIntensity:.25});
- {const N=28,pos=[],uv=[],idx=[],AX=vx+ex,AZ=vz+ex,TP=.05;
-  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const u=i/N*2-1,w=j/N*2-1,m=Math.max(Math.abs(u),Math.abs(w));
-   const s=TP/AX+(1-TP/AX)*m;// shrink toward top
-   const ridge=1-Math.min(1,Math.abs(Math.abs(u)-Math.abs(w))*1.6);
-   let y=rh*(1-Math.pow(m,1.8))+.004;y+=.006*Math.sin(Math.PI*m)*(ridge-.5);y=Math.max(y,.004);y+=.004*Math.sin(m*Math.PI*3)*(1-ridge)*Math.sin(Math.PI*m);
-   const R=m>0?s/m:0;pos.push(u*R*AX,y,w*R*AZ);uv.push(u*1.5+.5,w*1.5+.5)}
+ // pink satin roof: loose silk cloth, slightly translucent over a dark-red lining
+ const rh=.095,rt=v0+vh+rh,ex=.012;
+ const sc=document.createElement('canvas');sc.width=512;sc.height=512;{const x=sc.getContext('2d');x.fillStyle='#e65a9e';x.fillRect(0,0,512,512);
+  for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,w=.004+Math.random()*.02;x.beginPath();x.moveTo(256,256);x.arc(256,256,400,a,a+w);x.closePath();x.fillStyle=`rgba(${Math.random()<.5?'255,190,225':'150,20,80'},${.06+Math.random()*.1})`;x.fill()}
+  for(let i=0;i<512;i+=2){x.fillStyle=`rgba(255,230,245,${.03+Math.random()*.03})`;x.fillRect(0,i,512,1)}}
+ const st=new THREE.CanvasTexture(sc);
+ const SAT=new THREE.MeshPhysicalMaterial({color:0xffffff,map:st,roughness:.42,metalness:0,sheen:new THREE.Color(0xffc0e0),transparent:true,opacity:.84,side:THREE.DoubleSide,emissive:0x400820,emissiveIntensity:.2});
+ {const N=40,pos=[],uv=[],idx=[],AX=vx+ex,AZ=vz+ex,TP=.05;
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const u=i/N*2-1,w=j/N*2-1,m=Math.max(Math.abs(u),Math.abs(w)),ang=Math.atan2(w,u);
+   const s=TP/AX+(1-TP/AX)*m;
+   const ridge=1-Math.min(1,Math.abs(Math.abs(u)-Math.abs(w))*1.6),sp=Math.sin(Math.PI*m);
+   let y=rh*(1-Math.pow(m,1.6))+.004;y+=.006*sp*(ridge-.55);
+   y+=.0028*Math.sin(ang*22+m*4)*Math.pow(sp,1.2)*(1-ridge)+.0012*Math.sin(m*38+ang*7)*sp;y=Math.max(y,.003);
+   const R=m>0?s/m:0;pos.push(u*R*AX,y,w*R*AZ);uv.push(u*.5+.5,w*.5+.5)}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.push(a,c,b,b,c,d)}
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
-  const ro=new THREE.Mesh(rg,SAT);ro.position.y=v0+vh;ro.renderOrder=2;g.add(ro);const ln=new THREE.Mesh(new THREE.PlaneGeometry(AX*2,AZ*2),new THREE.MeshStandardMaterial({color:0xd24a8c,roughness:.9}));ln.rotation.x=-Math.PI/2;ln.position.y=v0+vh+.001;g.add(ln)}
+  const ln=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x8c1830,roughness:.9,side:THREE.DoubleSide}));ln.position.y=v0+vh-.004;ln.scale.set(.975,.93,.975);g.add(ln);
+  const ro=new THREE.Mesh(rg,SAT);ro.position.y=v0+vh;ro.renderOrder=2;g.add(ro)}
  // rolled hem along roof edge
- {const HM=new THREE.MeshPhysicalMaterial({color:0xf266aa,roughness:.75,sheen:new THREE.Color(0xffd0e6)});const AX=vx+ex,AZ=vz+ex;
+ {const HM=new THREE.MeshPhysicalMaterial({color:0xe0559a,roughness:.75,sheen:new THREE.Color(0xffd0e6)});const AX=vx+ex,AZ=vz+ex;
   for(const[len,px,pz,rz]of[[AX*2,0,AZ,1],[AX*2,0,-AZ,1],[AZ*2,AX,0,0],[AZ*2,-AX,0,0]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,len,10),HM);c.rotation.set(rz?0:Math.PI/2,0,rz?Math.PI/2:0);c.position.set(px,v0+vh+.002,pz);g.add(c)}
   // corners: cloth rolled up into puffs
   for(const sx of[-1,1])for(const sz of[-1,1]){const cg=new THREE.Group();cg.position.set(sx*AX,v0+vh+.008,sz*AZ);cg.rotation.y=Math.atan2(sx,sz);
@@ -459,7 +463,7 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
  // top cap + lion
  const cap=new THREE.Mesh(new THREE.BoxGeometry(.074,.012,.06),M({color:0xa82a22,roughness:.55}));cap.position.y=rt+.006;g.add(cap);
  // four thin lines from corners to top
- {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-Math.pow(m,1.8))+.004+.006*Math.sin(Math.PI*m)*.5+.003,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.037,rt+.008,sz*.03));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
+ {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-Math.pow(m,1.6))+.004+.006*Math.sin(Math.PI*m)*.45+.0035,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.037,rt+.008,sz*.03));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
  const ls=new THREE.Mesh(new THREE.PlaneGeometry(.08,.0655),new THREE.MeshBasicMaterial({map:L(SMALL_LION),transparent:true,alphaTest:.4,side:THREE.DoubleSide}));ls.position.y=rt+.012+.0328;{const _v=new THREE.Vector3();ls.onBeforeRender=(r,s,cam)=>{_v.setFromMatrixPosition(cam.matrixWorld);ls.parent.worldToLocal(_v);ls.rotation.set(0,Math.atan2(_v.x,_v.z),0);ls.scale.x=_v.x>=0?1:-1;ls.updateMatrixWorld()}}g.add(ls);
 
  // big yellow tassels at valance corners
