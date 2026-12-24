@@ -460,7 +460,18 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
  const cap2=new THREE.Mesh(new THREE.BoxGeometry(.06,.008,.06),M({color:0xe8b23a,roughness:.3,metalness:.6}));cap2.position.y=rt+.014;g.add(cap2);
  // four thin lines from corners to top
  {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.93,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-m)+.004+.012*Math.sin(Math.PI*m)*.7+.004,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.03,rt+.022,sz*.022),new THREE.Vector3(sx*.022,rt+.027,sz*.014));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
- const ls=new THREE.Mesh(new THREE.PlaneGeometry(.1,.083),new THREE.MeshBasicMaterial({map:L(T.lion),transparent:true,alphaTest:.3,side:THREE.DoubleSide}));ls.position.y=rt+.012+.0415;const _v=new THREE.Vector3();ls.onBeforeRender=(r,s,cam)=>{_v.setFromMatrixPosition(cam.matrixWorld);ls.parent.worldToLocal(_v);ls.rotation.set(0,Math.atan2(_v.x-ls.position.x,_v.z-ls.position.z),0);ls.updateMatrixWorld()};g.add(ls);
+ const ls=new THREE.Group();{const GM=new THREE.MeshStandardMaterial({color:0xffc93c,metalness:.25,roughness:.3,emissive:0x8a5a00,emissiveIntensity:.45}),DK=new THREE.MeshStandardMaterial({color:0x3a1a08,roughness:.5}),RD=new THREE.MeshStandardMaterial({color:0xd8202a,roughness:.6});
+ const S=(r,x,y,z,sx=1,sy=1,sz=1,m=GM)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);ls.add(o);return o};
+ S(.02,0,.022,-.006,1,.95,1.25);S(.016,0,.03,.012,1,1.1,.9);
+ for(const s of[-1,1]){S(.013,s*.014,.015,-.016,.9,1,1.1);const l=new THREE.Mesh(new THREE.CylinderGeometry(.0055,.0065,.022,8),GM);l.position.set(s*.009,.011,.02);ls.add(l);S(.0065,s*.009,.003,.024,1,.6,1.3);S(.0065,s*.017,.004,-.004,1.1,.6,1.4)}
+ S(.021,0,.056,.016);// head
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;S(.008,Math.cos(a)*.021,.056+Math.sin(a)*.021,.006)}// mane curls
+ S(.011,0,.05,.034,1.25,.85,.9);S(.0035,0,.053,.044,1,1,1,DK);// muzzle+nose
+ for(const s of[-1,1]){S(.0045,s*.009,.064,.033,1,1,.6,DK);S(.006,s*.016,.075,.012,1,1.2,.7)}// eyes, ears
+ S(.0055,0,.044,.035,1.6,.6,.8,RD);// mouth
+ const tl=new THREE.Mesh(new THREE.TorusGeometry(.011,.004,6,12,Math.PI*1.4),GM);tl.position.set(0,.036,-.03);tl.rotation.y=Math.PI/2;ls.add(tl);
+ const rp=new THREE.Mesh(new THREE.TorusGeometry(.018,.0025,6,20),RD);rp.rotation.x=Math.PI/2;rp.position.y=.006;ls.add(rp);
+ ls.scale.setScalar(1.05);ls.position.y=rt+.018;ls.traverse(o=>{if(o.isMesh)o.castShadow=true})}g.add(ls);
 
  // big yellow tassels at valance corners
  for(const sx of[-1,1])for(const sz of[-1,1]){const tg=new THREE.Group();tg.position.set(sx*(vx+.006),v0-.01,sz*(vz+.006));
