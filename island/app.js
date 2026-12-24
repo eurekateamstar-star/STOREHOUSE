@@ -457,10 +457,10 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
    const r2=new THREE.Mesh(new THREE.SphereGeometry(.014,12,10),HM);r2.scale.set(1,.8,1.3);r2.position.set(0,.01,.006);cg.add(r2);
    const r3=new THREE.Mesh(new THREE.TorusGeometry(.009,.006,8,14),HM);r3.rotation.x=Math.PI/2;r3.position.set(0,.022,.004);cg.add(r3);g.add(cg)}}
  // top cap + lion
- const cap=new THREE.Mesh(new THREE.BoxGeometry(.1,.014,.08),M({color:0xa82a22,roughness:.55}));cap.position.y=rt+.007;g.add(cap);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.074,.012,.06),M({color:0xa82a22,roughness:.55}));cap.position.y=rt+.006;g.add(cap);
  // four thin lines from corners to top
- {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-m)+.004+.012*Math.sin(Math.PI*m)*.7+.004,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.05,rt+.009,sz*.04));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
- const ls=new THREE.Mesh(new THREE.PlaneGeometry(.11,.09),new THREE.MeshBasicMaterial({map:L(SMALL_LION),transparent:true,alphaTest:.4,side:THREE.DoubleSide}));ls.position.y=rt+.014+.045;{const _v=new THREE.Vector3();ls.onBeforeRender=(r,s,cam)=>{_v.setFromMatrixPosition(cam.matrixWorld);ls.parent.worldToLocal(_v);ls.rotation.set(0,Math.atan2(_v.x,_v.z),0);ls.scale.x=_v.x>=0?1:-1;ls.updateMatrixWorld()}}g.add(ls);
+ {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-m)+.004+.012*Math.sin(Math.PI*m)*.7+.004,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.037,rt+.008,sz*.03));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
+ const ls=new THREE.Mesh(new THREE.PlaneGeometry(.08,.0655),new THREE.MeshBasicMaterial({map:L(SMALL_LION),transparent:true,alphaTest:.4,side:THREE.DoubleSide}));ls.position.y=rt+.012+.0328;{const _v=new THREE.Vector3();ls.onBeforeRender=(r,s,cam)=>{_v.setFromMatrixPosition(cam.matrixWorld);ls.parent.worldToLocal(_v);ls.rotation.set(0,Math.atan2(_v.x,_v.z),0);ls.scale.x=_v.x>=0?1:-1;ls.updateMatrixWorld()}}g.add(ls);
 
  // big yellow tassels at valance corners
  for(const sx of[-1,1])for(const sz of[-1,1]){const tg=new THREE.Group();tg.position.set(sx*(vx+.006),v0-.01,sz*(vz+.006));
