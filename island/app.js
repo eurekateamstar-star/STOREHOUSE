@@ -435,7 +435,7 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
  for(const[w,px,pz,ry,a,b]of[[vz*2,vx+.003,0,Math.PI/2,0,0],[vz*2,-vx-.003,0,-Math.PI/2,0,0],[vx*2,0,vz+.003,0,0,0],[vx*2,0,-vz-.003,Math.PI,0,0]])fr(w,.05,px,v0-.022,pz,ry);
  for(const[w,px,pz,ry]of[[hz*2,hx+.003,0,Math.PI/2],[hz*2,-hx-.003,0,-Math.PI/2],[hx*2,0,hz+.003,0],[hx*2,0,-hz-.003,Math.PI]])fr(w,.035,px,b0-.012,pz,ry);
  // pink satin roof: draped cloth with sag between ribs + rolled corners
- const rh=.07,rt=v0+vh+rh,ex=.012;
+ const rh=.105,rt=v0+vh+rh,ex=.012;
  const sc=document.createElement('canvas');sc.width=256;sc.height=256;{const x=sc.getContext('2d');x.fillStyle='#f37cb4';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle=`rgba(255,235,245,${.05+Math.random()*.05})`;x.fillRect(0,i,256,1);x.fillStyle=`rgba(255,235,245,${.04+Math.random()*.04})`;x.fillRect(i,0,1,256)}}
  const st=new THREE.CanvasTexture(sc);st.wrapS=st.wrapT=THREE.RepeatWrapping;
  const SAT=new THREE.MeshPhysicalMaterial({color:0xffffff,map:st,roughness:.72,metalness:0,sheen:new THREE.Color(0xffd0e6),side:THREE.DoubleSide,emissive:0x5a1030,emissiveIntensity:.25});
@@ -443,7 +443,7 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const u=i/N*2-1,w=j/N*2-1,m=Math.max(Math.abs(u),Math.abs(w));
    const s=TP/AX+(1-TP/AX)*m;// shrink toward top
    const ridge=1-Math.min(1,Math.abs(Math.abs(u)-Math.abs(w))*1.6);
-   let y=rh*(1-m)+.004;y+=.012*Math.sin(Math.PI*m)*(ridge-.3);y=Math.max(y,.004);y+=.004*Math.sin(m*Math.PI*3)*(1-ridge)*Math.sin(Math.PI*m);
+   let y=rh*(1-Math.pow(m,1.8))+.004;y+=.006*Math.sin(Math.PI*m)*(ridge-.5);y=Math.max(y,.004);y+=.004*Math.sin(m*Math.PI*3)*(1-ridge)*Math.sin(Math.PI*m);
    const R=m>0?s/m:0;pos.push(u*R*AX,y,w*R*AZ);uv.push(u*1.5+.5,w*1.5+.5)}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.push(a,c,b,b,c,d)}
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
@@ -459,7 +459,7 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
  // top cap + lion
  const cap=new THREE.Mesh(new THREE.BoxGeometry(.074,.012,.06),M({color:0xa82a22,roughness:.55}));cap.position.y=rt+.006;g.add(cap);
  // four thin lines from corners to top
- {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-m)+.004+.012*Math.sin(Math.PI*m)*.7+.004,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.037,rt+.008,sz*.03));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
+ {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-Math.pow(m,1.8))+.004+.006*Math.sin(Math.PI*m)*.5+.003,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.037,rt+.008,sz*.03));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
  const ls=new THREE.Mesh(new THREE.PlaneGeometry(.08,.0655),new THREE.MeshBasicMaterial({map:L(SMALL_LION),transparent:true,alphaTest:.4,side:THREE.DoubleSide}));ls.position.y=rt+.012+.0328;{const _v=new THREE.Vector3();ls.onBeforeRender=(r,s,cam)=>{_v.setFromMatrixPosition(cam.matrixWorld);ls.parent.worldToLocal(_v);ls.rotation.set(0,Math.atan2(_v.x,_v.z),0);ls.scale.x=_v.x>=0?1:-1;ls.updateMatrixWorld()}}g.add(ls);
 
  // big yellow tassels at valance corners
