@@ -373,21 +373,22 @@ function mkPalq(D){const buf=t=>{const b=atob(t),u=new Uint8Array(b.length);for(
  for(let i=0;i<qp.length;i++)pp[i]=qp[i]*D.q;for(let i=0;i<qu.length;i++)uu[i]=qu[i]/65535;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pp,3));geo.setAttribute('uv',new THREE.BufferAttribute(uu,2));geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf(D.idx)),1));geo.computeVertexNormals();
  if(!D._m){const tx=new THREE.TextureLoader().load(D.tex);tx.flipY=false;tx.anisotropy=8;D._m=new THREE.MeshStandardMaterial({map:tx,roughness:.42,metalness:.12,envMap:ENVMAP(),envMapIntensity:.9});D._g=geo}const m=new THREE.Mesh(D._g,D._m);m.castShadow=m.receiveShadow=true;return m}
 function bigRoofCut(m,clip){const g0=m.geometry,pos=g0.attributes.position.array,idx=g0.index.array,keep=[];let hx=0,hz=0;for(let i=0;i<idx.length;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2];const ya=pos[a*3+1],yb=pos[b*3+1],yc=pos[c*3+1];if(Math.max(ya,yb,yc)<=clip)keep.push(a,b,c)}for(let v=0;v<pos.length;v+=3){const y=pos[v+1];if(y>clip-.06&&y<=clip){hx=Math.max(hx,Math.abs(pos[v]));hz=Math.max(hz,Math.abs(pos[v+2]))}}const g=g0.clone();g.setIndex(keep);m.geometry=g;return[hx,hz]}
-function bigRoof(hx,hz,y){const tc=document.createElement('canvas');tc.width=64;tc.height=256;{const x=tc.getContext('2d');x.fillStyle='#d9302a';x.fillRect(0,0,64,256);for(let i=0;i<64;i+=8){x.fillStyle='#b82220';x.fillRect(i,0,3,256)}for(let j=0;j<256;j+=16){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,j,64,3)}}const TT=new THREE.CanvasTexture(tc);TT.wrapS=TT.wrapT=THREE.RepeatWrapping;TT.repeat.set(6,1);const RT=new THREE.MeshStandardMaterial({map:TT,roughness:.5,side:THREE.DoubleSide});const g=new THREE.Group(),RED=new THREE.MeshStandardMaterial({color:0xd9302a,roughness:.5,metalness:.05}),GD=new THREE.MeshStandardMaterial({color:0xf2c14e,roughness:.35,metalness:.45}),GR=new THREE.MeshStandardMaterial({color:0x2f9a6a,roughness:.5});
- const slab=new THREE.Mesh(new THREE.BoxGeometry(hx*2+.08,.035,hz*2+.08),GD);slab.position.y=y+.017;g.add(slab);
- const band=new THREE.Mesh(new THREE.BoxGeometry(hx*2+.02,.05,hz*2+.02),RED);band.position.y=y+.06;g.add(band);
- const tier=(R,h,y0,mat)=>{const pr=[[1.18,0],[1.0,.18*h],[.72,.45*h],[.42,.75*h],[.12,h]].map(([r,yy])=>new THREE.Vector2(r*R,yy));const L=new THREE.LatheGeometry(pr,4);L.rotateY(Math.PI/4);L.computeVertexNormals();const mm=new THREE.Mesh(L,mat);mm.position.y=y0;mm.scale.set(hx/Math.max(hx,hz),1,hz/Math.max(hx,hz));g.add(mm);return mm};
- const R=Math.max(hx,hz)*1.0;tier(R,.2,y+.085,RT);
- // gold ridges along corners + curled ends
- for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=6;k++){const t=k/6,r=1.18-(1.06)*t,yy=.2*(1-Math.pow(1-t,1.6));pts.push(new THREE.Vector3(sx*hx*r*1.0,y+.09+yy,sz*hz*r*1.0))}const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.012,6,false),GD);g.add(tb);
-  const cu=new THREE.Mesh(new THREE.TorusGeometry(.03,.012,6,10,Math.PI*1.3),GR);cu.position.set(sx*hx*1.2,y+.105,sz*hz*1.2);cu.rotation.y=Math.atan2(sx,sz);cu.rotation.x=-.4;g.add(cu)}
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.05,10),GD);neck.position.y=y+.3;g.add(neck);
- tier(R*.42,.1,y+.31,RT);
- const b1=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),GD);b1.position.y=y+.45;g.add(b1);
- const b2=new THREE.Mesh(new THREE.SphereGeometry(.032,12,8),GD);b2.position.y=y+.52;g.add(b2);
- const sp=new THREE.Mesh(new THREE.ConeGeometry(.014,.06,8),GD);sp.position.y=y+.575;g.add(sp);
+function bigRoof(hx,hz,y){const g=new THREE.Group(),GD=new THREE.MeshStandardMaterial({color:0xf2c14e,roughness:.3,metalness:.55}),RD=new THREE.MeshStandardMaterial({color:0xd42a2a,roughness:.5});
+ const tc=document.createElement('canvas');tc.width=1024;tc.height=256;{const x=tc.getContext('2d');for(let k=0;k<4;k++){const x0=k*256,gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#7fd6a4');gr.addColorStop(.55,'#2f9a64');gr.addColorStop(1,'#1d6e46');x.fillStyle=gr;x.fillRect(x0,0,256,256);x.fillStyle='rgba(255,255,255,.18)';for(let r=0;r<6;r++)x.fillRect(x0+20+r*40,0,6,256);x.beginPath();x.arc(x0+128,150,58,0,7);x.fillStyle='#ffffff';x.fill();x.beginPath();x.arc(x0+128,150,48,0,7);x.fillStyle='#d42a2a';x.fill();x.beginPath();x.arc(x0+112,134,14,0,7);x.fillStyle='rgba(255,255,255,.35)';x.fill();x.fillStyle='#f2c14e';x.fillRect(x0,0,8,256);x.fillRect(x0+248,0,8,256)}}
+ const TX=new THREE.CanvasTexture(tc);const DM=new THREE.MeshStandardMaterial({map:TX,roughness:.35,metalness:.1});
+ const H=.17,prof=[];for(let k=0;k<=12;k++){const a=k/12*Math.PI/2;prof.push(new THREE.Vector2(Math.cos(a),Math.sin(a)))}
+ const L=new THREE.LatheGeometry(prof,64);const P=L.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),yy=P.getY(i),r=Math.hypot(x,z);if(r<1e-6){P.setY(i,yy*H);continue}const th=Math.atan2(z,x),sq=1/Math.pow(Math.pow(Math.abs(Math.cos(th)),4)+Math.pow(Math.abs(Math.sin(th)),4),.25);P.setXYZ(i,x*sq*hx*.8,yy*H,z*sq*hz*.8)}L.computeVertexNormals();
+ const uv=L.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,(uv.getX(i)+.125)%1)}
+ const dome=new THREE.Mesh(L,DM);dome.position.y=y-.01;g.add(dome);
+ const rim=new THREE.Mesh(new THREE.BoxGeometry(hx*1.78,.018,hz*1.78),GD);rim.position.y=y-.005;g.add(rim);
+ const ped=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.035,12),RD);ped.position.y=y+H+.0;g.add(ped);
+ const lion=new THREE.Group();const S=(r,x,yy,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),GD);m.position.set(x,yy,z);m.scale.set(sx,sy,sz);lion.add(m);return m};
+ S(.034,0,.04,-.005,1,.9,1.3);S(.032,0,.085,.028);S(.042,0,.088,.02,1.1,1,.7);S(.014,0,.08,.06,1.3,.8,1);S(.009,-.018,.11,.04);S(.009,.018,.11,.04);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const lg=new THREE.Mesh(new THREE.CylinderGeometry(.009,.011,.04,6),GD);lg.position.set(sx*.02,.015,sz*.025);lion.add(lg)}
+ const tl=new THREE.Mesh(new THREE.TorusGeometry(.02,.007,6,10,Math.PI),GD);tl.position.set(0,.07,-.045);tl.rotation.y=Math.PI/2;lion.add(tl);
+ lion.position.y=y+H+.018;g.add(lion);
  g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g}
-function mkBig(){const g=new THREE.Group(),W=new THREE.MeshStandardMaterial({color:0x9a5a34,roughness:.8}),G=new THREE.MeshStandardMaterial({color:0xf2c14e,roughness:.6});{const pm=mkPalq(PALQ3.big),CL=.6,[hx,hz]=bigRoofCut(pm,CL);g.add(pm);g.add(bigRoof(hx,hz,CL))}
+function mkBig(){const g=new THREE.Group(),W=new THREE.MeshStandardMaterial({color:0x9a5a34,roughness:.8}),G=new THREE.MeshStandardMaterial({color:0xf2c14e,roughness:.6});{const pm=mkPalq(PALQ3.big),CL=.66,[hx,hz]=bigRoofCut(pm,CL);g.add(pm);g.add(bigRoof(hx,hz,CL))}
  for(const x of[-.325,.325]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.7,10),W);p.rotation.x=Math.PI/2;p.position.set(x,.235,0);g.add(p);for(const z of[-.86,.86]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.05,10),G);c.rotation.x=Math.PI/2;c.position.set(x,.235,z);g.add(c)}}
  for(const z of[-.6,.6]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.74,8),W);c.rotation.z=Math.PI/2;c.position.set(0,.262,z);g.add(c)}g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g}
 // ---- chibi people
