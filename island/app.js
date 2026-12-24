@@ -389,7 +389,7 @@ function mkBig(){const T=BIG9,g=new THREE.Group(),L=u=>{const t=new THREE.Textur
  const BFm=M({map:L(T.band_f)}),BSm=M({map:L(T.band_s)});const bd=new THREE.Mesh(new THREE.BoxGeometry(VW,bdh,VD),[BSm,BSm,RED,RED,BFm,BFm]);bd.position.y=vy+bdh/2;g.add(bd);
  const VF=M({map:L(T.vf)}),VS=M({map:L(T.vs)});const pn=new THREE.Mesh(new THREE.BoxGeometry(VW,ph,VD),[VS,VS,RED,RED,VF,VF]);pn.position.y=vy+bdh+ph/2;g.add(pn);
  const lid=new THREE.Mesh(new THREE.BoxGeometry(VW-.01,.01,VD-.01),M({color:0x9e1219,roughness:.8}));lid.position.y=vy+bdh+ph+.066;
- const xh=.07;{const RC=M({color:0xc8161f,roughness:.85,side:THREE.DoubleSide});const ex=new THREE.Mesh(new THREE.BoxGeometry(VW,xh,VD),[RC,RC,new THREE.MeshBasicMaterial({visible:false}),RED,RC,RC]);ex.position.y=vy+bdh+ph+xh/2;g.add(ex)}const ty=vy+bdh+ph+xh;
+ const xh=.12;{const RC=M({color:0xc8161f,roughness:.85,side:THREE.DoubleSide});const ex=new THREE.Mesh(new THREE.BoxGeometry(VW,xh,VD),[RC,RC,new THREE.MeshBasicMaterial({visible:false}),RED,RC,RC]);ex.position.y=vy+bdh+ph+xh/2;g.add(ex)}const ty=vy+bdh+ph+xh;
  for(const[len,px,pz,rot]of[[VW,0,VD/2,1],[VW,0,-VD/2,1],[VD,VW/2,0,0],[VD,-VW/2,0,0]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,len,12),RED);c.rotation.set(rot?0:Math.PI/2,0,rot?Math.PI/2:0);c.position.set(px,ty+.006,pz);g.add(c)}
  for(const sx of[-1,1])for(const sz of[-1,1]){const c=new THREE.Mesh(new THREE.SphereGeometry(.024,12,10),RED);c.position.set(sx*VW/2,ty+.006,sz*VD/2);g.add(c)}
  // gold fringe
@@ -397,11 +397,11 @@ function mkBig(){const T=BIG9,g=new THREE.Group(),L=u=>{const t=new THREE.Textur
  const ft=new THREE.CanvasTexture(fc);ft.wrapS=THREE.RepeatWrapping;const FMf=new THREE.MeshStandardMaterial({map:ft,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.5,metalness:.2});
  for(const[w,px,pz,ry]of[[VW,0,VD/2+.003,0],[VW,0,-VD/2-.003,Math.PI],[VD,VW/2+.003,0,Math.PI/2],[VD,-VW/2-.003,0,-Math.PI/2]]){const m=FMf.clone();m.map=ft.clone();m.map.needsUpdate=true;m.map.repeat.set(w/.45,1);const f=new THREE.Mesh(new THREE.PlaneGeometry(w,.085),m);f.position.set(px,vy-.04,pz);f.rotation.y=ry;g.add(f)}
  // green dome + ropes + lion
- const dc=document.createElement('canvas');dc.width=512;dc.height=128;{const x=dc.getContext('2d');for(let i=0;i<10;i++){const gr=x.createLinearGradient(i*51.2,0,i*51.2+51.2,0);gr.addColorStop(0,'#13895a');gr.addColorStop(.5,'#3fcf8e');gr.addColorStop(1,'#13895a');x.fillStyle=gr;x.fillRect(i*51.2,0,52,128)}for(const cx of[0,128,256,384,512]){x.beginPath();x.ellipse(cx,42,20,24,0,0,Math.PI*2);x.fillStyle='#f4d36a';x.fill();x.beginPath();x.ellipse(cx,42,16,20,0,0,Math.PI*2);x.fillStyle='#d8202a';x.fill()}}
- const dome=new THREE.Mesh(new THREE.SphereGeometry(1,40,14,0,Math.PI*2,0,Math.PI/2),M({map:new THREE.CanvasTexture(dc),roughness:.28,metalness:.08}));dome.scale.set(.37,.21,.3);dome.position.y=ty-.075;g.add(dome);
- const top=ty+.13;const ring=new THREE.Mesh(new THREE.TorusGeometry(.06,.016,8,20),RED);ring.rotation.x=Math.PI/2;ring.position.y=top;g.add(ring);
+ const dc=document.createElement('canvas');dc.width=512;dc.height=128;{const x=dc.getContext('2d');for(let i=0;i<10;i++){const gr=x.createLinearGradient(i*51.2,0,i*51.2+51.2,0);gr.addColorStop(0,'#13895a');gr.addColorStop(.5,'#3fcf8e');gr.addColorStop(1,'#13895a');x.fillStyle=gr;x.fillRect(i*51.2,0,52,128)}for(const cx of[0,128,256,384,512]){x.beginPath();x.ellipse(cx,54,22,24,0,0,Math.PI*2);x.fillStyle='#f4d36a';x.fill();x.beginPath();x.ellipse(cx,54,18,20,0,0,Math.PI*2);x.fillStyle='#d8202a';x.fill()}}
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(1,40,14,0,Math.PI*2,0,Math.PI/2),M({map:new THREE.CanvasTexture(dc),roughness:.28,metalness:.08}));dome.scale.set(.29,.23,.235);dome.position.y=ty-.125;g.add(dome);
+ const top=ty+.1;const ring=new THREE.Mesh(new THREE.TorusGeometry(.06,.016,8,20),RED);ring.rotation.x=Math.PI/2;ring.position.y=top;g.add(ring);
  const cu=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.03,16),RED);cu.position.y=top+.005;g.add(cu);
- for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[new THREE.Vector3(sx*VW/2*.97,ty+.01,sz*VD/2*.97),new THREE.Vector3(sx*.25,ty+.08,sz*.2),new THREE.Vector3(sx*.05,top,sz*.045)];g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.011,6,false),RED))}
+ for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[new THREE.Vector3(sx*VW/2*.97,ty+.01,sz*VD/2*.97),new THREE.Vector3(sx*.2,ty+.05,sz*.16),new THREE.Vector3(sx*.05,top,sz*.045)];g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.011,6,false),RED))}
  const ls=new THREE.Sprite(new THREE.SpriteMaterial({map:L(T.lion),transparent:true,alphaTest:.3}));ls.scale.set(.21,.196,1);ls.position.y=top+.09;g.add(ls);
  // tassels at valance corners: knot sprite-plane + pink tassel
  const KM=new THREE.MeshStandardMaterial({map:L(T.knot),transparent:true,alphaTest:.35,side:THREE.DoubleSide,roughness:.6});
