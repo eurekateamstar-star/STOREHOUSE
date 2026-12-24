@@ -410,13 +410,14 @@ function mkBig(){const T=BIG9,g=new THREE.Group(),L=u=>{const t=new THREE.Textur
   const cp=new THREE.Mesh(new THREE.CylinderGeometry(.013,.018,.02,12),GD);cp.position.y=-.115;tg.add(cp);
   const ts=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.25,12,1,true),PK);ts.position.y=-.25;tg.add(ts);g.add(tg)}
  {const cab=new THREE.Group();while(g.children.length)cab.add(g.children[0]);cab.scale.setScalar(.65);g.add(cab)}
- // poles: 2 main poles through the cabin (lower); at each end an H (工 turned 90°) sitting higher, its crossbar lashed onto both main poles with red rope
+ // poles: 2 main poles + their own crossbar at each end (lower); the H (工) sits higher, its centre bar lies on the sedan crossbar and is lashed to it with red rope at the middle
  {const YM=.163,YH=.215;const P=(r,len,x,y,z,ax)=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),WD);if(ax==='z')p.rotation.x=Math.PI/2;else p.rotation.z=Math.PI/2;p.position.set(x,y,z);g.add(p);return p};
   const RR=(x,y,z)=>{for(const d of[-.016,0,.016]){const t=new THREE.Mesh(new THREE.TorusGeometry(.031,.006,6,14),RED);t.position.set(x,y,z+d);g.add(t)}};
-  const LASH=(x,z)=>{const cy=(YM+YH)/2,h=(YH-YM)/2+.03;for(const[ry,d]of[[0,-.012],[0,.012],[Math.PI/2,-.012],[Math.PI/2,.012]]){const t=new THREE.Mesh(new THREE.TorusGeometry(1,.0065,6,18),RED);t.scale.set(.036,h,1);t.position.set(x+(ry?d:0),cy,z+(ry?0:d));t.rotation.y=ry;g.add(t)}const k=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),RED);k.position.set(x,cy,z+.03);g.add(k)};
+  const LASH=(x,z)=>{const cy=(YM+YH)/2,h=(YH-YM)/2+.03;for(const d of[-.03,-.015,0,.015,.03]){const t=new THREE.Mesh(new THREE.TorusGeometry(1,.0065,6,18),RED);t.scale.set(.034,h,1);t.position.set(x+d,cy,z);t.rotation.y=Math.PI/2;g.add(t)}
+   for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.11,6),RED);c.position.set(x,cy,z+s*.0);c.rotation.set(0,0,s*.7);c.position.z=z+.034;g.add(c);const c2=c.clone();c2.position.z=z-.034;g.add(c2)}};
   for(const sx of[-1,1])P(.026,1.72,sx*.15,YM,0,'z');
-  for(const sz of[-1,1]){P(.024,.72,0,YH,sz*.8,'x');
-   for(const sx of[-1,1]){P(.026,.56,sx*.34,YH,sz*.8,'z');LASH(sx*.15,sz*.8);RR(sx*.34,YH,sz*.8);
+  for(const sz of[-1,1]){P(.024,.36,0,YM,sz*.8,'x');P(.024,.72,0,YH,sz*.8,'x');LASH(0,sz*.8);
+   for(const sx of[-1,1]){P(.026,.56,sx*.34,YH,sz*.8,'z');RR(sx*.34,YH,sz*.8);
     const e=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),WD);e.scale.z=.4;e.position.set(sx*.15,YM,sz*.86);g.add(e);
     for(const zz of[.53,1.07]){const e2=e.clone();e2.position.set(sx*.34,YH,sz*zz);g.add(e2)}}}}
  g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g}
