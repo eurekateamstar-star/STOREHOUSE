@@ -409,8 +409,8 @@ function mkBig(){const T=BIG9,g=new THREE.Group(),L=u=>{const t=new THREE.Textur
   for(const r of[0,Math.PI/2]){const k=new THREE.Mesh(new THREE.PlaneGeometry(.06,.108),KM);k.position.y=-.054;k.rotation.y=r;tg.add(k)}
   const cp=new THREE.Mesh(new THREE.CylinderGeometry(.013,.018,.02,12),GD);cp.position.y=-.115;tg.add(cp);
   const ts=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.25,12,1,true),PK);ts.position.y=-.25;tg.add(ts);g.add(tg)}
- {const cab=new THREE.Group();while(g.children.length)cab.add(g.children[0]);cab.scale.setScalar(.8);g.add(cab)}
- for(const sx of[-1,1])for(const sz of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.15,.035,.035),WD);k.position.set(sx*.27,.215,sz*.17);g.add(k)}
+ {const cab=new THREE.Group();while(g.children.length)cab.add(g.children[0]);cab.scale.setScalar(.65);g.add(cab)}
+ for(const sx of[-1,1])for(const sz of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,.035),WD);k.position.set(sx*.25,.215,sz*.14);g.add(k)}
  // poles with red rope wraps
  for(const sx of[-1,1]){const x=sx*(W/2+.032);const p=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,2.2,14),WD);p.rotation.x=Math.PI/2;p.position.set(x,.215,0);g.add(p);
   for(const sz of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.028,12,8),WD);e.scale.z=.4;e.position.set(x,.215,sz*1.1);g.add(e);
