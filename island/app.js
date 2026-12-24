@@ -397,7 +397,7 @@ function mkBig(){const T=BIG9,g=new THREE.Group(),L=u=>{const t=new THREE.Textur
  const ft=new THREE.CanvasTexture(fc);ft.wrapS=THREE.RepeatWrapping;const FMf=new THREE.MeshStandardMaterial({map:ft,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.5,metalness:.2});
  for(const[w,px,pz,ry]of[[VW,0,VD/2+.003,0],[VW,0,-VD/2-.003,Math.PI],[VD,VW/2+.003,0,Math.PI/2],[VD,-VW/2-.003,0,-Math.PI/2]]){const m=FMf.clone();m.map=ft.clone();m.map.needsUpdate=true;m.map.repeat.set(w/.45,1);const f=new THREE.Mesh(new THREE.PlaneGeometry(w,.085),m);f.position.set(px,vy-.04,pz);f.rotation.y=ry;g.add(f)}
  // green dome + ropes + lion
- const dc=document.createElement('canvas');dc.width=512;dc.height=128;{const x=dc.getContext('2d');for(let i=0;i<10;i++){const gr=x.createLinearGradient(i*51.2,0,i*51.2+51.2,0);gr.addColorStop(0,'#13895a');gr.addColorStop(.5,'#3fcf8e');gr.addColorStop(1,'#13895a');x.fillStyle=gr;x.fillRect(i*51.2,0,52,128)}}
+ const dc=document.createElement('canvas');dc.width=512;dc.height=128;{const x=dc.getContext('2d');for(let i=0;i<10;i++){const gr=x.createLinearGradient(i*51.2,0,i*51.2+51.2,0);gr.addColorStop(0,'#13895a');gr.addColorStop(.5,'#3fcf8e');gr.addColorStop(1,'#13895a');x.fillStyle=gr;x.fillRect(i*51.2,0,52,128)}for(const cx of[0,128,256,384,512]){x.beginPath();x.ellipse(cx,78,19,30,0,0,Math.PI*2);x.fillStyle='#f4d36a';x.fill();x.beginPath();x.ellipse(cx,78,15,25,0,0,Math.PI*2);x.fillStyle='#d8202a';x.fill()}}
  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,40,14,0,Math.PI*2,0,Math.PI/2),M({map:new THREE.CanvasTexture(dc),roughness:.28,metalness:.08}));dome.scale.set(.27,.17,.25);dome.position.y=ty-.02;g.add(dome);
  const top=ty+.15;const ring=new THREE.Mesh(new THREE.TorusGeometry(.06,.016,8,20),RED);ring.rotation.x=Math.PI/2;ring.position.y=top;g.add(ring);
  const cu=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.03,16),RED);cu.position.y=top+.005;g.add(cu);
@@ -409,6 +409,8 @@ function mkBig(){const T=BIG9,g=new THREE.Group(),L=u=>{const t=new THREE.Textur
   for(const r of[0,Math.PI/2]){const k=new THREE.Mesh(new THREE.PlaneGeometry(.06,.108),KM);k.position.y=-.054;k.rotation.y=r;tg.add(k)}
   const cp=new THREE.Mesh(new THREE.CylinderGeometry(.013,.018,.02,12),GD);cp.position.y=-.115;tg.add(cp);
   const ts=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.25,12,1,true),PK);ts.position.y=-.25;tg.add(ts);g.add(tg)}
+ {const cab=new THREE.Group();while(g.children.length)cab.add(g.children[0]);cab.scale.setScalar(.8);g.add(cab)}
+ for(const sx of[-1,1])for(const sz of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.035),WD);k.position.set(sx*.28,.215,sz*.15);g.add(k)}
  // poles with red rope wraps
  for(const sx of[-1,1]){const x=sx*(W/2+.032);const p=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,2.2,14),WD);p.rotation.x=Math.PI/2;p.position.set(x,.215,0);g.add(p);
   for(const sz of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.028,12,8),WD);e.scale.z=.4;e.position.set(x,.215,sz*1.1);g.add(e);
