@@ -456,22 +456,33 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
    const r2=new THREE.Mesh(new THREE.SphereGeometry(.014,12,10),HM);r2.scale.set(1,.8,1.3);r2.position.set(0,.01,.006);cg.add(r2);
    const r3=new THREE.Mesh(new THREE.TorusGeometry(.009,.006,8,14),HM);r3.rotation.x=Math.PI/2;r3.position.set(0,.022,.004);cg.add(r3);g.add(cg)}}
  // top cap + lion
- const cap=new THREE.Mesh(new THREE.BoxGeometry(.075,.016,.075),RED);cap.position.y=rt+.002;g.add(cap);
- const cap2=new THREE.Mesh(new THREE.BoxGeometry(.06,.008,.06),M({color:0xe8b23a,roughness:.3,metalness:.6}));cap2.position.y=rt+.014;g.add(cap2);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.1,.014,.08),M({color:0xa82a22,roughness:.55}));cap.position.y=rt+.007;g.add(cap);
  // four thin lines from corners to top
- {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.93,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-m)+.004+.012*Math.sin(Math.PI*m)*.7+.004,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.03,rt+.022,sz*.022),new THREE.Vector3(sx*.022,rt+.027,sz*.014));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
- const ls=new THREE.Group();{const GM=new THREE.MeshStandardMaterial({color:0xffc93c,metalness:.25,roughness:.3,emissive:0x8a5a00,emissiveIntensity:.45}),DK=new THREE.MeshStandardMaterial({color:0x3a1a08,roughness:.5}),RD=new THREE.MeshStandardMaterial({color:0xd8202a,roughness:.6});
- const S=(r,x,y,z,sx=1,sy=1,sz=1,m=GM)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);ls.add(o);return o};
- S(.02,0,.022,-.006,1,.95,1.25);S(.016,0,.03,.012,1,1.1,.9);
- for(const s of[-1,1]){S(.013,s*.014,.015,-.016,.9,1,1.1);const l=new THREE.Mesh(new THREE.CylinderGeometry(.0055,.0065,.022,8),GM);l.position.set(s*.009,.011,.02);ls.add(l);S(.0065,s*.009,.003,.024,1,.6,1.3);S(.0065,s*.017,.004,-.004,1.1,.6,1.4)}
- S(.021,0,.056,.016);// head
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;S(.008,Math.cos(a)*.021,.056+Math.sin(a)*.021,.006)}// mane curls
- S(.011,0,.05,.034,1.25,.85,.9);S(.0035,0,.053,.044,1,1,1,DK);// muzzle+nose
- for(const s of[-1,1]){S(.0045,s*.009,.064,.033,1,1,.6,DK);S(.006,s*.016,.075,.012,1,1.2,.7)}// eyes, ears
- S(.0055,0,.044,.035,1.6,.6,.8,RD);// mouth
- const tl=new THREE.Mesh(new THREE.TorusGeometry(.011,.004,6,12,Math.PI*1.4),GM);tl.position.set(0,.036,-.03);tl.rotation.y=Math.PI/2;ls.add(tl);
- const rp=new THREE.Mesh(new THREE.TorusGeometry(.018,.0025,6,20),RD);rp.rotation.x=Math.PI/2;rp.position.y=.006;ls.add(rp);
- ls.scale.setScalar(1.05);ls.position.y=rt+.018;ls.traverse(o=>{if(o.isMesh)o.castShadow=true})}g.add(ls);
+ {const LM=new THREE.MeshBasicMaterial({color:0x6e1010});for(const sx of[-1,1])for(const sz of[-1,1]){const pts=[];for(let k=0;k<=10;k++){const m=1-k/10*.8,AX=vx+ex,AZ=vz+ex,s=.05/AX+(1-.05/AX)*m;pts.push(new THREE.Vector3(sx*s*AX,v0+vh+rh*(1-m)+.004+.012*Math.sin(Math.PI*m)*.7+.004,sz*s*AZ))}pts.push(new THREE.Vector3(sx*.05,rt+.009,sz*.04));g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0013,4,false),LM))}}
+ const ls=new THREE.Group();{const GM=new THREE.MeshStandardMaterial({color:0xffbf2a,metalness:.2,roughness:.3,emissive:0x8a5500,emissiveIntensity:.5}),GM2=new THREE.MeshStandardMaterial({color:0xf0a818,metalness:.2,roughness:.35,emissive:0x7a4400,emissiveIntensity:.45}),DK=new THREE.MeshStandardMaterial({color:0x3a1804,roughness:.5}),RD=new THREE.MeshStandardMaterial({color:0xc4202a,roughness:.6});
+ const S=(r,x,y,z,sx=1,sy=1,sz=1,rx=0,m=GM)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.x=rx;ls.add(o);return o};
+ const Cy=(r1,r2,h,x,y,z,rx,rz=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),GM);o.position.set(x,y,z);o.rotation.set(rx,0,rz);ls.add(o);return o};
+ // muscular crouched body
+ S(.019,0,.03,-.014,.95,.85,1.45,-.3);S(.018,0,.025,.012,1.05,1,1.1);
+ for(const s of[-1,1]){S(.013,s*.013,.028,-.03,.75,1.15,1.15);Cy(.0055,.0065,.022,s*.013,.011,-.035,.3);S(.007,s*.013,.003,-.031,1.1,.6,1.6);
+  S(.009,s*.012,.022,.024,.8,1.1,1);Cy(.006,.0052,.028,s*.012,.012,.036,1.15);S(.0072,s*.012,.004,.05,1.15,.65,1.5);
+  for(const d of[-1,0,1])S(.0022,s*.012+d*.004,.004,.056,1,1,1)}
+ // mane: big curly ruff around neck + flowing down the back
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2;S(.0085,Math.cos(a)*.019,.05+Math.sin(a)*.019,.018,1,1,.8,0,GM2)}
+ for(let i=0;i<6;i++){const a=i/5;S(.009-a*.003,(i%2?1:-1)*.006,.046-a*.012,.004-a*.022,1,1.2,1,0,GM2)}
+ // head: raised, ferocious, mouth open
+ S(.019,0,.052,.03,1.05,1,1);
+ S(.0055,-.008,.06,.042,1.3,.7,1);S(.0055,.008,.06,.042,1.3,.7,1);// brows
+ for(const s of[-1,1])S(.0032,s*.008,.057,.046,1,1,.6,0,DK);// eyes
+ S(.0095,0,.05,.048,1.15,.75,1.1);S(.0042,0,.053,.058,1.2,.9,1,0,DK);// muzzle, nose
+ S(.0075,0,.04,.047,1.25,.7,.9,0,RD);// open mouth
+ S(.0065,0,.034,.044,1.15,.55,1.05);// lower jaw
+ for(const s of[-1,1]){S(.002,s*.005,.043,.054,.8,1.6,.8,0,new THREE.MeshStandardMaterial({color:0xfff6e0}))}// fangs
+ Cy(.004,.0012,.018,0,.026,.044,.25);// beard
+ for(const s of[-1,1])S(.0065,s*.016,.066,.022,.7,1.3,.7);// ears
+ // tail: curled flame up over the back
+ const tl=new THREE.Mesh(new THREE.TorusGeometry(.012,.0045,6,14,Math.PI*1.6),GM2);tl.position.set(0,.052,-.034);tl.rotation.set(0,Math.PI/2,-.5);ls.add(tl);S(.008,0,.067,-.026,.9,1.4,.9,0,GM2);S(.006,0,.076,-.034,.8,1.3,.8,0,GM2);
+ ls.scale.setScalar(1.1);ls.position.y=rt+.014;ls.traverse(o=>{if(o.isMesh)o.castShadow=true})}g.add(ls);
 
  // big yellow tassels at valance corners
  for(const sx of[-1,1])for(const sz of[-1,1]){const tg=new THREE.Group();tg.position.set(sx*(vx+.006),v0-.01,sz*(vz+.006));
