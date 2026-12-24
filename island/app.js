@@ -435,9 +435,9 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
  for(const[w,px,pz,ry]of[[hz*2,hx+.003,0,Math.PI/2],[hz*2,-hx-.003,0,-Math.PI/2],[hx*2,0,hz+.003,0],[hx*2,0,-hz-.003,Math.PI]])fr(w,.035,px,b0-.012,pz,ry);
  // pink satin roof: draped cloth with sag between ribs + rolled corners
  const rh=.07,rt=v0+vh+rh,ex=.012;
- const sc=document.createElement('canvas');sc.width=256;sc.height=256;{const x=sc.getContext('2d');x.fillStyle='#f37cb4';x.fillRect(0,0,256,256);for(let i=0;i<3000;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,220,240':'170,40,100'},.06)`;x.fillRect(Math.random()*256,Math.random()*256,2,2)}}
+ const sc=document.createElement('canvas');sc.width=256;sc.height=256;{const x=sc.getContext('2d');x.fillStyle='#f37cb4';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle=`rgba(255,235,245,${.05+Math.random()*.05})`;x.fillRect(0,i,256,1);x.fillStyle=`rgba(255,235,245,${.04+Math.random()*.04})`;x.fillRect(i,0,1,256)}}
  const st=new THREE.CanvasTexture(sc);st.wrapS=st.wrapT=THREE.RepeatWrapping;
- const SAT=new THREE.MeshPhysicalMaterial({color:0xffffff,map:st,roughness:.32,metalness:.0,clearcoat:.35,clearcoatRoughness:.5,side:THREE.DoubleSide});
+ const SAT=new THREE.MeshPhysicalMaterial({color:0xffffff,map:st,roughness:.72,metalness:0,sheen:new THREE.Color(0xffd0e6),transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide,emissive:0x5a1030,emissiveIntensity:.25});
  {const N=28,pos=[],uv=[],idx=[],AX=vx+ex,AZ=vz+ex,TP=.05;
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const u=i/N*2-1,w=j/N*2-1,m=Math.max(Math.abs(u),Math.abs(w));
    const s=TP/AX+(1-TP/AX)*m;// shrink toward top
@@ -446,9 +446,9 @@ function mkSmall(){const T=SMALL9,g=new THREE.Group(),L=u=>{const t=new THREE.Te
    const R=m>0?s/m:0;pos.push(u*R*AX,y,w*R*AZ);uv.push(u*1.5+.5,w*1.5+.5)}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.push(a,c,b,b,c,d)}
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
-  const ro=new THREE.Mesh(rg,SAT);ro.position.y=v0+vh;g.add(ro)}
+  const ro=new THREE.Mesh(rg,SAT);ro.position.y=v0+vh;ro.renderOrder=2;g.add(ro);const ln=new THREE.Mesh(new THREE.PlaneGeometry(AX*2,AZ*2),new THREE.MeshStandardMaterial({color:0xd24a8c,roughness:.9}));ln.rotation.x=-Math.PI/2;ln.position.y=v0+vh+.001;g.add(ln)}
  // rolled hem along roof edge
- {const HM=new THREE.MeshPhysicalMaterial({color:0xf05fa4,roughness:.4,clearcoat:.3});const AX=vx+ex,AZ=vz+ex;
+ {const HM=new THREE.MeshPhysicalMaterial({color:0xf266aa,roughness:.75,sheen:new THREE.Color(0xffd0e6)});const AX=vx+ex,AZ=vz+ex;
   for(const[len,px,pz,rz]of[[AX*2,0,AZ,1],[AX*2,0,-AZ,1],[AZ*2,AX,0,0],[AZ*2,-AX,0,0]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,len,10),HM);c.rotation.set(rz?0:Math.PI/2,0,rz?Math.PI/2:0);c.position.set(px,v0+vh+.002,pz);g.add(c)}
   // corners: cloth rolled up into puffs
   for(const sx of[-1,1])for(const sz of[-1,1]){const cg=new THREE.Group();cg.position.set(sx*AX,v0+vh+.008,sz*AZ);cg.rotation.y=Math.atan2(sx,sz);
