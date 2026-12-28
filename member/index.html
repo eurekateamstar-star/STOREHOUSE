@@ -4176,7 +4176,7 @@
     @keyframes mfWalk{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
     .mf-st .wr .ic{width:46px;height:46px;border-radius:50%;background:var(--c);border:3px solid var(--nv);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
     .mf-st .wr .wl{min-width:190px;font-size:25px;font-weight:900;white-space:nowrap}.mf-st .wr .wl small{display:inline;font-size:20px;color:#5a6788;font-weight:800;margin-left:4px}.mf-st .wr .wl small:before{content:'｜'}
-    .mf-st .wr .nm{display:flex;flex-wrap:wrap;gap:8px}.mf-st .wr .nm span{background:#FBF3E2;border:2.5px solid var(--nv);border-radius:99px;padding:3px 16px;font-size:22px;font-weight:800;color:#1f3f9a}
+    .mf-st .wr .nm{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:center}.mf-st .wr .nm span{background:#FBF3E2;border:2.5px solid var(--nv);border-radius:99px;padding:3px 16px;font-size:22px;font-weight:800;color:#1f3f9a}
     .mf-st .wr.big{border-width:4px;background:#FFF4CC}.mf-st .wr.big .nm span{font-size:28px;background:#fff}
     .mf-st .ls{position:absolute;width:175px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:8px 12px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900;padding:1px 0;margin-bottom:4px}
@@ -4453,6 +4453,7 @@
     rows.forEach(([ic, lb, sm, v, d, col, big]) => {
       const names = wspNames(v).length ? wspNames(v) : [d || '（未設定）'], sz = big ? 34 : 30, chips = []; let cx = NX, cy = 0, lines = 1;
       names.forEach(n => { const w = tw(n, sz, 800) + 44; if (cx + w > X0 + RW - 24 && cx > NX) { cx = NX; cy += sz + 30; lines++; } chips.push([n, cx, cy, w]); cx += w + 14; });
+      [...new Set(chips.map(q => q[2]))].forEach(ly => { const ln = chips.filter(q => q[2] === ly), wsum = ln.reduce((t, q) => t + q[3], 0) + 14 * (ln.length - 1); let x = NX + Math.max(0, (X0 + RW - 24 - NX - wsum) / 2); ln.forEach(q => { q[1] = x; x += q[3] + 14; }); });   // 每一行名字置中
       const h = 40 + lines * (sz + 30) - 10;
       rr(X0, y, RW, h, 22, big ? '#FFF4CC' : '#fff', NV, col);
       c.beginPath(); c.arc(X0 + 58, y + h / 2, 34, 0, 7); c.fillStyle = col; c.fill(); c.lineWidth = 4; c.strokeStyle = NV; c.stroke(); txt(ic, X0 + 58, y + h / 2 + 13, 34, '#fff', 400, 'center');
