@@ -4079,10 +4079,10 @@
   function bigFsSync() { document.querySelectorAll('#big-ov .ps-fs').forEach(b => b.classList.toggle('hide', bigIsFs())); }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, bigFsSync));
   function closeBigDraw() { bigEid = null; bigQ = []; clearTimeout(bigPopT); bigPopT = null; bigCurPop = null; const ov = $('big-ov'); if (ov) ov.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
-  document.addEventListener('keydown', e => { if ((e.key === 'l' || e.key === 'L') && bigEid && MF[BIG_SLIDES[bigPage]] && !(e.target.closest && e.target.closest('input,textarea,select'))) { e.preventDefault(); loopToggle(); return; }
+  document.addEventListener('keydown', e => { if ((e.key === 'l' || e.key === 'L') && bigEid && !(e.target.closest && e.target.closest('input,textarea,select'))) { e.preventDefault(); loopToggle(); return; }
       if (e.key === 'Escape' && bigEid) { if (projOn) { projEnd(); return; } if ($('wsp-edf')) { $('wsp-edf').remove(); return; } if ($('ps-lvf')) { $('ps-lvf').remove(); presSend(); return; } if ($('ps-map')) { $('ps-map').remove(); presSend(); return; } if (bigZoom) { bigZoomSet(false); return; } closeBigDraw(); } });
   function bigZoomSet(on) { const ch = bigZoom !== on; bigZoom = on; const z = $('ps-zoom'); if (z) z.classList.toggle('on', on); if (ch) presSend(); }
-  function bigGo(d) { if (!bigEid) return; if (loopOn && !bigGo._auto) loopStop(); if (d > 0 && mfStep()) { presSend(); return; } const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); presSend(); }
+  function bigGo(d) { if (!bigEid) return; if (d > 0 && !loopHere() && mfStep()) { presSend(); return; } const n = Math.max(0, Math.min(BIG_SLIDES.length - 1, bigPage + d)); if (n === bigPage) return; bigPage = n; renderBigDraw(); presSend(); }
   document.addEventListener('keydown', e => {
     if (!bigEid || e.target.closest && e.target.closest('input,textarea,select')) return;
     if (['ArrowRight', 'PageDown', 'ArrowDown'].includes(e.key)) { e.preventDefault(); bigGo(1); }
@@ -4183,7 +4183,7 @@
     .mf-st .stp:not(.on),.mf-st .stp:not(.on) *{animation:none!important;opacity:0!important;visibility:hidden}
     .mf-st .fi.stp:not(.on){opacity:1!important;visibility:visible;transform:rotateY(180deg)}.mf-st .fi.stp:not(.on) .bk{opacity:1!important;visibility:visible}
     .mf-st .stp.on{animation-delay:.05s!important}.mf-st .stp.on *{animation-delay:.35s!important}
-.mf-loop{position:absolute;left:24px;bottom:96px;width:46px;height:46px;border-radius:50%;border:3px solid #22335A;background:#fff;font-size:22px;cursor:pointer;opacity:.35;z-index:5}.mf-loop:hover{opacity:1}.mf-loop.on{opacity:1;background:#F28C28;animation:mfSpin 3s linear infinite}:fullscreen .mf-loop:not(.on){display:none}
+.mf-loop{position:absolute;left:24px;bottom:96px;width:46px;height:46px;border-radius:50%;border:3px solid #22335A;background:#fff;font-size:22px;cursor:pointer;opacity:.35;z-index:5}.mf-loop:hover{opacity:1}.mf-loop.on{opacity:.5;background:#F28C28}:fullscreen .mf-loop{display:none}
     .mf-hint{position:absolute;right:28px;bottom:26px;font-size:16px;font-weight:800;color:#22335A;opacity:.45;animation:mfFlo 1.6s ease-in-out infinite}
     /* 團拜站位圖 */
     .mf-st .alt{position:absolute;left:560px;top:28px;width:480px;height:64px;border:4px solid var(--nv);border-radius:16px;background:#E43B4E;color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:8px 8px 0 #FFD45C;animation:mfPopc .6s .2s both cubic-bezier(.34,1.56,.64,1)}
@@ -4565,7 +4565,7 @@
     #pres-ctl .bt{display:flex;gap:10px;margin-top:12px}#pres-ctl button{border:none;border-radius:12px;font:inherit;font-weight:900;cursor:pointer}#pres-ctl .bt button{flex:1;height:70px;font-size:28px;background:#fff;color:#22335A}#pres-ctl .bt .go{flex:2;background:#F28C28;color:#fff}
     #pres-ctl #pc-next{margin-top:6px}#pres-ctl .pc-thumb *{animation:none!important;transition:none!important}#pres-ctl .pc-thumb .mf-st .stp,#pres-ctl .pc-thumb .mf-st .stp *{opacity:1!important;visibility:visible!important}#pres-ctl .pc-thumb .mf-st .fi{transform:none!important}#pres-ctl .pc-thumb .ps-nav,#pres-ctl .pc-thumb .ps-x{display:none!important}
     #pres-ctl .vol{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}#pres-ctl .vol input{flex:1;accent-color:#F28C28}
-    #pres-ctl select{margin-top:10px;border-radius:10px;padding:8px;font:inherit;font-size:14px}#pres-ctl .ft{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:12px}#pres-ctl .ft button{padding:10px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}#pres-ctl .tip{font-size:12px;opacity:.55;text-align:center}
+    #pres-ctl select{margin-top:10px;border-radius:10px;padding:8px;font:inherit;font-size:14px}#pres-ctl .lp{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}#pres-ctl .lp.on{background:#3EC9B0;color:#12233F}#pres-ctl .ft{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:12px}#pres-ctl .ft button{padding:10px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}#pres-ctl .tip{font-size:12px;opacity:.55;text-align:center}
     #pres-notes{position:fixed;left:1.5vw;width:68vw;top:calc(4vh + 68vh + 2.2vh);bottom:4vh;z-index:21000;display:flex;flex-direction:column;background:#22335A;border-radius:14px;padding:10px 14px 12px;box-sizing:border-box;font-family:"Noto Sans TC",sans-serif}
     #pres-notes .nh{display:flex;justify-content:space-between;color:#FFD45C;font-size:13px;font-weight:800;margin-bottom:6px}#pres-notes .nh span{color:#9fb0d6;font-weight:600}
     #pres-notes textarea{flex:1;resize:none;border:none;border-radius:10px;background:#FFFDF6;color:#22335A;font:inherit;font-size:clamp(15px,1.25vw,22px);line-height:1.55;padding:10px 14px;outline:none}
@@ -4649,11 +4649,12 @@
       <select id="pc-sink">${(() => { const id = sinkGet(), L = projSinks || [], named = L.some(d => d.label);
         return `<option value="">系統預設喇叭</option>` + L.filter(d => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications').map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === id ? 'selected' : ''}>${esc(d.label || '喇叭 ' + (i + 1))}</option>`).join('') + (named ? '' : '<option value="__ask">🔍 顯示喇叭名稱（會詢問麥克風權限，只用來讀名稱）</option>'); })()}</select>
       <div class="vol"><span>🔈</span><input id="pc-vol" type="range" min="0" max="1" step="0.05" value="${volGet()}"><span>🔊</span></div>
+      <button id="pc-loop" class="lp ${loopAuto ? 'on' : ''}">${loopAuto ? '🔁 自動輪播：開（流程頁自己跑）' : '⏸ 自動輪播：關（點一下出現一個）'}</button>
       <div class="ft"><button data-pc="hide">縮小（大螢幕不受影響）</button><button data-pc="end">結束投影</button></div>
       <div class="tip">簡報筆、← → 也可以翻頁（這個視窗要在前面）</div>`;
     c.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => bigGo(+b.dataset.pg));
     $('pc-jump').onchange = e => { bigPage = +e.target.value; renderBigDraw(); presSend(); };
-    c.querySelector('[data-pc="end"]').onclick = projEnd;
+    c.querySelector('[data-pc="end"]').onclick = projEnd; $('pc-loop').onclick = loopToggle;
     { const slot = $('pc-next'); if (slot) slot.appendChild(projThumb(nk || '')); }
     if (projSinks === null && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) { projSinks = []; projLoadSinks(false); }
     $('pc-sink').onchange = e => { const v = e.target.value; if (v === '__ask') { projLoadSinks(true); return; } try { localStorage.setItem('bstSink', v); } catch (x) {} PRES_CH && PRES_CH.postMessage({ t: 'audio' }); toast('🔊 已切換大螢幕的喇叭'); };
@@ -4664,22 +4665,30 @@
       m.style.display = 'block'; m.onclick = () => { m.style.display = 'none'; $('pres-bg').style.display = 'block'; $('pres-ctl').style.display = 'flex'; $('big-ov').style.visibility = ''; projRender(); };
     };
   }
-  // ===== 自動循環（跑馬燈）：流程頁的項目自己一個一個出現，全部出現後停幾秒再重來；團拜＋團拜站位兩頁輪流 =====
-  const LOOP_GROUP = { worship: ['worship', 'stance'], stance: ['worship', 'stance'] };
-  let loopOn = false, loopT = null;
-  function loopStop() { loopOn = false; clearTimeout(loopT); loopT = null; document.querySelectorAll('[data-loop]').forEach(b => b.classList.remove('on')); }
+  // ===== 自動輪播（跑馬燈）：預設開啟。這幾頁進來就自己一個一個出現，全部出現後停 4 秒重來；團拜＋團拜站位兩頁輪流 =====
+  const LOOP_PAGES = ['checkin', 'chief', 'cmdr', 'lunch', 'worship', 'stance', 'review', 'practice', 'closing'];
+  const LOOP_GROUP = { worship: 'stance', stance: 'worship' };
+  let loopT = null;
+  let loopAuto = (() => { try { return localStorage.getItem('bstLoop') !== '0'; } catch (e) { return true; } })();
+  const loopHere = () => loopAuto && bigEid && LOOP_PAGES.includes(BIG_SLIDES[bigPage]);
+  function loopArm(d) {   // 每次畫面重畫後呼叫；投影機那邊（被遙控的視窗）不自己跑，跟著遙控端同步
+    clearTimeout(loopT); loopT = null;
+    if (PRES_PROJ || !loopHere()) return; loopT = setTimeout(loopTick, d || 1200);
+  }
   function loopTick() {
-    if (!loopOn || !bigEid) return loopStop();
-    const k = BIG_SLIDES[bigPage]; if (!MF[k]) return loopStop();
+    loopT = null; if (PRES_PROJ || !loopHere()) return; const k = BIG_SLIDES[bigPage];
     if (mfStep()) { presSend(); loopT = setTimeout(loopTick, 1400); return; }
-    loopT = setTimeout(() => {   // 全部出現 → 停 4 秒 → 重來（或換到同組的下一頁）
-      if (!loopOn) return; const g = LOOP_GROUP[k], nk = g ? g[(g.indexOf(k) + 1) % g.length] : k;
-      bigPage = BIG_SLIDES.indexOf(nk); const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); presSend();
-      loopOn = true; document.querySelectorAll('[data-loop]').forEach(b => b.classList.add('on'));
-      loopT = setTimeout(loopTick, 1600);
+    loopT = setTimeout(() => {
+      loopT = null; if (PRES_PROJ || !loopHere() || BIG_SLIDES[bigPage] !== k) return;
+      const nk = LOOP_GROUP[k] || k; bigPage = BIG_SLIDES.indexOf(nk);
+      const ov = $('big-ov'); if (ov) ov.dataset.page = ''; renderBigDraw(); presSend();
     }, 4000);
   }
-  function loopToggle() { if (loopOn) { loopStop(); toast('⏹ 停止自動循環'); return; } loopOn = true; document.querySelectorAll('[data-loop]').forEach(b => b.classList.add('on')); toast('🔁 自動循環播放中（再按一次或按 L 停止）'); loopT = setTimeout(loopTick, 600); }
+  function loopToggle() {
+    loopAuto = !loopAuto; try { localStorage.setItem('bstLoop', loopAuto ? '1' : '0'); } catch (e) {}
+    document.querySelectorAll('[data-loop]').forEach(b => b.classList.toggle('on', loopAuto));
+    toast(loopAuto ? '🔁 自動輪播：開' : '⏸ 自動輪播：關（改成點一下出現一個）'); loopArm(400); if (projOn) projRender();
+  }
   function mfStep() {   // 還有沒出現的項目 → 先顯示下一步，不換頁
     const st = document.querySelector('#big-ov .mf-st'); if (!st) return false;
     const left = [...st.querySelectorAll('.stp:not(.on)')]; if (!left.length) return false;
@@ -4930,7 +4939,7 @@
       $('bg-x').onclick = closeBigDraw; bigNavWire(ov);
       if (PRES_PROJ) setTimeout(projAudio, 0);
       if (projOn || PRES_PROJ) ov.querySelectorAll('video:not(#ps-mv)').forEach(v => { if (projOn) v.muted = true; ['play', 'pause', 'seeked', 'ratechange'].forEach(e => v.addEventListener(e, presVid)); });
-      mfFit(); { const st0 = ov.querySelector('.mf-st'); if (st0 && st0.querySelector('.stp') && !st0.querySelector('[data-loop]')) { st0.insertAdjacentHTML('beforeend', `<button class="mf-loop ${loopOn ? 'on' : ''}" data-loop title="自動循環播放（L）">🔁</button>`); st0.querySelector('[data-loop]').onclick = e => { e.stopPropagation(); loopToggle(); }; } }
+      mfFit(); { const st0 = ov.querySelector('.mf-st'); if (st0 && LOOP_PAGES.includes(BIG_SLIDES[bigPage]) && !PRES_PROJ && !st0.querySelector('[data-loop]')) { st0.insertAdjacentHTML('beforeend', `<button class="mf-loop ${loopAuto ? 'on' : ''}" data-loop title="自動循環播放（L）">🔁</button>`); st0.querySelector('[data-loop]').onclick = e => { e.stopPropagation(); loopToggle(); }; } loopArm(); }
       { const wb = ov.querySelector('[data-wsp]'); if (wb) wb.onclick = wspEdit; const wa = ov.querySelector('[data-wsp-a4]'); if (wa) wa.onclick = e => { e.stopPropagation(); letterShow(wspA4(), '團拜站位圖_A4.png'); }; const st = ov.querySelector('.mf-st'); if (st) { if (st.querySelector('.stp')) st.insertAdjacentHTML('beforeend', '<div class="mf-hint">點一下 / → 下一步 ▸</div>'); st.onclick = e => { if (e.target.closest('button,input,a')) return; bigGo(1); }; } }
       ov.querySelectorAll('[data-cnt]').forEach(el => { const n = +el.dataset.cnt, t0 = performance.now() + 700; const f = t => { const q = Math.min(1, Math.max(0, (t - t0) / 700)); el.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       ov.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => bigZoomSet(true)); $('ps-zoom').onclick = () => bigZoomSet(false);
