@@ -4194,13 +4194,13 @@
     .mf-st .wr .wl{min-width:190px;font-size:25px;font-weight:900;white-space:nowrap}.mf-st .wr .wl small{display:inline;font-size:20px;color:#5a6788;font-weight:800;margin-left:4px}.mf-st .wr .wl small:before{content:'｜'}
     .mf-st .wr .nm{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:center}.mf-st .wr .nm span{background:#FBF3E2;border:2.5px solid var(--nv);border-radius:99px;padding:3px 16px;font-size:22px;font-weight:800;color:#1f3f9a}
     .mf-st .wr.big{border-width:4px;background:#FFF4CC}.mf-st .wr.big .nm span{font-size:28px;background:#fff}
-.mf-st .lsg{position:absolute;left:432px;top:160px;width:740px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:6px 14px 6px 64px;animation:mfPop .55s .3s both cubic-bezier(.34,1.56,.64,1)}
+/*lsg*/.mf-st .lsg{position:absolute;left:432px;top:160px;width:740px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:6px 14px 6px 64px;animation:mfPop .55s .3s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .lsg>b{position:absolute;left:10px;top:10px;bottom:10px;width:42px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:6px;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900}
     .mf-st .lsg .lr{display:flex;align-items:center;gap:8px;padding:4px 0;animation:mfUp .5s both}.mf-st .lsg .lr+.lr{border-top:2px dashed #e5d9c8}
     .mf-st .lsg .lr i{font-style:normal;width:100px;font-size:19px;font-weight:900}.mf-st .lsg .lr span{flex:1;text-align:center;font-size:20px;font-weight:800;color:#1f3f9a;background:#FBF3E2;border:2.5px solid var(--nv);border-radius:20px;padding:1px 0}
-    .mf-st .ls{position:absolute;width:175px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:8px 12px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
+    .mf-st .ls{position:absolute;width:190px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:8px 12px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900;padding:1px 0;margin-bottom:4px}
-    .mf-st .ls div{font-size:19px;font-weight:800;padding:1px 0;text-align:center;color:#1f3f9a}
+    .mf-st .ls div{font-size:18px;font-weight:800;padding:1px 0;display:flex;gap:6px;align-items:center}.mf-st .ls div u{text-decoration:none;margin-left:auto;color:#1f3f9a;font-size:19px}
     .mf-st .emc{position:absolute;left:880px;top:104px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
     .mf-st .wsp-ed{position:absolute;right:30px;bottom:30px;border:3px solid var(--nv);background:#fff;border-radius:99px;padding:8px 18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;opacity:.5}.mf-st .wsp-ed:hover{opacity:1}:fullscreen .mf-st .wsp-ed{display:none!important}
     #wsp-edf{position:fixed;inset:0;z-index:20050;background:rgba(20,25,45,.55);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
@@ -4433,18 +4433,18 @@
         <div class="bd-floor"></div>` }
   };
   // 團拜站位：名單存在活動資料（events/{id}.worship），不寫在程式碼裡
-  const WSP_F = [['chief', '主祭官', '團長'], ['incense', '奉香排面', ''], ['flower', '第一排｜花籃', ''], ['fruit', '第二排｜水果', ''], ['money', '第三排｜財帛', ''], ['r4', '第四排', '教・官・團'], ['r5', '第五排', '醫護團隊 團員'], ['emcee', '司儀', ''], ['lsFruit', '禮生｜水果', ''], ['lsMoney', '禮生｜金紙', ''], ['lsFlower', '禮生｜獻花', '']];
-  const WSP_LS = [['lsFruit', '🍎', '水果'], ['lsMoney', '💰', '金紙'], ['lsFlower', '🌼', '獻花']];   // 禮生三組：左、右1、右2
+  const WSP_F = [['chief', '主祭官', '團長'], ['incense', '奉香排面', ''], ['flower', '第一排｜花籃', ''], ['fruit', '第二排｜水果', ''], ['money', '第三排｜財帛', ''], ['r4', '第四排', '教・官・團'], ['r5', '第五排', '醫護團隊 團員'], ['emcee', '司儀', ''], ['lisheng', '禮生（左、右1、右2）', ''], ['lsMoney', '財帛（左、右1、右2）', ''], ['lsFruit', '水果（左、右1、右2）', ''], ['lsFlower', '花（左、右1、右2）', '']];
+  const WSP_LS = [['lsMoney', '💵', '財帛'], ['lsFruit', '🍎', '水果'], ['lsFlower', '🌼', '花']];   // 每位禮生卡片裡的三項，後面接負責的人（依左、右1、右2 的順序）
   const wspData = () => { const e = eventsCache.find(x => x.id === bigEid) || {}; return e.worship || {}; };
   const wspNames = v => String(v || '').split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean);
   function wspHTML() {
     const W = wspData(), nm = (v, d) => { const a = wspNames(v); return (a.length ? a : [d || '（未設定）']).map(x => `<span>${esc(x)}</span>`).join(''); };
     const row = (y, c, ic, lb, sm, v, d, i, big) => `<div class="wr stp ${big ? 'big' : ''}" data-s="${i + 2}" style="--c:${c};top:${y}px;animation-delay:${.9 + i * .22}s"><div class="ic">${ic}</div><div class="wl">${lb}${sm ? `<small>${sm}</small>` : ''}</div><div class="nm">${nm(v, d)}</div></div>`;
-    const lsg = `<div class="lsg stp" data-s="1"><b>禮生</b>${WSP_LS.map(([k, ic, lb], i) => { const a = wspNames(W[k]); return `<div class="lr" style="animation-delay:${.5 + i * .15}s"><i>${ic} ${lb}</i>${(a.length ? a : ['（未設定）']).map(n => `<span>${esc(n)}</span>`).join('')}</div>`; }).join('')}</div>`;
+    const ls = wspNames(W.lisheng), lsc = (x, y, i) => `<div class="ls stp" data-s="1" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b>禮生${ls[i] ? `・${esc(ls[i])}` : ''}</b>${WSP_LS.map(([k, ic, lb]) => { const n = wspNames(W[k])[i]; return `<div>${ic} ${lb}${n ? `<u>${esc(n)}</u>` : ''}</div>`; }).join('')}</div>`;
     return `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}${mfCir(1450, 740, 260, 'var(--or)', 'popc')}<div class="dots float" style="left:60px;top:780px"></div>
       <div style="position:absolute;left:70px;top:40px"><span class="ey">下午 05 ・ CEREMONY</span><br><h1 class="ttl sm">團拜站位</h1><p class="sub" style="font-size:22px">全體團員向媽祖團拜<br>祈求進香一路平安</p></div>
       <div class="alt"><i>🏮</i>拱天宮正殿・媽祖<i>🏮</i></div>
-      ${lsg}${W.emcee ? `<div class="emc stp" data-s="1">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc stp" data-s="1">🎤 司儀</div>'}
+      ${lsc(430, 165, 0)}${W.emcee ? `<div class="emc stp" data-s="1">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc stp" data-s="1">🎤 司儀</div>'}${lsc(790, 165, 1)}${lsc(990, 165, 2)}
       <div style="position:absolute;left:70px;top:300px;font-size:18px;font-weight:800;color:#8a7068;line-height:1.5;animation:mfUp .5s 1s both">⬆ 面向正殿・禮生、司儀站最前面</div>
       ${row(340, '#E43B4E', '👑', '主祭官', '', W.chief, '團長', 0, 1)}
       ${row(416, '#F28C28', '🔥', '奉香排面', '', W.incense, '', 1)}
@@ -4471,17 +4471,11 @@
     // 正殿
     rr(320, 240, 600, 84, 20, '#E43B4E', NV, '#FFD45C'); txt('🏮  拱天宮正殿・媽祖  🏮', PW / 2, 296, 38, '#fff', 900, 'center');
     // 禮生、司儀
-    const lsBox = (x, y, w) => { const rh = 72, h = 24 + rh * 3; rr(x, y, w, h, 22, '#fff', NV, '#FFD45C'); rr(x + 16, y + 16, 60, h - 32, 12, '#FFE680', NV);
-      '禮生'.split('').forEach((ch, j) => txt(ch, x + 46, y + h / 2 - 8 + j * 40, 30, NV, 900, 'center'));
-      WSP_LS.forEach(([k, ic, lb], i) => { const ry = y + 12 + i * rh, a = wspNames(W[k]), L = a.length ? a : ['（未設定）'];
-        if (i) { c.setLineDash([10, 8]); c.strokeStyle = '#e5d9c8'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 96, ry); c.lineTo(x + w - 20, ry); c.stroke(); c.setLineDash([]); }
-        c.textBaseline = 'middle'; txt(`${ic} ${lb}`, x + 100, ry + rh / 2 + 2, 30, NV, 900);
-        const x0 = x + 270, cw = (x + w - 24 - x0 - 14 * (L.length - 1)) / L.length;
-        L.forEach((n, j) => { const cx = x0 + j * (cw + 14); rr(cx, ry + 12, cw, rh - 24, (rh - 24) / 2, '#FBF3E2', NV); txt(n, cx + cw / 2, ry + rh / 2 + 2, 28, '#1f3f9a', 800, 'center'); });
-        c.textBaseline = 'alphabetic'; }); };
+    const ls = wspNames(W.lisheng), lsc = (x, y, i) => { rr(x, y, 300, 236, 22, '#fff', NV, '#FFD45C'); rr(x + 18, y + 16, 264, 52, 12, '#FFE680', NV); txt('禮生' + (ls[i] ? '・' + ls[i] : ''), x + 150, y + 54, 28, NV, 900, 'center');
+      WSP_LS.forEach(([k, ic, lb], j) => { const n = wspNames(W[k])[i]; txt(`${ic} ${lb}`, x + 30, y + 116 + j * 46, 28, NV, 800); if (n) txt(n, x + 278, y + 116 + j * 46, 28, '#1f3f9a', 800, 'right'); }); };
     const em = '🎤 司儀' + (W.emcee ? '・' + W.emcee : ''); const emw = Math.max(260, tw(em, 32) + 60);
     rr(PW - 80 - emw, 360, emw, 70, 18, '#F28C28', NV, NV); txt(em, PW - 80 - emw / 2, 407, 32, '#fff', 900, 'center');
-    lsBox(80, 450, PW - 160);
+    lsc(80, 450, 0); lsc(PW - 80 - 620, 450, 1); lsc(PW - 80 - 300, 450, 2);
     txt('⬆ 面向正殿・禮生、司儀站最前面', 80, 408, 26, '#8a7068', 800);
     // 各排
     const rows = [['👑', '主祭官', '', W.chief, '團長', '#E43B4E', 1], ['🔥', '奉香排面', '', W.incense, '', '#F28C28'], ['🌼', '第一排', '花籃', W.flower, '', '#3EC9B0'], ['🍎', '第二排', '水果', W.fruit, '', '#F06A9B'], ['💵', '第三排', '財帛', W.money, '', '#2F7FE0'], ['🩺', '第四排', '', W.r4, '教・官・團', '#7c3aed'], ['👥', '第五排', '', W.r5, '醫護團隊 團員', '#16a34a']];
