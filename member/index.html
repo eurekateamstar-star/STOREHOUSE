@@ -4177,7 +4177,7 @@
     .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900;padding:1px 0;margin-bottom:4px}
     .mf-st .ls div{font-size:18px;font-weight:800;padding:1px 0;display:flex;gap:8px;align-items:center}
     .mf-st .emc{position:absolute;left:880px;top:104px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
-    .mf-st .wsp-ed{position:absolute;right:30px;bottom:30px;border:3px solid var(--nv);background:#fff;border-radius:99px;padding:8px 18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;opacity:.5}.mf-st .wsp-ed:hover{opacity:1}
+    .mf-st .wsp-ed{position:absolute;right:30px;bottom:30px;border:3px solid var(--nv);background:#fff;border-radius:99px;padding:8px 18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;opacity:.5}.mf-st .wsp-ed:hover{opacity:1}:fullscreen .mf-st .wsp-ed{display:none!important}
     #wsp-edf{position:fixed;inset:0;z-index:20050;background:rgba(20,25,45,.55);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
     #wsp-edf .bx{background:#fff;border-radius:18px;padding:22px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
     #wsp-edf h3{margin:0 0 4px;font-size:20px}#wsp-edf p{margin:0 0 12px;font-size:13px;color:#6b7280}
@@ -4539,7 +4539,7 @@
     #pres-notes .nh{display:flex;justify-content:space-between;color:#FFD45C;font-size:13px;font-weight:800;margin-bottom:6px}#pres-notes .nh span{color:#9fb0d6;font-weight:600}
     #pres-notes textarea{flex:1;resize:none;border:none;border-radius:10px;background:#FFFDF6;color:#22335A;font:inherit;font-size:clamp(15px,1.25vw,22px);line-height:1.55;padding:10px 14px;outline:none}
     #pres-mini{position:fixed;right:16px;bottom:16px;z-index:21000;border:none;border-radius:99px;padding:12px 18px;background:#22335A;color:#fff;font-weight:900;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}`;
-  function projCss() { if (!$('proj-css')) { const st = document.createElement('style'); st.id = 'proj-css'; st.textContent = '#big-ov .ps-nav{display:none!important}'; document.head.appendChild(st); } }
+  function projCss() { if (!$('proj-css')) { const st = document.createElement('style'); st.id = 'proj-css'; st.textContent = '#big-ov .ps-nav,#big-ov .wsp-ed{display:none!important}'; document.head.appendChild(st); } }
   async function openProjector() {
     const eid = bigEid; if (!eid) return;
     // 有第二個螢幕：這個視窗直接全螢幕到投影機，遙控器（簡報者檢視）開在這台電腦的螢幕
