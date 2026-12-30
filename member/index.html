@@ -7459,5 +7459,15 @@
 })();
 </script>
 <script src="/lens.js" defer></script>
+<script src="../tour.js?v=1"></script>
+<script>bstTour({ key: 'member', ready: '#v-member:not(.hidden) .idc',
+  hello: '第一次來「團員專區」嗎？我花 30 秒帶你看一下每個地方怎麼用～',
+  steps: [
+    { sel: '#v-member .idc', t: '你的團員證', d: '這裡有你的名字、證照和服務年資。審核通過會出現 ✓ 標記。' },
+    { sel: '#attend-cards', t: '出席調查', d: '有活動時，調查卡片會出現在這裡。<b>點進去回覆會不會出席</b>，幹部才能排班。' },
+    { sel: '#confirm-card', t: '確認保險資料 ‼️', d: '看到這張卡請點進去<b>逐項核對</b>姓名、生日、身分證，資料錯了保險可能無效。' },
+    { sel: '#btn-edit-me', t: '編輯資料', d: '個人資料有變動，按這裡自己更新。' },
+    { sel: '#v-member .apps', t: '前往其他系統', d: '「救護紀錄表」和「倉庫管理」都從這裡進，用的是<b>同一個帳號</b>，不用再登入。' }
+  ] });</script>
 </body>
 </html>

@@ -4497,5 +4497,16 @@
     })();
   </script>
 <script src="/lens.js" defer></script>
+<script src="../tour.js?v=1"></script>
+<script>bstTour({ key: 'record', ready: vis => { const a = document.getElementById('authScreen'); return a && getComputedStyle(a).display === 'none' && vis(document.querySelector('.tabs')); },
+  hello: '這是「救護紀錄表」，現場有傷患時用它登錄。我帶你看一下怎麼填～',
+  steps: [
+    { sel: '.sos119', t: '緊急撥打 119', d: '情況嚴重時，按這顆<b>直接撥打 119</b>。' },
+    { sel: '.tabs', t: '四個步驟', d: '照 ① 基本資料 → ② 現場狀況 → ③ 急救處置 → ④ 後續交班，<b>依序往下填</b>。' },
+    { sel: '#gpsBtn', t: '自動定位', d: '按一下就抓到目前位置，不用自己打地址。' },
+    { sel: '#draftBtn', t: '暫存', d: '還沒填完可以先暫存，之後點上面的草稿列回來繼續。' },
+    { sel: '#nextBtn', t: '下一步', d: '這頁填好按這裡往下，最後一頁會變成「確認上傳」。<br>📶 <b>沒有網路也能填</b>，會先存在手機，有網路再自動上傳。' },
+    { sel: '.admin-console-btn', t: '主控台（幹部）', d: '幹部可以在這裡看今天所有紀錄、統計和地圖。' }
+  ] });</script>
 </body>
 </html>

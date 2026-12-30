@@ -7540,5 +7540,17 @@
 })();
 </script>
 <script src="/lens.js" defer></script>
+<script src="tour.js?v=1"></script>
+<script>bstTour({ key: 'warehouse', ready: vis => { const l = document.getElementById('login-view'); return (!l || getComputedStyle(l).display === 'none') && vis(document.getElementById('menu-card-me')); },
+  hello: '這是「倉庫管理」，醫護團的裝備、物資都在這裡借、還、交接。我帶你看一下～',
+  steps: [
+    { sel: '#menu-card-me', t: '我的 QR 與持有物品', d: '這是你的<b>個人 QR</b>，領裝備時給幹部掃；也能看到你手上目前有哪些東西。' },
+    { sel: '#menu-card-take', t: '掃 QR 接收物品', d: '別人把東西交給你時，<b>掃對方的 QR</b> 就完成交接，責任就轉到你身上。' },
+    { sel: '#menu-card-locate', t: '掃 QR 找位置', d: '掃箱子上的 QR，看箱子放在哪、有沒有被借走。' },
+    { sel: '#menu-card-in', t: '快速進貨（還回）', d: '用完的裝備要還，從這裡掃一下就入庫。' },
+    { sel: '#menu-card-out', t: '快速出貨（領用）', d: '先選領用的人或包包，再掃物品就完成登記。' },
+    { sel: '#menu-card-lookup', t: '物品／去處查詢', d: '想知道止血帶、AED 現在在誰手上，從這裡查。' },
+    { sel: '#menu-card-map', t: '平面圖與庫存總覽', d: '看倉庫平面圖，點箱子就知道裡面有什麼。' }
+  ] });</script>
 </body>
 </html>
