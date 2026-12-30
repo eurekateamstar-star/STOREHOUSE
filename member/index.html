@@ -487,6 +487,7 @@
       <div class="org">白沙屯拱天宮醫護團</div>
       <div class="title" id="page-title">團員專區</div>
     </div>
+    <span style="flex:1"></span><button type="button" class="bt-help hidden" id="btn-tour" style="margin-right:6px" onclick="window.bstTour&&bstTour.replay('member')">❓ 新手教學</button>
     <button class="top-btn hidden" id="btn-admin">🛠 管理員<span class="dot hidden" id="admin-dot"></span></button>
   </div>
 
@@ -794,6 +795,7 @@
     ['v-loading', 'v-login', 'v-register', 'v-status', 'v-member', 'v-admin', 'v-share'].forEach(id => $(id).classList.toggle('hidden', id !== view));
     document.body.classList.toggle('wide', view === 'v-member' || view === 'v-admin');
     document.body.classList.toggle('admin-wide', view === 'v-admin');
+    $('btn-tour').classList.toggle('hidden', view !== 'v-member');
   }
   function setAvatar(el, url, name) {
     el.style.backgroundImage = url ? `url("${url}")` : '';
@@ -2814,7 +2816,7 @@
       .mc-mb{font-size:16px;line-height:1.65;color:#374151;margin-top:6px}.mc-mb b{color:#b91c1c}.mc-mb i{font-style:normal;color:#cbbdb8}.mc-eq{font-size:14px;font-weight:800;color:#b91c1c;margin-top:3px}.mc-eq span{color:#9ca3af;font-weight:600}.mc-mo{font-size:13px;color:#6b7280;margin-top:3px}
       .mc-bt{display:flex;gap:8px;margin-top:10px}.mc-bt .mc-ld{height:36px;padding:0 14px;font-size:14px}.mc-go{flex:1;height:36px;border:none;border-radius:999px;background:#fdeee8;color:#c2410c;font:inherit;font-size:14px;font-weight:900}
       .ms-ld{flex:none;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 7px;border:none;border-radius:999px;background:linear-gradient(135deg,#D65A68,#F08339);font:inherit;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(214,90,104,.3)}</style>
-      ${evs.map(e => `<div class="ms-card"><div class="ms-h">📅 我的排班${e.days.some(x => x.d === new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' })) ? `<button type="button" class="ms-loc" data-myloc="1"><i class="ms-lmap"></i><span><b>我的定位</b><small class="ms-lst">${locStatTxt()}</small></span></button>` : ''}</div>
+      ${evs.map(e => `<div class="ms-card"><div class="ms-h"><span>📅 我的排班 ${window.bstTour && bstTour.btn ? bstTour.btn('member-sched', 'vertical-align:3px;margin-left:4px') : ''}</span>${e.days.some(x => x.d === new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' })) ? `<button type="button" class="ms-loc" data-myloc="1"><i class="ms-lmap"></i><span><b>我的定位</b><small class="ms-lst">${locStatTxt()}</small></span></button>` : ''}</div>
         ${msCal(e)}${grpLine(e)}</div>`).join('')}`;
     function msCal(e) {
       const ds = [...new Set([...e.days.map(x => x.d), ...(e.plan || []).map(x => x.d)])].sort(); if (!ds.length) return '';
@@ -3051,6 +3053,7 @@
         return k ? `<td style="background:${CAT_BG[e.cats[k]] || '#fff'}" class="${k === e.name ? 'me' : ''}${j === 0 ? ' ld' : ''}">${j === 0 ? '<i class="ldb">組長</i>' : ''}${esc(k)}${t.pn[k] ? `<em>${esc(t.pn[k])}</em>` : ''}</td>` : '<td></td>'; }).join('')}<td class="q">${(() => { if (!t.eq) return ''; const [a, ...b] = String(t.eq).split('　'); return '<div class="qn">' + (a ? `<span class="eqg">${a.split('、').map(z => `<span class="eqi" style="color:${/AMBU/.test(z) ? '#2563eb' : '#dc2626'}">${esc(z)}</span>`).join('')}</span>` : '') + (b.join('') ? `<span style="display:block;color:#6b7280;font-weight:600">${esc(b.join(' '))}</span>` : '') + '</div>'; })()}</td></tr>`; }).join('');
     const duty = [I.bus || I.stay || I.stock ? `◎<b>值日生</b>：<b>中巴</b>－${esc(I.bus || '　')}。<b>住宿</b>－${esc(I.stay || '　')}。<b>物資車盤點</b>－${esc(I.stock || '　')}` : '', I.wash ? `<span style="color:#dc2626">◎<b>洗衣服</b>：${esc(I.wash)}</span>` : '', I.arrive ? '◎' + esc(I.arrive) : ''].filter(Boolean);
     const ov = document.createElement('div');
+    ov.id = 'myday-ov'; { const o0 = document.getElementById('myday-ov'); if (o0) o0.remove(); }
     ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(31,36,48,.5);display:flex;align-items:center;justify-content:center;padding:10px';
     ov.innerHTML = `<div style="background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)">
       <style>.md-t{width:100%;border-collapse:collapse;table-layout:fixed}.md-t th,.md-t td{border:1px solid #f1e8e5;height:40px;text-align:center;font-size:13px;padding:0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3066,7 +3069,7 @@
         .tl-n{position:relative;display:grid;grid-template-columns:44px 46px 1fr;gap:8px;align-items:start;padding-bottom:14px}.tl-t{font-size:12.5px;color:#9a8f8b;text-align:right;padding-top:13px}
         .tl-d{width:46px;height:46px;border-radius:50%;background:#fff7f2;border:2px solid #f6dccd;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff}.tl-d img{width:38px;height:38px;object-fit:contain}.tl-h{font-size:15.5px;font-weight:900;padding-top:11px}.tl-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tl-c .pl-b{min-width:58px;padding:7px 12px;font-size:14px}
         .tl-scan{display:inline-flex;align-items:center;gap:4px;vertical-align:2px;margin-left:8px;border:none;border-radius:999px;padding:4px 11px;background:linear-gradient(90deg,#D65A68,#F08339);color:#fff;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgba(214,90,104,.3)}.tl-all{margin:10px 12px 0;border:1.5px solid #f1e3dc;border-radius:14px;overflow:hidden}.tl-all summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:900;color:#c2414f;display:flex;justify-content:space-between}.tl-all summary::-webkit-details-marker{display:none}.tl-all[open] summary span{transform:rotate(180deg)}.tl-all summary span{transition:.2s}</style>
-      <div class="tl-top"><button id="md-x" style="position:absolute;top:12px;right:12px;border:none;background:#f1f5f9;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button>
+      <div class="tl-top">${window.bstTour && bstTour.btn ? bstTour.btn('member-myday', 'margin:-4px 0 8px') : ''}<button id="md-x" style="position:absolute;top:12px;right:12px;border:none;background:#f1f5f9;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button>
         <h2>${x.tag ? `<span style="display:inline-block;font-size:14px;background:#1e3a8a;color:#fff;border-radius:6px;padding:2px 9px;letter-spacing:3px;vertical-align:4px;margin-right:6px">${esc(x.tag)}</span>` : ''}${dd.getMonth() + 1}月${dd.getDate()}日（${WK[dd.getDay()]}）</h2>
         <p>${x.team ? `我在 <b style="color:#c2414f">${esc(x.team)}</b>${myT && myT.m[0] ? '・組長 ' + esc(myT.m[0]) : ''}` : '前一天・提早到請登記住宿'}${e.cmd.length ? '・指揮官 ' + esc(e.cmd.join('、')) : ''}</p>
         ${myT ? `<div class="tl-m">${myT.m.map((k, j) => `<span class="ch ${k === e.name ? 'me' : ''}" style="background:${CAT_BG[e.cats[k]] || '#f3f4f6'}">${j === 0 ? '<i>組長</i>' : ''}${esc(k)}</span>`).join('')}</div>` : ''}</div>
@@ -3279,7 +3282,7 @@
         .lc-tb.dr .lc-dot{width:38px;height:38px}
         .lc-bot{position:sticky;bottom:-24px;margin:12px -14px -24px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fff0,#fff 25%)}
         .lc-sv{display:block;width:100%;border:none;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(90deg,#D65A68,#F08339);box-shadow:0 6px 16px rgba(214,90,104,.3)}</style>
-        <div class="lc-h"><b class="lc-tt"><span class="lc-ava"><img src="/member/ic/leader.png" alt=""></span>小組長檢查</b><button class="lc-x" onclick="document.getElementById('lead-ov').remove()">✕</button></div>
+        <div class="lc-h"><b class="lc-tt"><span class="lc-ava"><img src="/member/ic/leader.png" alt=""></span>小組長檢查</b>${window.bstTour && bstTour.btn ? bstTour.btn('member-lead', 'margin-left:auto;margin-right:8px') : ''}<button class="lc-x" onclick="document.getElementById('lead-ov').remove()">✕</button></div>
         <div style="font-size:14px;color:#6b7280;margin-top:2px">${dd.getMonth() + 1}/${dd.getDate()}（${WK[dd.getDay()]}）・<b style="color:#c2414f">${esc(J.team)}</b>・${M.length} 人</div>
         <div class="lc-tabs">${TABS.map(([f, ic, n]) => `<button class="${tab === f ? 'on' : ''} ${C[f + 'At'] ? 'done' : ''}" data-tab="${f}"><span>${ic}</span>${n}</button>`).join('')}</div>
         <div class="lc-hd"><b>${TABS[T][1]} ${{ att: '出發前・到勤點名', bff: '團員定位', meal: '今天用餐', eq: '小組配備盤點', dress: '隊員服裝儀容', charge: '就寢前・充電' }[tab]}</b>${done(tab)}</div>
@@ -7460,7 +7463,7 @@
 </script>
 <script src="/lens.js" defer></script>
 <script src="../tour.js?v=1"></script>
-<script>bstTour({ key: 'member', ready: vis => !document.getElementById('lead-ov') && vis(document.querySelector('#v-member:not(.hidden) .idc')),
+<script>bstTour({ key: 'member', ready: vis => !document.getElementById('lead-ov') && !document.getElementById('myday-ov') && vis(document.querySelector('#v-member:not(.hidden) .idc')),
   hello: '第一次來「團員專區」嗎？我花 30 秒帶你看一下每個地方怎麼用～',
   steps: [
     { sel: '#v-member .idc', t: '你的團員證', d: '這裡有你的名字、證照和服務年資。審核通過會出現 ✓ 標記。' },
@@ -7469,7 +7472,7 @@
     { sel: '#btn-edit-me', t: '編輯資料', d: '個人資料有變動，按這裡自己更新。' },
     { sel: '#v-member .apps', t: '前往其他系統', d: '「救護紀錄表」和「倉庫管理」都從這裡進，用的是<b>同一個帳號</b>，不用再登入。' }
   ] });
-bstTour({ key: 'member-sched', watch: 1, ready: vis => !document.getElementById('lead-ov') && vis(document.querySelector('#attend-cards .ms-card .mc-g')),
+bstTour({ key: 'member-sched', watch: 1, ready: vis => !document.getElementById('lead-ov') && !document.getElementById('myday-ov') && vis(document.querySelector('#attend-cards .ms-card .mc-g')),
   helloT: '排班公布囉！📅', hello: '你的「我的排班」出來了，我帶你看一下怎麼看自己哪天出勤、跟誰一組～',
   steps: [
     { sel: '#attend-cards .ms-card .mc-g', t: '出勤日曆', d: '<b>紅色</b>是你要出勤的日子，灰色是前一天（可登記提早到、住宿）。<b>點日期</b>就看那天的安排；有 👑 表示那天你是組長。' },
@@ -7487,6 +7490,17 @@ bstTour({ key: 'member-lead', watch: 1, delay: 600, ready: '#lead-ov .lc-tabs',
     { sel: '#lead-ov .lc-hd', t: '現在這一項', d: '這裡寫目前在做哪一項，下面是組員名單，<b>點名字旁的圓圈</b>就能勾選。' },
     { sel: '#lead-ov .lc-sv', t: '確認送出', d: '勾好按這裡，會存起來並<b>自動跳到下一項</b>。管理員那邊即時看得到。' },
     { sel: '#lead-ov .lc-x', t: '關閉', d: '檢查完按 ✕ 關閉；已經按過確認的項目都會保存。' }
+  ] });
+bstTour({ key: 'member-myday', watch: 1, delay: 600, ready: '#myday-ov .tl-top',
+  helloT: '這是「我的一天」☀️', hello: '出勤這天從集合到晚上的安排都在這頁，要坐車、吃什麼、住不住宿也在這裡登記～',
+  steps: [
+    { sel: '#myday-ov .tl-top', t: '這天的安排', d: '日期、你在哪一組、組長和指揮官是誰，下面是同組隊員（紅框是你）。' },
+    { sel: '#my-bags-n', t: '先檢查裝備 🎒', d: '你領到的包會出現在這裡，<b>點進去做補包核對</b>，完成會自動回報小組長。' },
+    { sel: '#myday-ov .tl-c:has([data-pa^="o:"])', t: '坐中巴', d: '出門、白天、回家要不要坐中巴，<b>點一下就登記</b>，紅色是你選的，管理員馬上看得到。' },
+    { sel: '#myday-ov .tl-c:has([data-pa^="l:"])', t: '用餐', d: '中餐、晚餐選<b>葷／素／自理</b>，方便幫大家訂便當。' },
+    { sel: '#myday-ov .tl-c:has([data-pa^="s:"])', t: '今晚住宿', d: '今晚住不住宿在這裡登記。<b>綠色</b>表示管理員已確認，要改請洽管理員。' },
+    { sel: '#myday-ov .tl-all', t: '全部組別', d: '點開可以看這天全部組別、人員和值日生。' },
+    { sel: '#md-x', t: '關閉', d: '看完按 ✕ 回到首頁。想再看一次教學，按上面的「❓ 新手教學」。' }
   ] });</script>
 </body>
 </html>

@@ -31,12 +31,15 @@
   #bt-ov .bt-next:active{transform:translateY(2px);box-shadow:none}`;
   const ARROW = '<svg viewBox="0 0 46 56"><path d="M15 2h16v28h13L23 54 2 30h13z" fill="#E43B4E" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 
-  window.bstTour = function (cfg) {
-    const k = 'bstTour:' + cfg.key + ':' + VER, force = /[?&]tour=1/.test(location.search);
+  const REG = {};
+  window.bstTour = function (cfg, now) {
+    const k = 'bstTour:' + cfg.key + ':' + VER, force = now || /[?&]tour=1/.test(location.search);
+    REG[cfg.key] = cfg;
     try { if (!force && localStorage.getItem(k)) return; } catch (e) {}
     let tries = 0;   // watch：一直等（例如排班公布、打開小組長檢查時才出現）
     const ok = () => !document.getElementById('bt-ov') && (typeof cfg.ready === 'function' ? cfg.ready(vis) : vis(document.querySelector(cfg.ready)));
     const wait = () => { if (ok()) setTimeout(() => ok() ? start() : wait(), cfg.delay || 900); else if (cfg.watch || ++tries < 240) setTimeout(wait, cfg.watch ? 900 : 500); };
+    if (now) { if (ok()) return start(); tries = 200; }   // 按「新手教學」：馬上開始
     wait();
     function start() {
       if (document.getElementById('bt-ov')) return wait();
@@ -82,4 +85,10 @@
       show();
     }
   };
+  // 「❓ 新手教學」按鈕：再看一次
+  window.bstTour.replay = key => { const c = REG[key]; if (!c) return; const o = document.getElementById('bt-ov'); if (o) o.remove(); window.bstTour(Object.assign({}, c, { watch: 0 }), 1); };
+  window.bstTour.btn = (key, st, lb) => `<button type="button" class="bt-help" style="${st || ''}" onclick="event.stopPropagation();bstTour.replay('${key}')">${lb || '❓ 新手教學'}</button>`;
+  const hs = document.createElement('style');
+  hs.textContent = '.bt-help{display:inline-flex;align-items:center;gap:3px;border:1.5px solid #f1d5c7;background:#fff7f2;color:#c2410c;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.3}.bt-help:active{transform:scale(.95)}';
+  (document.head || document.documentElement).appendChild(hs);
 })();
