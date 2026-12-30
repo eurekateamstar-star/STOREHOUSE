@@ -23,8 +23,10 @@
   #bt-ov .bt-d{font-size:15.5px;line-height:1.6;color:#33415c;margin:4px 0 10px}
   #bt-ov .bt-ft{display:flex;align-items:center;gap:8px}
   #bt-ov .bt-dots{flex:1;display:flex;gap:5px}#bt-ov .bt-dots i{width:7px;height:7px;border-radius:4px;background:#d9cfbf;transition:all .3s}#bt-ov .bt-dots i.on{width:18px;background:#F28C28}
+  #bt-ov .bt-cnt{font-size:13px;color:#F28C28;font-weight:900}
   #bt-ov button{font:inherit;border:0;cursor:pointer;border-radius:12px;font-weight:800}
   #bt-ov .bt-skip{background:none;color:#8a8f9c;font-size:13.5px;padding:8px 6px}
+  #bt-ov .bt-skip,#bt-ov .bt-next{white-space:nowrap}
   #bt-ov .bt-next{background:#22335A;color:#fff;font-size:15.5px;padding:10px 18px;box-shadow:0 3px 0 #0e1830}
   #bt-ov .bt-next:active{transform:translateY(2px);box-shadow:none}`;
   const ARROW = '<svg viewBox="0 0 46 56"><path d="M15 2h16v28h13L23 54 2 30h13z" fill="#E43B4E" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
@@ -32,25 +34,26 @@
   window.bstTour = function (cfg) {
     const k = 'bstTour:' + cfg.key + ':' + VER, force = /[?&]tour=1/.test(location.search);
     try { if (!force && localStorage.getItem(k)) return; } catch (e) {}
-    let tries = 0;
-    const ok = () => typeof cfg.ready === 'function' ? cfg.ready(vis) : vis(document.querySelector(cfg.ready));
-    const wait = () => { if (ok()) setTimeout(start, 900); else if (++tries < 240) setTimeout(wait, 500); };
+    let tries = 0;   // watch：一直等（例如排班公布、打開小組長檢查時才出現）
+    const ok = () => !document.getElementById('bt-ov') && (typeof cfg.ready === 'function' ? cfg.ready(vis) : vis(document.querySelector(cfg.ready)));
+    const wait = () => { if (ok()) setTimeout(() => ok() ? start() : wait(), cfg.delay || 900); else if (cfg.watch || ++tries < 240) setTimeout(wait, cfg.watch ? 900 : 500); };
     wait();
     function start() {
-      if (document.getElementById('bt-ov')) return;
-      const steps = [{ hello: 1, t: cfg.helloT || `嗨！我是${NAME} 👋`, d: cfg.hello }].concat(cfg.steps.filter(s => vis(document.querySelector(s.sel))));
+      if (document.getElementById('bt-ov')) return wait();
+      const steps = [{ hello: 1, t: cfg.helloT || `嗨！我是${NAME} 👋`, d: cfg.hello }].concat(cfg.steps.filter(s => s.go !== undefined || vis(document.querySelector(s.sel))));
       if (steps.length < 2) return;
       if (!document.getElementById('bt-css')) { const st = document.createElement('style'); st.id = 'bt-css'; st.textContent = CSS; document.head.appendChild(st); }
       const ov = document.createElement('div'); ov.id = 'bt-ov';
       ov.innerHTML = `<div class="bt-hole none"></div><div class="bt-arr">${ARROW}</div><div class="bt-bub"></div>`;
       document.body.appendChild(ov);
       const hole = ov.querySelector('.bt-hole'), arr = ov.querySelector('.bt-arr'), bub = ov.querySelector('.bt-bub');
-      let i = 0;
-      const done = () => { try { localStorage.setItem(k, Date.now()); } catch (e) {} ov.remove(); removeEventListener('resize', place); removeEventListener('scroll', place, true); };
+      let i = 0, curGo;
+      const done = () => { try { localStorage.setItem(k, Date.now()); } catch (e) {} ov.remove(); try { cfg.end && cfg.end(); } catch (e) {} removeEventListener('resize', place); removeEventListener('scroll', place, true); };
       function place() {
         const s = steps[i], el = s.sel && document.querySelector(s.sel), vh = innerHeight, bh = bub.offsetHeight;
         if (!el) { hole.className = 'bt-hole none'; arr.style.display = 'none'; bub.style.top = Math.max(40, (vh - bh) / 2) + 'px'; return; }
-        const r = el.getBoundingClientRect(), p = s.pad ?? 8;
+        let r = el.getBoundingClientRect(); const p = s.pad ?? 8;
+        for (let n = el.nextElementSibling, c = 1; n && c < (s.span || 1); n = n.nextElementSibling) { if (!vis(n)) continue; c++; const q = n.getBoundingClientRect(); r = { left: Math.min(r.left, q.left), top: Math.min(r.top, q.top), right: Math.max(r.right, q.right), bottom: Math.max(r.bottom, q.bottom) }; r.width = r.right - r.left; r.height = r.bottom - r.top; }
         hole.className = 'bt-hole'; Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + p * 2 + 'px', height: r.height + p * 2 + 'px' });
         const below = r.top + r.height / 2 < vh * 0.5;   // 目標在上半部 → 說明放下面
         const ax = Math.min(innerWidth - 56, Math.max(10, r.left + r.width / 2 - 23));
@@ -58,11 +61,14 @@
         if (below) { arr.className = 'bt-arr up'; arr.style.top = Math.min(vh - 60, r.bottom + p + 6) + 'px'; bub.style.top = Math.min(vh - bh - 10, r.bottom + p + 72) + 'px'; }
         else { arr.className = 'bt-arr dn'; arr.style.top = Math.max(4, r.top - p - 62) + 'px'; bub.style.top = Math.max(10, r.top - p - 72 - bh) + 'px'; }
       }
-      function show() {
-        const s = steps[i], last = i === steps.length - 1;
+      function show() {   // 需要先切頁（go）的步驟：切過去、等一下再找目標，找不到就跳過
+        const s = steps[i];
+        if (s.go !== undefined && cfg.go && s.go !== curGo) { curGo = s.go; try { cfg.go(s.go); } catch (e) {} bub.style.visibility = 'hidden'; return setTimeout(() => { bub.style.visibility = ''; show(); }, 380); }
+        if (!s.hello && s.sel && !vis(document.querySelector(s.sel))) return i < steps.length - 1 ? (i++, show()) : done();
+        const last = i === steps.length - 1;
         bub.innerHTML = `<div class="bt-hd"><div class="bt-av" style="background-image:url(/img/guide.jpg)"></div><span class="bt-nm">${NAME}</span><span class="bt-t">${s.t}</span></div>
           <div class="bt-d">${s.d}</div>
-          <div class="bt-ft"><div class="bt-dots">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>${last ? '' : '<button class="bt-skip">略過教學</button>'}<button class="bt-next">${i === 0 ? '開始看 ▸' : last ? '我知道了 ✓' : '下一步 ▸'}</button></div>`;
+          <div class="bt-ft"><div class="bt-dots">${steps.length > 8 ? `<b class="bt-cnt">${i + 1} / ${steps.length}</b>` : steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>${last ? '' : '<button class="bt-skip">略過教學</button>'}<button class="bt-next">${i === 0 ? '開始看 ▸' : last ? '我知道了 ✓' : '下一步 ▸'}</button></div>`;
         bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = '';
         const el = s.sel && document.querySelector(s.sel);
         if (el) { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 220) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(place, 420); } }

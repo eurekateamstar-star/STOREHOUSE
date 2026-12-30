@@ -4499,13 +4499,22 @@
 <script src="/lens.js" defer></script>
 <script src="../tour.js?v=1"></script>
 <script>bstTour({ key: 'record', ready: vis => { const a = document.getElementById('authScreen'); return a && getComputedStyle(a).display === 'none' && vis(document.querySelector('.tabs')); },
-  hello: '這是「救護紀錄表」，現場有傷患時用它登錄。我帶你看一下怎麼填～',
+  go: n => window.goStep && window.goStep(n), end: () => { window.goStep && window.goStep(0); const c = document.querySelector('.content-scroll-area'); if (c) c.scrollTop = 0; },
+  hello: '這是「救護紀錄表」，現場有傷患時用它登錄。我帶你把四頁都看一遍～',
   steps: [
-    { sel: '.sos119', t: '緊急撥打 119', d: '情況嚴重時，按這顆<b>直接撥打 119</b>。' },
-    { sel: '.tabs', t: '四個步驟', d: '照 ① 基本資料 → ② 現場狀況 → ③ 急救處置 → ④ 後續交班，<b>依序往下填</b>。' },
-    { sel: '#gpsBtn', t: '自動定位', d: '按一下就抓到目前位置，不用自己打地址。' },
-    { sel: '#draftBtn', t: '暫存', d: '還沒填完可以先暫存，之後點上面的草稿列回來繼續。' },
-    { sel: '#nextBtn', t: '下一步', d: '這頁填好按這裡往下，最後一頁會變成「確認上傳」。<br>📶 <b>沒有網路也能填</b>，會先存在手機，有網路再自動上傳。' },
+    { go: 0, sel: '.sos119', t: '緊急撥打 119', d: '情況嚴重時，按這顆<b>直接撥打 119</b>。' },
+    { go: 0, sel: '.tabs', t: '四個步驟', d: '照 ① 基本資料 → ② 現場狀況 → ③ 急救處置 → ④ 後續交班，<b>依序往下填</b>。上面的數字也可以直接點。' },
+    { go: 0, sel: '#gpsBtn', t: '① 自動定位', d: '按一下就抓到目前位置，不用自己打地址。' },
+    { go: 0, sel: '#draftBtn', t: '暫存', d: '還沒填完可以先暫存，之後點上面的草稿列回來繼續。' },
+    { go: 0, sel: '#nextBtn', t: '下一步', d: '這頁填好按這裡，到下一頁。我們一起翻過去看看 👉' },
+    { go: 1, sel: '#tab-scene [data-step="problems"]', span: 2, t: '② 問題類型', d: '點選傷患的狀況，<b>可以複選</b>。沒有的選「其他」自己輸入。' },
+    { go: 1, sel: '#tab-scene [data-step="mainComplaint"]', span: 2, t: '② 主訴描述', d: '用一兩句話寫傷患說哪裡不舒服、怎麼發生的。' },
+    { go: 2, sel: '#bodyMapScroll', t: '③ 受傷部位', d: '在人形圖上<b>點受傷的地方</b>標記，可以不填。' },
+    { go: 2, sel: '#tab-treatment [data-step="treatment"]', span: 2, t: '③ 處置項目', d: '你幫傷患做了哪些處置，<b>可以複選</b>。' },
+    { go: 3, sel: '#tab-vitals [data-step="postVitals"]', span: 3, t: '④ 處置後生命徵象', d: '有量就填數字；沒量但意識清楚、穩定，勾上面那格就好。' },
+    { go: 3, sel: '#tab-vitals [data-step="handoverInfo"]', span: 2, t: '④ 處理團員／後送', d: '誰處理的、有沒有送醫，在這裡填。' },
+    { go: 3, sel: '#tab-vitals [data-step="photos"]', span: 2, t: '④ 現場照片', d: '可以拍照附上，最多 2 張（選填）。' },
+    { go: 3, sel: '#submitBtn', t: '確認上傳', d: '最後按這裡，看一次預覽再送出。<br>📶 <b>沒有網路也能填</b>，會先存在手機，有網路自動上傳。' },
     { sel: '.admin-console-btn', t: '主控台（幹部）', d: '幹部可以在這裡看今天所有紀錄、統計和地圖。' }
   ] });</script>
 </body>
