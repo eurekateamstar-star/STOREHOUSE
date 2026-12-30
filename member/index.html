@@ -7472,16 +7472,16 @@
     { sel: '#btn-edit-me', t: '編輯資料', d: '個人資料有變動，按這裡自己更新。' },
     { sel: '#v-member .apps', t: '前往其他系統', d: '「救護紀錄表」和「倉庫管理」都從這裡進，用的是<b>同一個帳號</b>，不用再登入。' }
   ] });
-bstTour({ key: 'member-sched', watch: 1, ready: vis => !document.getElementById('lead-ov') && !document.getElementById('myday-ov') && vis(document.querySelector('#attend-cards .ms-card .mc-g')),
+bstTour({ key: 'member-sched', watch: 1, ready: vis => !document.getElementById('lead-ov') && !document.getElementById('myday-ov') && vis(document.querySelector('#my-sched .ms-card .mc-g')),
   helloT: '排班公布囉！📅', hello: '你的「我的排班」出來了，我帶你看一下怎麼看自己哪天出勤、跟誰一組～',
   steps: [
-    { sel: '#attend-cards .ms-card .mc-g', t: '出勤日曆', d: '<b>紅色</b>是你要出勤的日子，灰色是前一天（可登記提早到、住宿）。<b>點日期</b>就看那天的安排；有 👑 表示那天你是組長。' },
-    { sel: '#attend-cards .mc-d:not([hidden]) .mc-cp', t: '同組隊員', d: '這天跟你同一組的人，<b>第一位是組長</b>，紅框是你自己。' },
-    { sel: '#attend-cards .mc-d:not([hidden]) .mc-eq', t: '要帶的裝備', d: '這組負責帶的包包和裝備，後面灰字是誰自備。' },
-    { sel: '#attend-cards .mc-d:not([hidden]) .mc-ld', t: '📋 小組長檢查', d: '<b>你是組長才有這顆。</b>出勤當天點進去，到勤點名、用餐、配備、服裝儀容、睡前充電，一項一項確認。' },
-    { sel: '#attend-cards .mc-d:not([hidden]) .mc-go', t: '看當天・登記', d: '打開這天的完整安排（我的一天），也可以登記提早到或住宿。' },
-    { sel: '#attend-cards .ms-loc', t: '我的定位', d: '出勤當天才會出現，可以開啟並查看你的定位。' },
-    { sel: '#attend-cards .ms-grp', t: '今年組別', d: '今年分到的組別，點「看組員 ›」看同組的組長和組員。' }
+    { sel: '#my-sched .ms-card .mc-g', t: '出勤日曆', d: '<b>紅色</b>是你要出勤的日子，灰色是前一天（可登記提早到、住宿）。<b>點日期</b>就看那天的安排；有 👑 表示那天你是組長。' },
+    { sel: '#my-sched .mc-d:not([hidden]) .mc-cp', t: '同組隊員', d: '這天跟你同一組的人，<b>第一位是組長</b>，紅框是你自己。' },
+    { sel: '#my-sched .mc-d:not([hidden]) .mc-eq', t: '要帶的裝備', d: '這組負責帶的包包和裝備，後面灰字是誰自備。' },
+    { sel: '#my-sched .mc-d:not([hidden]) .mc-ld', t: '📋 小組長檢查', d: '<b>你是組長才有這顆。</b>出勤當天點進去，到勤點名、用餐、配備、服裝儀容、睡前充電，一項一項確認。' },
+    { sel: '#my-sched .mc-d:not([hidden]) .mc-go', t: '看當天・登記', d: '打開這天的完整安排（我的一天），也可以登記提早到或住宿。' },
+    { sel: '#my-sched .ms-loc', t: '我的定位', d: '出勤當天才會出現，可以開啟並查看你的定位。' },
+    { sel: '#my-sched .ms-grp', t: '今年組別', d: '今年分到的組別，點「看組員 ›」看同組的組長和組員。' }
   ] });
 bstTour({ key: 'member-lead', watch: 1, delay: 600, ready: '#lead-ov .lc-tabs',
   helloT: '組長你好！👑', hello: '第一次打開「小組長檢查」，我帶你看一下怎麼用～',
