@@ -3668,6 +3668,8 @@
   }
   // 免選組名單：核心幹部、各組組長／副組長、名冊職位是教官團等（存在活動裡，公開表單用名字判斷）
   const grpKey = n => normName(String(n || '').replace(/[（(].*$/, ''));
+  // 組長名字跟名冊差一個字（例：張弘騏／張弘麒）也算同一人，避免組長又出現在組員裡
+  const sameish = (a, b) => { if (!a || !b) return false; if (a === b) return true; if (a.length !== b.length || a.length < 3 || a[0] !== b[0]) return false; let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d === 1; };
   function grpSkipList(text, add = [], off = []) {
     const G = parseGroups(text), set = new Set();
     add.forEach(n => set.add(grpKey(n)));
@@ -3697,7 +3699,7 @@
       .mg-p.me{background:#fde7d9;color:#c2410c;box-shadow:inset 0 0 0 1.5px #f08339}.mg-ld{display:flex;gap:8px;align-items:center;margin:3px 0;font-size:14px}.mg-ld b{font-size:11.5px;color:#9a3412;background:#fff7ed;border-radius:6px;padding:2px 7px}
       .mg-d{margin:0;padding-left:18px;font-size:12.5px;color:#4b5563;line-height:1.7}</style>
       <h3>🧩 我的組別</h3>
-      ${(j.groups || []).map(g => `<div class="mg"><div class="mg-h">${esc(g.n)}</div>
+      ${(j.groups || []).map(g => { const LK = g.lead.map(l => grpKey(l.n)); g.members = (g.members || []).filter(m => !LK.some(k => sameish(k, grpKey(m)))); return g; }).map(g => `<div class="mg"><div class="mg-h">${esc(g.n)}</div>
         ${g.lead.length ? `<div class="mg-s"><small>組長／副組長</small>${g.lead.map(l => `<div class="mg-ld"><b>${esc(l.t)}</b>${nm(l.n.replace(/[（(].*$/, ''))}</div>`).join('')}</div>` : ''}
         <div class="mg-s"><small>組員 ${g.members.length} 人</small><div class="mg-l">${g.members.map(nm).join('') || '<span style="color:var(--sub);font-size:13px">管理員還沒確認組員</span>'}</div></div>
         ${g.duty.length ? `<div class="mg-s"><small>職責</small><ul class="mg-d">${g.duty.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}</div>`).join('') || '<div class="empty">管理員還沒確認你的組別</div>'}`;
@@ -3775,7 +3777,7 @@
     const W = 1600, PAD = 50, COLS = 3, GAP = 28, CW = (W - PAD * 2 - GAP * (COLS - 1)) / COLS, PER = 4, NH = 46;
     const cv = document.createElement('canvas'), x = cv.getContext('2d');
     const boxes = E.groups.map(g => { const lead = g.lead.map(l => ({ t: l.t, n: l.n.replace(/[（(].*$/, '') })), lk = new Set(lead.map(l => normName(l.n)));
-      const mem = g.people.filter(p => p.ok && !lk.has(p.k)).map(p => p.name);
+      const mem = g.people.filter(p => p.ok && !lk.has(p.k) && ![...lk].some(k => sameish(k, p.k))).map(p => p.name);
       return { n: g.n, lead, mem, h: 84 + lead.length * 44 + 30 + Math.max(1, Math.ceil(mem.length / PER)) * NH + 26 }; });
     const colH = Array(COLS).fill(0), pos = boxes.map(b => { const c = colH.indexOf(Math.min(...colH)), y = colH[c]; colH[c] += b.h + GAP; return { c, y }; });
     const TOP = 250 + (CORE.length ? 70 : 0), H = TOP + Math.max(...colH) + 70;
