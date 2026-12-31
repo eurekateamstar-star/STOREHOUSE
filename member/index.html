@@ -3870,6 +3870,7 @@
   // 某一組還剩哪些位置（依人數平分的目標扣掉已抽的）
   const slotsLeft = (ppl, map) => { const tg = slotTargets(ppl.length), bag = []; SLOTS.forEach(sl => { const left = tg[sl] - ppl.filter(p => map[p.key] === sl).length; for (let i = 0; i < left; i++) bag.push(sl); }); return bag; };
   // 工作組別（選組結果＋組長）：抽籤時讓同一組的人前、中、後都有，不要全擠在同一段
+  const wgOpen = new Set();   // 抽籤表裡展開中的組別（重畫後保持展開）
   function wgOf(eid) {
     const fin = evGrpFin[eid] || {}, ev = eventsCache.find(x => x.id === eid), m = {};
     if (ev && ev.askGroups && ev.groupsText) { try { parseGroups(ev.groupsText).gs.forEach(g => g.lead.forEach(l => { const k = grpKey(l.n); if (k && !m[k]) m[k] = g.n; })); } catch (e) {} }
@@ -5169,7 +5170,14 @@
         出席＋不出席但參與進香 共 <b>${total}</b> 人，已抽 <b>${done}</b>、還沒抽 <b>${missing}</b>；團費已繳 <b style="color:#16a34a">${DRAW_GROUPS.reduce((n, g) => n + groups[g].filter(p => isPaidV((evPaid[eid] || {})[p.key])).length, 0)}</b> 人。每組平分成三份，多的放後面（10 人 → 3、3、4）。<br>
         👆 <b>點名字</b>可以換組、指定時段、代抽籤或勾選繳費。<span style="background:#dcfce7;color:#166534;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;">綠底＝已繳團費</span></div>
       ${(() => { const st = drawState(eid, groups, map), ws = Object.keys(st.wTot); if (!ws.length) return `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:12.5px;color:#64748b">🧩 組別前／中／後分佈：${e.askGroups ? '還沒有人確認組別（到「🧩 選組確認」確認後這裡就會出現）' : '這個活動沒有開選組'}</div>`;   // 工作組別前中後分佈（抽籤會自動盡量平均）
-        return `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.9;color:#7c2d12"><b>🧩 組別前／中／後分佈</b>（抽籤時會讓每組前中後都有人）<br>${ws.map(w => { const c = st.wCnt[w], tg = slotTargets(st.wTot[w]); return `<span style="display:inline-block;margin-right:12px;white-space:nowrap"><b>${esc(w)}</b> ${SLOTS.map(sl => `<span style="${c[sl] === 0 && tg[sl] > 0 && done ? 'color:#dc2626;font-weight:900' : ''}">${sl}${c[sl]}</span>`).join('・')}</span>`; }).join('')}</div>`; })()}
+        const all = DRAW_GROUPS.flatMap(g => groups[g]);
+        return `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.9;color:#7c2d12"><b>🧩 組別前／中／後分佈</b>（點組別看名單）
+          <style>.wg-d{border-top:1px dashed #fed7aa}.wg-d summary{cursor:pointer;list-style:none;padding:3px 0}.wg-d summary::-webkit-details-marker{display:none}.wg-d summary:after{content:' ▾';color:#c2410c}.wg-d[open] summary:after{content:' ▴'}
+            .wg-c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 0 8px}.wg-c>div{background:#fff;border:1px solid #fde3c8;border-radius:10px;padding:5px 7px}.wg-c b.h{display:block;color:#c2414f;font-size:14px}.wg-c span{display:block;color:#1f2430;font-weight:700;font-size:13px;line-height:1.6}.wg-c small{color:#9a8f8b;font-weight:600;font-size:10.5px;margin-left:3px}</style>
+          ${ws.map(w => { const c = st.wCnt[w], tg = slotTargets(st.wTot[w]), mem = all.filter(p => st.WG[p.key] === w), un = mem.filter(p => !SLOTS.includes(map[p.key]));
+            const col = sl => `<div><b class="h">${sl} ${c[sl]}</b>${mem.filter(p => map[p.key] === sl).map(p => `<span>${esc(p.name)}<small>${esc(st.gOfK[p.key] || '')}</small></span>`).join('') || '<span style="color:#cbd5e1">—</span>'}</div>`;
+            return `<details class="wg-d" data-wg="${esc(w)}" ${wgOpen.has(w) ? 'open' : ''}><summary><b>${esc(w)}</b> ${SLOTS.map(sl => `<span style="${c[sl] === 0 && tg[sl] > 0 && done ? 'color:#dc2626;font-weight:900' : ''}">${sl}${c[sl]}</span>`).join('・')}${un.length ? `・<span style="color:#9a8f8b">未抽${un.length}</span>` : ''}</summary>
+              <div class="wg-c">${SLOTS.map(col).join('')}</div>${un.length ? `<div style="font-size:12px;color:#9a8f8b;padding-bottom:6px">還沒抽：${un.map(p => esc(p.name)).join('、')}</div>` : ''}</details>`; }).join('')}</div>`; })()}
       <div class="dr-top"><div>
       <div class="dr-ed" style="margin-top:10px;background:${e.selfDraw ? '#ecfdf5' : '#f8fafc'};border-color:${e.selfDraw ? '#86efac' : '#e2e8f0'};">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5187,6 +5195,7 @@
       ${drPayMode ? '<div style="margin-top:10px;padding:10px 14px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;">💰 繳費模式：直接點名字 → 變綠底＝已繳；再點一次取消。完成後按上面的按鈕結束。</div>' : ''}
       <div class="dr-grid" style="margin-top:10px;">${DRAW_GROUPS.map(grp).join('') || '<div class="card empty">還沒有人回覆出席</div>'}</div>
       <div style="font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.7;">※ 分組依名冊的「職位」與「證照」：團長／秘書長／教官團／顧問 → 教官及長官；指揮官，以及這次選組確認在「車輛」組的人（沒開選組時看名冊職位 車輛組／機車組）→ 指揮官及汽機車組；其他依證照。標「手動」的是你換過組的人。<br>※ 標「代抽」是管理員幫忙抽或指定的，沒標的是團員自己在團員專區抽的。建議回覆截止、名單確定後再開放抽籤，名額才準。</div>`;
+    document.querySelectorAll('[data-wg]').forEach(d => d.ontoggle = () => { d.open ? wgOpen.add(d.dataset.wg) : wgOpen.delete(d.dataset.wg); });
     document.querySelectorAll('[data-dk]').forEach(b => b.onclick = async () => {
       if (drPayMode) {
         const k = b.dataset.dk, pd = { ...(evPaid[eid] || {}) };
