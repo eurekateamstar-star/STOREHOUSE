@@ -3869,16 +3869,48 @@
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // 某一組還剩哪些位置（依人數平分的目標扣掉已抽的）
   const slotsLeft = (ppl, map) => { const tg = slotTargets(ppl.length), bag = []; SLOTS.forEach(sl => { const left = tg[sl] - ppl.filter(p => map[p.key] === sl).length; for (let i = 0; i < left; i++) bag.push(sl); }); return bag; };
+  // 工作組別（選組結果＋組長）：抽籤時讓同一組的人前、中、後都有，不要全擠在同一段
+  function wgOf(eid) {
+    const fin = evGrpFin[eid] || {}, ev = eventsCache.find(x => x.id === eid), m = {};
+    if (ev && ev.askGroups && ev.groupsText) { try { parseGroups(ev.groupsText).gs.forEach(g => g.lead.forEach(l => { const k = grpKey(l.n); if (k && !m[k]) m[k] = g.n; })); } catch (e) {} }
+    Object.keys(fin).forEach(g => Object.keys(fin[g] || {}).forEach(k => { if (fin[g][k] && !m[k]) m[k] = g; }));
+    return m;
+  }
+  // 抽一個時段：一定先符合「證照組」前中後人數平均（cLeft＝這組還缺幾個），再盡量補「工作組別」缺的那一段（wNeed）
+  const pickSlot = (cLeft, wNeed, rnd) => {
+    let c = SLOTS.filter(sl => cLeft[sl] > 0); if (!c.length) c = SLOTS.slice();
+    const w = c.map(sl => Math.max(1, cLeft[sl] || 0)), pref = c.map((sl, i) => Math.max(0, wNeed ? wNeed[sl] || 0 : 0) * w[i]);
+    const ww = pref.some(x => x > 0) ? pref : w; let r = (rnd == null ? Math.random() : rnd) * ww.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < c.length; i++) { r -= ww[i]; if (r < 0) return c[i]; } return c[c.length - 1];
+  };
+  // 目前的狀況：每個證照組還缺哪幾段、每個工作組別前中後各幾人
+  function drawState(eid, groups, map, skip) {
+    const WG = wgOf(eid), gOfK = {}, cLeft = {}, wTot = {}, wCnt = {};
+    DRAW_GROUPS.forEach(g => { const ppl = groups[g] || [], tg = slotTargets(ppl.length); ppl.forEach(p => gOfK[p.key] = g);
+      cLeft[g] = {}; SLOTS.forEach(sl => cLeft[g][sl] = tg[sl] - ppl.filter(p => p.key !== skip && map[p.key] === sl).length);
+      ppl.forEach(p => { const w = WG[p.key]; if (!w) return; wTot[w] = (wTot[w] || 0) + 1; const c = wCnt[w] = wCnt[w] || { 前: 0, 中: 0, 後: 0 }; if (p.key !== skip && SLOTS.includes(map[p.key])) c[map[p.key]]++; }); });
+    const wNeed = k => { const w = WG[k]; if (!w) return null; const tg = slotTargets(wTot[w]), o = {}; SLOTS.forEach(sl => o[sl] = tg[sl] - wCnt[w][sl]); return o; };
+    return { WG, gOfK, cLeft, wTot, wCnt, wNeed };
+  }
   // 管理員抽籤：已經抽過的人保留，只幫還沒抽的人補；all=true 全部重抽
   async function runDraw(eid, all) {
     const groups = drawPeople(eid), old = all ? {} : { ...(evDraw[eid] || {}) }, by2 = all ? {} : { ...(evDrawBy[eid] || {}) }, map = {};
-    DRAW_GROUPS.forEach(g => {
+    DRAW_GROUPS.forEach(g => {   // 已抽的人保留（超過該組名額的才拿掉重抽）
       const ppl = groups[g]; if (!ppl.length) return;
       const tg = slotTargets(ppl.length), cur = { 前: 0, 中: 0, 後: 0 };
       ppl.forEach(p => { const v = old[p.key]; if (SLOTS.includes(v) && cur[v] < tg[v]) { map[p.key] = v; cur[v]++; } });
-      const need = []; SLOTS.forEach(sl => { for (let i = cur[sl]; i < tg[sl]; i++) need.push(sl); });
-      shuffle(need); shuffle(ppl.filter(p => !map[p.key])).forEach((p, i) => { map[p.key] = need[i]; by2[p.key] = 'admin'; });
     });
+    const todo = DRAW_GROUPS.flatMap(g => groups[g]).filter(p => !map[p.key]);
+    // 隨機試很多次，留下「每個工作組別前中後最平均」的那一次
+    let best = null, bestS = Infinity;
+    for (let t = 0; t < 400 && bestS > 0; t++) {
+      const m = { ...map }, st = drawState(eid, groups, m);
+      shuffle(todo.slice()).forEach(p => { const g = st.gOfK[p.key], w = st.WG[p.key], sl = pickSlot(st.cLeft[g], st.wNeed(p.key));
+        m[p.key] = sl; st.cLeft[g][sl]--; if (w) st.wCnt[w][sl]++; });
+      let sc = 0; Object.keys(st.wTot).forEach(w => { const tg = slotTargets(st.wTot[w]); SLOTS.forEach(sl => sc += Math.abs(st.wCnt[w][sl] - tg[sl])); });
+      if (sc < bestS) { bestS = sc; best = m; }
+    }
+    Object.assign(map, best || {}); todo.forEach(p => by2[p.key] = 'admin');
     Object.keys(by2).forEach(k => { if (!map[k]) delete by2[k]; });
     await saveDraw(eid, map, by2, evOver[eid] || {});
   }
@@ -5136,6 +5168,8 @@
       <div style="font-size:13px;color:var(--sub);line-height:1.7;margin-top:4px;">${esc(e.title || '')}<br>
         出席＋不出席但參與進香 共 <b>${total}</b> 人，已抽 <b>${done}</b>、還沒抽 <b>${missing}</b>；團費已繳 <b style="color:#16a34a">${DRAW_GROUPS.reduce((n, g) => n + groups[g].filter(p => isPaidV((evPaid[eid] || {})[p.key])).length, 0)}</b> 人。每組平分成三份，多的放後面（10 人 → 3、3、4）。<br>
         👆 <b>點名字</b>可以換組、指定時段、代抽籤或勾選繳費。<span style="background:#dcfce7;color:#166534;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;">綠底＝已繳團費</span></div>
+      ${(() => { const st = drawState(eid, groups, map), ws = Object.keys(st.wTot); if (!ws.length) return '';   // 工作組別前中後分佈（抽籤會自動盡量平均）
+        return `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.9;color:#7c2d12"><b>🧩 組別前／中／後分佈</b>（抽籤時會讓每組前中後都有人）<br>${ws.map(w => { const c = st.wCnt[w], tg = slotTargets(st.wTot[w]); return `<span style="display:inline-block;margin-right:12px;white-space:nowrap"><b>${esc(w)}</b> ${SLOTS.map(sl => `<span style="${c[sl] === 0 && tg[sl] > 0 && done ? 'color:#dc2626;font-weight:900' : ''}">${sl}${c[sl]}</span>`).join('・')}</span>`; }).join('')}</div>`; })()}
       <div class="dr-top"><div>
       <div class="dr-ed" style="margin-top:10px;background:${e.selfDraw ? '#ecfdf5' : '#f8fafc'};border-color:${e.selfDraw ? '#86efac' : '#e2e8f0'};">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5181,9 +5215,8 @@
       const k = drSel, v = b.dataset.sl;
       if (v === '__clear') return write((m, by) => { delete m[k]; delete by[k]; }, '已清除時段');
       if (v === '__rand') {
-        const g = DRAW_GROUPS.find(x => groups[x].some(p => p.key === k));
-        const bag = slotsLeft(groups[g].filter(p => p.key !== k), Object.fromEntries(Object.entries(map).filter(([kk]) => kk !== k)));
-        const pick = bag.length ? bag[Math.floor(Math.random() * bag.length)] : SLOTS[Math.floor(Math.random() * 3)];
+        const st = drawState(eid, groups, map, k), g = st.gOfK[k];
+        const pick = pickSlot(g ? st.cLeft[g] : { 前: 1, 中: 1, 後: 1 }, st.wNeed(k));
         return write((m, by) => { m[k] = pick; by[k] = 'admin'; }, `🎲 抽到「${pick}」`);
       }
       write((m, by) => { m[k] = v; by[k] = 'admin'; }, `已指定「${v}」`);

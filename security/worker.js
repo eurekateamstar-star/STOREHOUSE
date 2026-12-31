@@ -684,9 +684,18 @@ async function lotRoute(req, env, json) {
       const members = Object.keys(latest).filter(k => ['yes', 'join'].includes(latest[k].attend) && gOf(k) === myG);
       const tg = slotTargets(members.length), left = {};
       SLOTS.forEach(sl => left[sl] = Math.max(0, tg[sl] - members.filter(k => map[k] === sl).length));
-      const bag = []; SLOTS.forEach(sl => { for (let i = 0; i < left[sl]; i++) bag.push(sl); });
+      // 同一個工作組別（選組結果）的人也要前、中、後都有：證照組名額先符合，再優先補自己組別缺的那段
+      const fin = gdoc ? (fobj(gdoc.fields).final || {}) : {}, WG = {};
+      if (e.askGroups && e.groupsText) { try { parseGroups(e.groupsText).gs.forEach(g => g.lead.forEach(l => { const k = leadKey(l.n); if (k && !WG[k]) WG[k] = g.n; })); } catch (er) {} }
+      Object.keys(fin).forEach(g => Object.keys(fin[g] || {}).forEach(k => { if (fin[g][k] && !WG[k]) WG[k] = g; }));
+      let wNeed = null; const myW = WG[myKey];
+      if (myW) { const wm = Object.keys(latest).filter(k => ['yes', 'join'].includes(latest[k].attend) && WG[k] === myW), wt = slotTargets(wm.length); wNeed = {};
+        SLOTS.forEach(sl => wNeed[sl] = wt[sl] - wm.filter(k => map[k] === sl).length); }
+      let cand = SLOTS.filter(sl => left[sl] > 0); if (!cand.length) cand = SLOTS.slice();
+      const cw = cand.map(sl => Math.max(1, left[sl])), pw = cand.map((sl, i) => Math.max(0, wNeed ? wNeed[sl] : 0) * cw[i]), ww = pw.some(x => x > 0) ? pw : cw;
       const rnd = new Uint32Array(1); crypto.getRandomValues(rnd);
-      const slot = bag.length ? bag[rnd[0] % bag.length] : SLOTS[rnd[0] % 3];
+      let r = rnd[0] / 4294967296 * ww.reduce((a, b) => a + b, 0), slot = cand[cand.length - 1];
+      for (let i = 0; i < cand.length; i++) { r -= ww[i]; if (r < 0) { slot = cand[i]; break; } }
       const nd = { ...d, map: { ...map, [myKey]: slot }, by2: { ...by, [myKey]: 'self' }, at: Date.now() };
       // 有人同時抽 → 用版本號避免互相覆蓋，衝突就重來
       const pre = drawDoc ? `&currentDocument.updateTime=${encodeURIComponent(drawDoc.updateTime)}` : '&currentDocument.exists=false';
