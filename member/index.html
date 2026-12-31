@@ -5168,7 +5168,7 @@
       <div style="font-size:13px;color:var(--sub);line-height:1.7;margin-top:4px;">${esc(e.title || '')}<br>
         出席＋不出席但參與進香 共 <b>${total}</b> 人，已抽 <b>${done}</b>、還沒抽 <b>${missing}</b>；團費已繳 <b style="color:#16a34a">${DRAW_GROUPS.reduce((n, g) => n + groups[g].filter(p => isPaidV((evPaid[eid] || {})[p.key])).length, 0)}</b> 人。每組平分成三份，多的放後面（10 人 → 3、3、4）。<br>
         👆 <b>點名字</b>可以換組、指定時段、代抽籤或勾選繳費。<span style="background:#dcfce7;color:#166534;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;">綠底＝已繳團費</span></div>
-      ${(() => { const st = drawState(eid, groups, map), ws = Object.keys(st.wTot); if (!ws.length) return '';   // 工作組別前中後分佈（抽籤會自動盡量平均）
+      ${(() => { const st = drawState(eid, groups, map), ws = Object.keys(st.wTot); if (!ws.length) return `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:12.5px;color:#64748b">🧩 組別前／中／後分佈：${e.askGroups ? '還沒有人確認組別（到「🧩 選組確認」確認後這裡就會出現）' : '這個活動沒有開選組'}</div>`;   // 工作組別前中後分佈（抽籤會自動盡量平均）
         return `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.9;color:#7c2d12"><b>🧩 組別前／中／後分佈</b>（抽籤時會讓每組前中後都有人）<br>${ws.map(w => { const c = st.wCnt[w], tg = slotTargets(st.wTot[w]); return `<span style="display:inline-block;margin-right:12px;white-space:nowrap"><b>${esc(w)}</b> ${SLOTS.map(sl => `<span style="${c[sl] === 0 && tg[sl] > 0 && done ? 'color:#dc2626;font-weight:900' : ''}">${sl}${c[sl]}</span>`).join('・')}</span>`; }).join('')}</div>`; })()}
       <div class="dr-top"><div>
       <div class="dr-ed" style="margin-top:10px;background:${e.selfDraw ? '#ecfdf5' : '#f8fafc'};border-color:${e.selfDraw ? '#86efac' : '#e2e8f0'};">
