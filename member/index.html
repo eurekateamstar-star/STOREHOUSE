@@ -4238,13 +4238,12 @@
     .mf-st .lsg .lr i{font-style:normal;width:100px;font-size:19px;font-weight:900}.mf-st .lsg .lr span{flex:1;text-align:center;font-size:20px;font-weight:800;color:#1f3f9a;background:#FBF3E2;border:2.5px solid var(--nv);border-radius:20px;padding:1px 0}
     .mf-st .ls{position:absolute;width:190px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:8px 12px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .ls b em.fa{font-style:normal;background:#E43B4E;color:#fff;border-radius:10px;padding:0 7px;font-size:14px;margin-left:4px;vertical-align:2px}.mf-st .wr em.wfc{font-style:normal;flex:none;color:#E43B4E;font-size:15px;font-weight:900;background:#fff0f1;border:2px solid #f7c1c7;border-radius:10px;padding:1px 8px}
-    .mf-st .ls.lsR,.mf-st .ls.lsL{width:205px;min-height:150px;display:flex;flex-direction:column;justify-content:center}.mf-st .ls.lsR{padding-right:54px}.mf-st .ls.lsL{padding-left:54px}.mf-st .ls div.lsb{display:block;padding:0}
-    .mf-st .ls b i{font-style:normal}.mf-st .ls.lsR b,.mf-st .ls.lsL b{position:absolute;top:8px;bottom:8px;width:36px;margin:0;padding:0}.mf-st .ls.lsR b{right:9px}.mf-st .ls.lsL b{left:9px}
-    .mf-st .ls.lsR b i,.mf-st .ls.lsL b i{position:absolute;left:50%;top:50%;white-space:nowrap;display:flex;align-items:center;gap:6px}.mf-st .ls.lsR b i{transform:translate(-50%,-50%) rotate(90deg)}.mf-st .ls.lsL b i{transform:translate(-50%,-50%) rotate(-90deg)}
-    .mf-st .ls.lsR b em.fa,.mf-st .ls.lsL b em.fa{margin:0;font-size:13px;vertical-align:0}
+    .mf-st .ls.lsV{width:160px;height:218px;display:flex;gap:6px;padding:8px}.mf-st .ls.lsV b.lsStrip{flex:none;width:34px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:10px;font-size:20px}.mf-st .ls.lsL b.lsStrip{order:2}
+    .mf-st .ls.lsV div.lsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0}.mf-st .ls.lsV div.it{display:block;text-align:center;padding:0}.mf-st .ls.lsV div.it s{display:block;text-decoration:none;font-size:16px;font-weight:900;white-space:nowrap}.mf-st .ls.lsV div.it u{display:block;margin:0;font-size:19px;text-decoration:none;color:#1f3f9a}
+    .mf-st .lsA{position:absolute;animation:mfPopc .5s 1s both}
     .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900;padding:1px 0;margin-bottom:4px}
     .mf-st .ls div{font-size:18px;font-weight:800;padding:1px 0;display:flex;gap:6px;align-items:center}.mf-st .ls div u{text-decoration:none;margin-left:auto;color:#1f3f9a;font-size:19px}
-    .mf-st .emc{position:absolute;left:880px;top:104px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
+    .mf-st .emc{position:absolute;left:1232px;top:160px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
     .mf-st .wsp-ed{position:absolute;right:30px;bottom:30px;border:3px solid var(--nv);background:#fff;border-radius:99px;padding:8px 18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;opacity:.5}.mf-st .wsp-ed:hover{opacity:1}:fullscreen .mf-st .wsp-ed{display:none!important}
     #wsp-edf{position:fixed;inset:0;z-index:20050;background:rgba(20,25,45,.55);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
     #wsp-edf .bx{background:#fff;border-radius:18px;padding:22px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -4486,12 +4485,16 @@
   function wspHTML() {
     const W = wspData(), nm = (v, d) => { const a = wspNames(v); return (a.length ? a : [d || '（未設定）']).map(x => `<span>${esc(x)}</span>`).join(''); };
     const row = (y, c, ic, lb, sm, v, d, i, big) => `<div class="wr stp ${big ? 'big' : ''}" data-s="${i + 2}" style="--c:${c};top:${y}px;animation-delay:${.9 + i * .22}s"><div class="ic">${ic}</div><div class="wl">${lb}${sm ? `<small>${sm}</small>` : ''}</div><div class="nm">${nm(v, d)}</div><em class="wfc">↑ 面向正殿</em></div>`;
-    const ls = wspNames(W.lisheng), lsc = (x, y, i) => { const [ar, fw] = wspFace(W, i), sd = fw === '右' ? 'lsR' : fw === '左' ? 'lsL' : '';   // 面向左右：「禮生」字條轉 90 度放在面向那一側
-      return `<div class="ls stp ${sd}" data-s="1" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b><i>禮生 <em class="fa" title="面向${fw}">${sd ? '↑' : ar} 面向${fw}</em></i></b><div class="lsb">${WSP_LS.map(([k, ic, lb]) => { const n = wspNames(W[k])[i]; return `<div>${ic} ${lb}${n ? `<u>${esc(n)}</u>` : ''}</div>`; }).join('')}</div></div>`; };
+    const ARW = (dir) => `<svg width="74" height="56" viewBox="0 0 74 56"><path d="M2 8H46V2L72 28L46 54V48H2Z" fill="#E43B4E" stroke="#22335A" stroke-width="3.5" stroke-linejoin="round" ${dir < 0 ? 'transform="translate(74 0) scale(-1 1)"' : ''}/><text x="${dir < 0 ? 50 : 24}" y="26" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">面</text><text x="${dir < 0 ? 50 : 24}" y="44" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">向</text></svg>`;
+    const lsc = (x, y, i, arrow = true) => { const [ar, fw] = wspFace(W, i), sd = fw === '右' ? 1 : fw === '左' ? -1 : 0;
+      const items = WSP_LS.map(([k, ic, lb]) => { const n = wspNames(W[k])[i]; return `<div class="it"><s>${ic}【${lb}】</s>${n ? `<u>${esc(n)}</u>` : ''}</div>`; }).join('');
+      if (!sd) return `<div class="ls stp" data-s="1" style="left:${x}px;top:${y + 50}px;animation-delay:${.4 + i * .15}s"><b>禮生 <em class="fa">↑ 面向前</em></b>${WSP_LS.map(([k, ic, lb]) => { const n = wspNames(W[k])[i]; return `<div>${ic} ${lb}${n ? `<u>${esc(n)}</u>` : ''}</div>`; }).join('')}</div>`;
+      // 面向左右：直式卡片，「禮生」字條在背後那一側，外面畫「面向」箭頭
+      return `<div class="ls lsV ${sd > 0 ? 'lsR' : 'lsL'} stp" data-s="1" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b class="lsStrip">禮生</b><div class="lsb">${items}</div></div>${arrow ? `<div class="lsA stp" data-s="1" style="left:${sd > 0 ? x + 168 : x - 82}px;top:${y + 80}px">${ARW(sd)}</div>` : ''}`; };
     return `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}${mfCir(1450, 740, 260, 'var(--or)', 'popc')}<div class="dots float" style="left:60px;top:780px"></div>
       <div style="position:absolute;left:70px;top:40px"><span class="ey">下午 05 ・ CEREMONY</span><br><h1 class="ttl sm">團拜站位</h1><p class="sub" style="font-size:22px">全體團員向媽祖團拜<br>祈求進香一路平安</p></div>
       <div class="alt"><i>🏮</i>拱天宮正殿・媽祖<i>🏮</i></div>
-      ${lsc(430, 165, 0)}${W.emcee ? `<div class="emc stp" data-s="1">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc stp" data-s="1">🎤 司儀</div>'}${lsc(770, 165, 1)}${lsc(985, 165, 2)}
+      ${lsc(430, 108, 0)}${W.emcee ? `<div class="emc stp" data-s="1">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc stp" data-s="1">🎤 司儀</div>'}${lsc(880, 108, 1)}${lsc(1050, 108, 2, wspFace(W, 2)[1] !== wspFace(W, 1)[1])}
       <div style="position:absolute;left:70px;top:300px;font-size:18px;font-weight:800;color:#8a7068;line-height:1.5;animation:mfUp .5s 1s both">⬆ 主祭官、各排面向正殿<br>禮生依紅色箭頭方向站</div>
       ${row(340, '#E43B4E', '👑', '主祭官', '', W.chief, '團長', 0, 1)}
       ${row(416, '#F28C28', '🔥', '奉香排面', '', W.incense, '', 1)}
@@ -4518,23 +4521,27 @@
     // 正殿
     rr(320, 240, 600, 84, 20, '#E43B4E', NV, '#FFD45C'); txt('🏮  拱天宮正殿・媽祖  🏮', PW / 2, 296, 38, '#fff', 900, 'center');
     // 禮生、司儀
-    const ls = wspNames(W.lisheng), lsc = (x, y, i) => { const [ar, fw] = wspFace(W, i), sd = fw === '右' ? 1 : fw === '左' ? -1 : 0;
-      rr(x, y, 300, 236, 22, '#fff', NV, '#FFD45C');
-      const hdr = (cx, cy, len, arw) => { const t = `${arw} 面向${fw}`, w = tw(t, 22) + 22; txt('禮生', cx - len / 2 + 50, cy + 10, 28, NV, 900, 'center'); rr(cx + len / 2 - 14 - w, cy - 18, w, 36, 18, '#E43B4E'); c.textBaseline = 'middle'; txt(t, cx + len / 2 - 14 - w / 2, cy + 1, 22, '#fff', 900, 'center'); c.textBaseline = 'alphabetic'; };
-      let bx0 = x + 30, bx1 = x + 278, by = y + 116;
-      if (!sd) { rr(x + 18, y + 16, 264, 52, 12, '#FFE680', NV); hdr(x + 150, y + 42, 264, ar); }
-      else {   // 面向左右：「禮生」字條轉 90 度，放在面向那一側
-        const hx = sd > 0 ? x + 300 - 16 - 54 : x + 16; rr(hx, y + 16, 54, 204, 12, '#FFE680', NV);
-        c.save(); c.translate(hx + 27, y + 118); c.rotate(sd * Math.PI / 2); hdr(0, 0, 204, '↑'); c.restore();
-        if (sd > 0) { bx0 = x + 24; bx1 = hx - 12; } else { bx0 = hx + 54 + 14; bx1 = x + 282; } by = y + 72; }
-      WSP_LS.forEach(([k, ic, lb], j) => { const n = wspNames(W[k])[i]; txt(`${ic} ${lb}`, bx0, by + j * 52, 27, NV, 800); if (n) txt(n, bx1, by + j * 52, 27, '#1f3f9a', 800, 'right'); }); };
+    const arrowA4 = (x, y, dir) => {   // 「面向」箭頭（dir 1＝右、-1＝左）
+      const P = [[2, 12], [62, 12], [62, 2], [98, 40], [62, 78], [62, 68], [2, 68]].map(([px, py]) => [dir > 0 ? x + px : x + 100 - px, y + py]);
+      c.beginPath(); P.forEach(([px, py], k) => k ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); c.fillStyle = '#E43B4E'; c.fill(); c.lineWidth = 4; c.strokeStyle = NV; c.lineJoin = 'round'; c.stroke();
+      const tx = dir > 0 ? x + 32 : x + 68; txt('面', tx, y + 36, 24, '#fff', 900, 'center'); txt('向', tx, y + 62, 24, '#fff', 900, 'center'); };
+    const lsc = (x, y, i, arrow = true) => { const [ar, fw] = wspFace(W, i), sd = fw === '右' ? 1 : fw === '左' ? -1 : 0, CW = 220, CH = 340;
+      if (!sd) {   // 面向前：橫式卡片
+        rr(x, y + 60, CW + 60, 236, 22, '#fff', NV, '#FFD45C'); rr(x + 18, y + 76, CW + 24, 52, 12, '#FFE680', NV); txt('禮生 ↑ 面向前', x + (CW + 60) / 2, y + 114, 28, NV, 900, 'center');
+        WSP_LS.forEach(([k, ic, lb], j) => { const n = wspNames(W[k])[i]; txt(`${ic} ${lb}`, x + 30, y + 176 + j * 46, 28, NV, 800); if (n) txt(n, x + CW + 38, y + 176 + j * 46, 28, '#1f3f9a', 800, 'right'); }); return; }
+      rr(x, y, CW, CH, 22, '#fff', NV, '#FFD45C');
+      const sx = sd > 0 ? x + 14 : x + CW - 14 - 56; rr(sx, y + 14, 56, CH - 28, 14, '#FFE680', NV);   // 「禮生」字條在背後那一側
+      txt('禮', sx + 28, y + CH / 2 - 8, 34, NV, 900, 'center'); txt('生', sx + 28, y + CH / 2 + 38, 34, NV, 900, 'center');
+      const cx = sd > 0 ? (sx + 56 + x + CW) / 2 : (x + sx) / 2;
+      WSP_LS.forEach(([k, ic, lb], j) => { const n = wspNames(W[k])[i], by = y + 66 + j * 98; txt(`${ic}【${lb}】`, cx, by, 24, NV, 900, 'center'); if (n) txt(n, cx, by + 40, 30, '#1f3f9a', 800, 'center'); });
+      if (arrow) arrowA4(sd > 0 ? x + CW + 12 : x - 112, y + CH / 2 - 40, sd); };
     const em = '🎤 司儀' + (W.emcee ? '・' + W.emcee : ''); const emw = Math.max(260, tw(em, 32) + 60);
-    rr(PW - 80 - emw, 360, emw, 70, 18, '#F28C28', NV, NV); txt(em, PW - 80 - emw / 2, 407, 32, '#fff', 900, 'center');
-    lsc(80, 450, 0); lsc(PW - 80 - 620, 450, 1); lsc(PW - 80 - 300, 450, 2);
-    txt('⬆ 主祭官、各排面向正殿・禮生依紅色箭頭方向站', 80, 408, 24, '#8a7068', 800);
+    rr(PW - 80 - emw, 344, emw, 60, 18, '#F28C28', NV, NV); txt(em, PW - 80 - emw / 2, 386, 30, '#fff', 900, 'center');
+    lsc(80, 420, 0); lsc(PW - 80 - 220 * 2 - 24, 420, 1); lsc(PW - 80 - 220, 420, 2, wspFace(W, 2)[1] !== wspFace(W, 1)[1]);
+    txt('⬆ 主祭官、各排面向正殿・禮生依紅色箭頭方向站', 80, 386, 24, '#8a7068', 800);
     // 各排
     const rows = [['👑', '主祭官', '', W.chief, '團長', '#E43B4E', 1], ['🔥', '奉香排面', '', W.incense, '', '#F28C28'], ['🌼', '第一排', '花籃', W.flower, '', '#3EC9B0'], ['🍎', '第二排', '水果', W.fruit, '', '#F06A9B'], ['💵', '第三排', '財帛', W.money, '', '#2F7FE0'], ['🩺', '第四排', '', W.r4, '教・官・團', '#7c3aed'], ['👥', '第五排', '', W.r5, '醫護團隊 團員', '#16a34a']];
-    let y = 730; const X0 = 80, RW = PW - 160, NX = 420, RE = X0 + RW - 150;   // RE：名字區右界（右邊留給「↑ 面向正殿」）
+    let y = 800; const X0 = 80, RW = PW - 160, NX = 420, RE = X0 + RW - 150;   // RE：名字區右界（右邊留給「↑ 面向正殿」）
     rows.forEach(([ic, lb, sm, v, d, col, big]) => {
       const names = wspNames(v).length ? wspNames(v) : [d || '（未設定）'], sz = big ? 34 : 30, chips = []; let cx = NX, cy = 0, lines = 1;
       names.forEach(n => { const w = tw(n, sz, 800) + 44; if (cx + w > RE && cx > NX) { cx = NX; cy += sz + 30; lines++; } chips.push([n, cx, cy, w]); cx += w + 14; });
