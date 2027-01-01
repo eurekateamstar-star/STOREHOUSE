@@ -4376,7 +4376,7 @@
     .ps-h2{display:block}.ps-tabs{display:flex;gap:1vw;position:relative;z-index:3;margin-top:1.6vh}
     .ps-tab{display:flex;align-items:center;gap:.8vw;border:none;cursor:pointer;background:#fff;border-radius:1.2vw;padding:.5vw 1.4vw .5vw .5vw;box-shadow:0 .4vw 1.2vw rgba(120,50,30,.12);font-family:inherit;color:#2B1E1B;opacity:.6;transition:all .2s}
     .ps-tab img{width:4.2vw;height:5.4vw;object-fit:cover;border-radius:.7vw;background:#2b2b2b}.ps-tab span{display:flex;flex-direction:column;align-items:flex-start}.ps-tab b{font-size:1.45vw;font-weight:900}.ps-tab small{font-size:.95vw;color:#8a6a60;font-weight:800;letter-spacing:0;margin:0}
-    .ps-tab:hover{opacity:.9}.ps-tab.on{opacity:1;box-shadow:0 0 0 .22vw #C9414F,0 .6vw 1.6vw rgba(120,50,30,.18)}
+    .ps-tab:hover{opacity:.9}.ps-tabs4{gap:.7vw}.ps-tabs4 .ps-tab{gap:.6vw;padding:.4vw 1vw .4vw .4vw}.ps-tabs4 .ps-tab img{width:3.2vw;height:4.2vw}.ps-tabs4 .ps-tab b{font-size:1.2vw}.ps-tabs4 .ps-tab small{font-size:.8vw}.ps-tab.on{opacity:1;box-shadow:0 0 0 .22vw #C9414F,0 .6vw 1.6vw rgba(120,50,30,.18)}
     .dm-scr{position:relative;width:100%;height:100%;border-radius:2.65vw;overflow:hidden;background:#fff}
     .dm-home,.dm-app{position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}.dm-home img{width:100%;height:100%;object-fit:cover;display:block}
     .dm-hot{position:absolute;top:65.1%;width:31.2%;height:24%;border:none;background:transparent;border-radius:1vw;cursor:pointer;animation:dmhint 2.4s ease-in-out infinite}
@@ -4890,20 +4890,20 @@
         [null, '📷', '換大頭照', '用 LINE 頭像，或上傳自己的照片'],
         [null, '🎫', '產生醫護證', '有專屬編號，下載存到手機'],
         [null, '📤', '分享出去', '傳給親友，邀大家一起當守護員']] },
-      { label: '進香島', sub: '3D 進香地圖', img: 'tab-island.jpg', h1: '進香島：跟著媽祖走一遍', live: '/island/', ar: .4613, chaps: [
-        [null, '🗺️', '3D 進香地圖', '白沙屯到北港，手指拖曳、兩指放大'],
-        [null, '🚗', '跟著粉紅超跑', '按播放，看每天走到哪裡'],
-        [null, '📅', '每天的行程', '選第幾天，看經過的宮廟和時間'],
-        [null, '📍', '點地點看介紹', '宮廟、休息點、停駕點的說明'],
-        [null, '❓', '你是哪一種香燈腳？', '五個問題，測出你在隊伍裡的位置'],
-        [null, '📤', '分享結果', '存圖、傳 LINE、Facebook、Instagram']] },
       { label: '進香島影片', sub: '介紹影片', img: 'island-poster.jpg', h1: '進香島：一分鐘看懂', src: 'island', v: '0101', ar: .5625, chaps: [
         [4, '🗺️', '從白沙屯到北港', '跟著粉紅超跑，走一遍整條進香路'],
         [16, '🧨', '廟前鞭炮・三進三退', '北港朝天宮前的重頭戲'],
         [32, '🔥', '鞭炮海・媽祖停轎', '醫護團駐點守護，炸完再前進'],
         [44, '👥', '人物介紹', '認識隊伍裡的每個人'],
         [52, '❓', '你是哪一種香燈腳？', '回答 5 題，還能分享專屬小影片'],
-        [60, '🚑', '醫護團救護遊戲', '8 個關卡，邊玩邊學急救']] }] } };
+        [60, '🚑', '醫護團救護遊戲', '8 個關卡，邊玩邊學急救']] },
+      { label: '進香島', sub: '3D 進香地圖', img: 'tab-island.jpg', h1: '進香島：跟著媽祖走一遍', live: '/island/', ar: .4613, chaps: [
+        [null, '🗺️', '3D 進香地圖', '白沙屯到北港，手指拖曳、兩指放大'],
+        [null, '🚗', '跟著粉紅超跑', '按播放，看每天走到哪裡'],
+        [null, '📅', '每天的行程', '選第幾天，看經過的宮廟和時間'],
+        [null, '📍', '點地點看介紹', '宮廟、休息點、停駕點的說明'],
+        [null, '❓', '你是哪一種香燈腳？', '五個問題，測出你在隊伍裡的位置'],
+        [null, '📤', '分享結果', '存圖、傳 LINE、Facebook、Instagram']]  }] } };
   // STEP 09 示範：LINE 選單上的三張卡片（x＝卡片在截圖上的左邊位置 %）
   const BIG_DEMO = [
     { ic: '👥', t: '團員專區', d: '會員卡、排班、我的一天、包包核對', url: '/member/', x: 1.7, liff: LIFF_ID },
@@ -4939,7 +4939,7 @@
         </div></div></div></div></div>`;
     if (BIG_VIDS[k]) { const V0 = BIG_VIDS[k], ti = V0.tabs ? Math.min(bigTab[k] || 0, V0.tabs.length - 1) : 0, V = V0.tabs ? { ...V0, ...V0.tabs[ti] } : V0;
       if (V.live && V.liff) demoShareLogin(V.liff);   // 框框載入前先借好 LINE 登入
-      const tabs = V0.tabs ? `<div class="ps-tabs">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
+      const tabs = V0.tabs ? `<div class="ps-tabs ${V0.tabs.length > 3 ? 'ps-tabs4' : ''}">${V0.tabs.map((t, i) => `<button class="ps-tab ${i === ti ? 'on' : ''}" data-btab="${i}"><img src="${t.img[0] === '/' ? t.img : '/member/pres/' + t.img}?v=1217b" alt=""><span><b>${t.label}</b><small>${t.sub}</small></span></button>`).join('')}</div>` : '';
       return `<div class="ps ps-join"><div class="ps-h ${tabs ? 'ps-h2' : ''}"><div><small>${V.step}</small><h1>${V.h1}</h1></div>${tabs}</div>
       <div class="ps-jb"><div class="ps-chs">${V.chaps.map((c, i) => { const [cc, bg] = BIG_PAL[i % BIG_PAL.length]; return `<button class="ps-ch" ${V.live ? '' : `data-seek="${c[0]}"`} style="--c:${cc};--bg:${bg}${V.live ? ';cursor:default' : ''}"><span class="ic">${c[1]}</span><span class="tx"><span class="ey"><small>${String(i + 1).padStart(2, '0')}</small>${V.live ? '' : `<span class="tm">▶ ${Math.floor(c[0] / 60)}:${String(Math.floor(c[0] % 60)).padStart(2, '0')}</span>`}</span><b>${c[2]}</b><p>${c[3]}</p></span></button>`; }).join('')}${V.live ? `<div style="grid-column:span 2"><button class="ps-lvfs" data-livefull="${V.live}">🖥 切換成電腦全螢幕</button></div>` : `<div class="ps-spd">播放速度 ${[1, 1.5, 2, 3].map(r => `<button data-spd="${r}" class="${(bigSpd[V.src] || 1) === r ? 'on' : ''}">${r}×</button>`).join('')}</div>`}</div><div class="iph" style="--ar:${V.ar}"><div class="iph-b">${V.live ? `<div class="dm-scr"><div class="dm-fw" style="height:100%"><iframe id="ps-live" src="${V.live}" title="${V.label || ''}" allow="autoplay"></iframe></div></div>` : `<video class="ps-vid" id="ps-mv" src="/member/pres/${V.src}.mp4?v=${V.v || '1217b'}" poster="/member/pres/${V.src}-poster.jpg?v=${V.v || '1217b'}" controls playsinline preload="metadata"></video>${V.bgm ? `<audio id="ps-bgm" src="/member/pres/${V.bgm}?v=${V.v || '1217b'}" loop preload="auto"></audio>` : ''}`}</div></div></div></div>`; }
     if (k === 'bind') {
