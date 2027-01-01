@@ -5300,7 +5300,8 @@
     DRAW_GROUPS.flatMap(g => groups[g]).forEach(p => {
       const w = WG[p.key] || LUNCH_OTHER, lv = p.r.attend === 'join', l = lv ? '' : (p.r.lunch || '');
       if (!ord.includes(w) && w !== LUNCH_OTHER) ord.push(w);
-      const x = row[w] = row[w] || [w, 0, 0, 0]; if (l.startsWith('葷')) x[1]++; if (l.startsWith('素')) x[2]++; x[3]++; });
+      const x = row[w] = row[w] || [w, 0, 0, 0, []]; if (l.startsWith('葷')) x[1]++; else if (l.startsWith('素')) x[2]++;
+      else x[4].push(p.name + (lv ? '（參與進香）' : l ? `（${l.replace(/[（(].*$/, '')}）` : '（未填）')); x[3]++; });   // x[4]：不訂餐的人
     return ord.concat([LUNCH_OTHER]).filter(w => row[w]).map(w => row[w]);
   }
   async function printDrawAll(eid) {
@@ -5352,9 +5353,11 @@
           <tbody>${st.map((x, i) => `<tr>${i ? '' : `<td rowspan="${st.length + 1}" style="font-weight:900;font-size:22px;line-height:1.6;white-space:normal">團<br>服<br>製<br>作<br>統<br>計<br>表</td>`}<td><b>${x.z}</b></td><td>${x.s}</td><td>${x.z}</td><td>${x.p}</td></tr>`).join('')}
           <tr class="ft"><td>合計</td><td>${sh.length}</td><td></td><td>${pa.length}</td></tr></tbody></table></div>`);
       } }
-    const lw = lunchByWG(eid, groups), tot = lw.reduce((a, x) => [a[0] + x[1], a[1] + x[2], a[2] + x[3]], [0, 0, 0]);
-    pages.push(page(esc((e.date || '') + ' ' + (e.title || '')) + '<br>便當統計（依組別）', '', [['組別', 40], ['葷食', 20], ['素食', 20], ['人數', 20]],
-      lw.map(x => `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`), ['小計', tot[0], tot[1], tot[2]]));
+    const lw = lunchByWG(eid, groups), tot = lw.reduce((a, x) => [a[0] + x[1], a[1] + x[2], a[2] + x[4].length, a[3] + x[3]], [0, 0, 0, 0]);
+    const noL = lw.filter(x => x[4].length).map(x => `<div style="margin-top:6px;font-size:15px;line-height:1.7"><b>${esc(x[0])}（${x[4].length}）</b>：${x[4].map(esc).join('、')}</div>`).join('');
+    pages.push(page(esc((e.date || '') + ' ' + (e.title || '')) + '<br>便當統計（依組別）', '', [['組別', 40], ['葷食', 15], ['素食', 15], ['不訂餐', 15], ['人數', 15]],
+      lw.map(x => `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[4].length}</td><td>${x[3]}</td></tr>`), ['小計', tot[0], tot[1], tot[2], tot[3]])
+      .replace(/<\/div>$/, noL ? `<div style="margin-top:18px;font-size:17px;font-weight:900">不訂餐名單（共 ${tot[2]} 人）</div>${noL}</div>` : '</div>'));
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:-20000px;top:0;z-index:-1;';
     box.innerHTML = `<style>
@@ -6672,13 +6675,17 @@
         ws.pageSetup.printTitlesRow = '2:2';
       } }
     const sm = wb.addWorksheet('便當統計');
-    sm.columns = [{ width: 30 }, { width: 10 }, { width: 10 }, { width: 10 }];
+    sm.columns = [{ width: 30 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }];
     const lw = lunchByWG(eid, groups);
-    sm.mergeCells('A1:D1'); Object.assign(sm.getCell('A1'), { value: `${e.date || ''} ${e.title || ''} 便當統計（依組別）`, font: font({ size: 14, bold: true }), alignment: { horizontal: 'center' } });
-    ['組別', '葷食', '素食', '人數'].forEach((h, i) => { const c = sm.getRow(3).getCell(i + 1); c.value = h; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
-    lw.forEach(([g, h, v, cnt], i) => { const r = sm.getRow(4 + i); [g, h, v, cnt].forEach((v, k) => { const c = r.getCell(k + 1); c.value = v; c.font = font(); c.border = border; c.alignment = { horizontal: 'center' }; }); });
+    sm.mergeCells('A1:E1'); Object.assign(sm.getCell('A1'), { value: `${e.date || ''} ${e.title || ''} 便當統計（依組別）`, font: font({ size: 14, bold: true }), alignment: { horizontal: 'center' } });
+    ['組別', '葷食', '素食', '不訂餐', '人數'].forEach((h, i) => { const c = sm.getRow(3).getCell(i + 1); c.value = h; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
+    lw.forEach(([g, h, v, cnt, no], i) => { const r = sm.getRow(4 + i); [g, h, v, no.length, cnt].forEach((v, k) => { const c = r.getCell(k + 1); c.value = v; c.font = font(); c.border = border; c.alignment = { horizontal: 'center' }; }); });
     const sr = sm.getRow(4 + lw.length), L = 3 + lw.length;
-    ['小計', { formula: `SUM(B4:B${L})`, result: lw.reduce((a, t) => a + t[1], 0) }, { formula: `SUM(C4:C${L})`, result: lw.reduce((a, t) => a + t[2], 0) }, { formula: `SUM(D4:D${L})`, result: lw.reduce((a, t) => a + t[3], 0) }].forEach((v, k) => { const c = sr.getCell(k + 1); c.value = v; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
+    ['小計', { formula: `SUM(B4:B${L})`, result: lw.reduce((a, t) => a + t[1], 0) }, { formula: `SUM(C4:C${L})`, result: lw.reduce((a, t) => a + t[2], 0) }, { formula: `SUM(D4:D${L})`, result: lw.reduce((a, t) => a + t[4].length, 0) }, { formula: `SUM(E4:E${L})`, result: lw.reduce((a, t) => a + t[3], 0) }].forEach((v, k) => { const c = sr.getCell(k + 1); c.value = v; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
+    { let r = L + 3; const nAll = lw.reduce((a, t) => a + t[4].length, 0);   // 不訂餐名單
+      if (nAll) { Object.assign(sm.getCell(`A${r}`), { value: `不訂餐名單（共 ${nAll} 人）`, font: font({ bold: true, size: 13 }) }); r++;
+        lw.filter(x => x[4].length).forEach(x => { sm.mergeCells(`B${r}:E${r}`); Object.assign(sm.getCell(`A${r}`), { value: `${x[0]}（${x[4].length}）`, font: font({ bold: true }), alignment: { vertical: 'top' } });
+          Object.assign(sm.getCell(`B${r}`), { value: x[4].join('、'), font: font(), alignment: { wrapText: true, vertical: 'top' } }); sm.getRow(r).height = Math.max(20, Math.ceil(x[4].join('、').length / 24) * 18); r++; }); } }
     const buf = await wb.xlsx.writeBuffer();
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = `${e.title || '出席調查'}_簽到表_繳費紀錄.xlsx`; a.click();
