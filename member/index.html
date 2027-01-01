@@ -4238,6 +4238,10 @@
     .mf-st .lsg .lr i{font-style:normal;width:100px;font-size:19px;font-weight:900}.mf-st .lsg .lr span{flex:1;text-align:center;font-size:20px;font-weight:800;color:#1f3f9a;background:#FBF3E2;border:2.5px solid var(--nv);border-radius:20px;padding:1px 0}
     .mf-st .ls{position:absolute;width:190px;background:#fff;border:3.5px solid var(--nv);border-radius:16px;box-shadow:6px 6px 0 #FFD45C;padding:8px 12px;animation:mfPop .55s both cubic-bezier(.34,1.56,.64,1)}
     .mf-st .ls b em.fa{font-style:normal;background:#E43B4E;color:#fff;border-radius:10px;padding:0 7px;font-size:14px;margin-left:4px;vertical-align:2px}.mf-st .wr em.wfc{font-style:normal;flex:none;color:#E43B4E;font-size:15px;font-weight:900;background:#fff0f1;border:2px solid #f7c1c7;border-radius:10px;padding:1px 8px}
+    .mf-st .ls.lsR,.mf-st .ls.lsL{width:205px;min-height:150px;display:flex;flex-direction:column;justify-content:center}.mf-st .ls.lsR{padding-right:54px}.mf-st .ls.lsL{padding-left:54px}.mf-st .ls div.lsb{display:block;padding:0}
+    .mf-st .ls b i{font-style:normal}.mf-st .ls.lsR b,.mf-st .ls.lsL b{position:absolute;top:8px;bottom:8px;width:36px;margin:0;padding:0}.mf-st .ls.lsR b{right:9px}.mf-st .ls.lsL b{left:9px}
+    .mf-st .ls.lsR b i,.mf-st .ls.lsL b i{position:absolute;left:50%;top:50%;white-space:nowrap;display:flex;align-items:center;gap:6px}.mf-st .ls.lsR b i{transform:translate(-50%,-50%) rotate(90deg)}.mf-st .ls.lsL b i{transform:translate(-50%,-50%) rotate(-90deg)}
+    .mf-st .ls.lsR b em.fa,.mf-st .ls.lsL b em.fa{margin:0;font-size:13px;vertical-align:0}
     .mf-st .ls b{display:block;text-align:center;background:#FFE680;border:2.5px solid var(--nv);border-radius:10px;font-size:20px;font-weight:900;padding:1px 0;margin-bottom:4px}
     .mf-st .ls div{font-size:18px;font-weight:800;padding:1px 0;display:flex;gap:6px;align-items:center}.mf-st .ls div u{text-decoration:none;margin-left:auto;color:#1f3f9a;font-size:19px}
     .mf-st .emc{position:absolute;left:880px;top:104px;background:var(--or);color:#fff;border:3.5px solid var(--nv);border-radius:14px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:6px 6px 0 var(--nv);animation:mfPopc .5s .5s both}
@@ -4472,21 +4476,22 @@
         <div class="bd-floor"></div>` }
   };
   // 團拜站位：名單存在活動資料（events/{id}.worship），不寫在程式碼裡
-  const WSP_F = [['chief', '主祭官', '團長'], ['incense', '奉香排面', ''], ['flower', '第一排｜花籃', ''], ['fruit', '第二排｜水果', ''], ['money', '第三排｜財帛', ''], ['r4', '第四排', '教・官・團'], ['r5', '第五排', '醫護團隊 團員'], ['emcee', '司儀', ''], ['lsFace', '禮生面向（左、右1、右2；填 前／左／右／後）', '右、左、前'], ['lsMoney', '財帛（左、右1、右2）', ''], ['lsFruit', '水果（左、右1、右2）', ''], ['lsFlower', '花（左、右1、右2）', '']];
+  const WSP_F = [['chief', '主祭官', '團長'], ['incense', '奉香排面', ''], ['flower', '第一排｜花籃', ''], ['fruit', '第二排｜水果', ''], ['money', '第三排｜財帛', ''], ['r4', '第四排', '教・官・團'], ['r5', '第五排', '醫護團隊 團員'], ['emcee', '司儀', ''], ['lsFace', '禮生面向（左、右1、右2；填 前／左／右／後）', '右、左、左'], ['lsMoney', '財帛（左、右1、右2）', ''], ['lsFruit', '水果（左、右1、右2）', ''], ['lsFlower', '花（左、右1、右2）', '']];
   const WSP_LS = [['lsMoney', '💵', '財帛'], ['lsFruit', '🍎', '水果'], ['lsFlower', '🌼', '花']];   // 每位禮生卡片裡的三項，後面接負責的人（依左、右1、右2 的順序）
   const wspData = () => { const e = eventsCache.find(x => x.id === bigEid) || {}; return e.worship || {}; };
   // 禮生面向：預設 左卡面向右、右1 面向左、右2 面向前（正殿）；可在編輯名單改
   const WSP_FACE = { 前: '↑', 上: '↑', 正殿: '↑', 左: '←', 右: '→', 後: '↓', 下: '↓' };
-  const wspFace = (W, i) => { const a = wspNames(W.lsFace || '右、左、前'), v = a[i] || ['右', '左', '前'][i]; return [WSP_FACE[v] || '↑', WSP_FACE[v] ? (v === '上' || v === '正殿' ? '前' : v === '下' ? '後' : v) : '前']; };
+  const wspFace = (W, i) => { const a = wspNames(W.lsFace || '右、左、左'), v = a[i] || ['右', '左', '左'][i]; return [WSP_FACE[v] || '↑', WSP_FACE[v] ? (v === '上' || v === '正殿' ? '前' : v === '下' ? '後' : v) : '前']; };
   const wspNames = v => String(v || '').split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean);
   function wspHTML() {
     const W = wspData(), nm = (v, d) => { const a = wspNames(v); return (a.length ? a : [d || '（未設定）']).map(x => `<span>${esc(x)}</span>`).join(''); };
     const row = (y, c, ic, lb, sm, v, d, i, big) => `<div class="wr stp ${big ? 'big' : ''}" data-s="${i + 2}" style="--c:${c};top:${y}px;animation-delay:${.9 + i * .22}s"><div class="ic">${ic}</div><div class="wl">${lb}${sm ? `<small>${sm}</small>` : ''}</div><div class="nm">${nm(v, d)}</div><em class="wfc">↑ 面向正殿</em></div>`;
-    const ls = wspNames(W.lisheng), lsc = (x, y, i) => `<div class="ls stp" data-s="1" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b>禮生 <em class="fa" title="面向${wspFace(W, i)[1]}">${wspFace(W, i)[0]} 面向${wspFace(W, i)[1]}</em></b>${WSP_LS.map(([k, ic, lb]) => { const n = wspNames(W[k])[i]; return `<div>${ic} ${lb}${n ? `<u>${esc(n)}</u>` : ''}</div>`; }).join('')}</div>`;
+    const ls = wspNames(W.lisheng), lsc = (x, y, i) => { const [ar, fw] = wspFace(W, i), sd = fw === '右' ? 'lsR' : fw === '左' ? 'lsL' : '';   // 面向左右：「禮生」字條轉 90 度放在面向那一側
+      return `<div class="ls stp ${sd}" data-s="1" style="left:${x}px;top:${y}px;animation-delay:${.4 + i * .15}s"><b><i>禮生 <em class="fa" title="面向${fw}">${sd ? '↑' : ar} 面向${fw}</em></i></b><div class="lsb">${WSP_LS.map(([k, ic, lb]) => { const n = wspNames(W[k])[i]; return `<div>${ic} ${lb}${n ? `<u>${esc(n)}</u>` : ''}</div>`; }).join('')}</div></div>`; };
     return `${mfCir(-90, -90, 230, 'var(--pk)', 'popc')}${mfCir(1450, 740, 260, 'var(--or)', 'popc')}<div class="dots float" style="left:60px;top:780px"></div>
       <div style="position:absolute;left:70px;top:40px"><span class="ey">下午 05 ・ CEREMONY</span><br><h1 class="ttl sm">團拜站位</h1><p class="sub" style="font-size:22px">全體團員向媽祖團拜<br>祈求進香一路平安</p></div>
       <div class="alt"><i>🏮</i>拱天宮正殿・媽祖<i>🏮</i></div>
-      ${lsc(430, 165, 0)}${W.emcee ? `<div class="emc stp" data-s="1">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc stp" data-s="1">🎤 司儀</div>'}${lsc(790, 165, 1)}${lsc(990, 165, 2)}
+      ${lsc(430, 165, 0)}${W.emcee ? `<div class="emc stp" data-s="1">🎤 司儀・${esc(W.emcee)}</div>` : '<div class="emc stp" data-s="1">🎤 司儀</div>'}${lsc(770, 165, 1)}${lsc(985, 165, 2)}
       <div style="position:absolute;left:70px;top:300px;font-size:18px;font-weight:800;color:#8a7068;line-height:1.5;animation:mfUp .5s 1s both">⬆ 主祭官、各排面向正殿<br>禮生依紅色箭頭方向站</div>
       ${row(340, '#E43B4E', '👑', '主祭官', '', W.chief, '團長', 0, 1)}
       ${row(416, '#F28C28', '🔥', '奉香排面', '', W.incense, '', 1)}
@@ -4513,9 +4518,16 @@
     // 正殿
     rr(320, 240, 600, 84, 20, '#E43B4E', NV, '#FFD45C'); txt('🏮  拱天宮正殿・媽祖  🏮', PW / 2, 296, 38, '#fff', 900, 'center');
     // 禮生、司儀
-    const ls = wspNames(W.lisheng), lsc = (x, y, i) => { rr(x, y, 300, 236, 22, '#fff', NV, '#FFD45C'); rr(x + 18, y + 16, 264, 52, 12, '#FFE680', NV); txt('禮生', x + 92, y + 54, 28, NV, 900, 'center');
-      { const [ar, fw] = wspFace(W, i), t = `${ar} 面向${fw}`, w = tw(t, 22) + 22; rr(x + 270 - w, y + 24, w, 36, 18, '#E43B4E'); c.textBaseline = 'middle'; txt(t, x + 270 - w / 2, y + 43, 22, '#fff', 900, 'center'); c.textBaseline = 'alphabetic'; }
-      WSP_LS.forEach(([k, ic, lb], j) => { const n = wspNames(W[k])[i]; txt(`${ic} ${lb}`, x + 30, y + 116 + j * 46, 28, NV, 800); if (n) txt(n, x + 278, y + 116 + j * 46, 28, '#1f3f9a', 800, 'right'); }); };
+    const ls = wspNames(W.lisheng), lsc = (x, y, i) => { const [ar, fw] = wspFace(W, i), sd = fw === '右' ? 1 : fw === '左' ? -1 : 0;
+      rr(x, y, 300, 236, 22, '#fff', NV, '#FFD45C');
+      const hdr = (cx, cy, len, arw) => { const t = `${arw} 面向${fw}`, w = tw(t, 22) + 22; txt('禮生', cx - len / 2 + 50, cy + 10, 28, NV, 900, 'center'); rr(cx + len / 2 - 14 - w, cy - 18, w, 36, 18, '#E43B4E'); c.textBaseline = 'middle'; txt(t, cx + len / 2 - 14 - w / 2, cy + 1, 22, '#fff', 900, 'center'); c.textBaseline = 'alphabetic'; };
+      let bx0 = x + 30, bx1 = x + 278, by = y + 116;
+      if (!sd) { rr(x + 18, y + 16, 264, 52, 12, '#FFE680', NV); hdr(x + 150, y + 42, 264, ar); }
+      else {   // 面向左右：「禮生」字條轉 90 度，放在面向那一側
+        const hx = sd > 0 ? x + 300 - 16 - 54 : x + 16; rr(hx, y + 16, 54, 204, 12, '#FFE680', NV);
+        c.save(); c.translate(hx + 27, y + 118); c.rotate(sd * Math.PI / 2); hdr(0, 0, 204, '↑'); c.restore();
+        if (sd > 0) { bx0 = x + 24; bx1 = hx - 12; } else { bx0 = hx + 54 + 14; bx1 = x + 282; } by = y + 72; }
+      WSP_LS.forEach(([k, ic, lb], j) => { const n = wspNames(W[k])[i]; txt(`${ic} ${lb}`, bx0, by + j * 52, 27, NV, 800); if (n) txt(n, bx1, by + j * 52, 27, '#1f3f9a', 800, 'right'); }); };
     const em = '🎤 司儀' + (W.emcee ? '・' + W.emcee : ''); const emw = Math.max(260, tw(em, 32) + 60);
     rr(PW - 80 - emw, 360, emw, 70, 18, '#F28C28', NV, NV); txt(em, PW - 80 - emw / 2, 407, 32, '#fff', 900, 'center');
     lsc(80, 450, 0); lsc(PW - 80 - 620, 450, 1); lsc(PW - 80 - 300, 450, 2);
