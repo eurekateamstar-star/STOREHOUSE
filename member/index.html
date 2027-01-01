@@ -5292,6 +5292,17 @@
   }
   // 下載 PDF：自己排好每一頁（A4 直式、每頁 20 人、換頁重印標題），轉成圖片放進 PDF，沒有瀏覽器頁首頁尾、不會被切邊
   const loadJs = src => new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+  // 便當統計：依「工作組別」分（選組結果＋組長）；沒有組別的人歸在「長官・指揮官・顧問・教官團」
+  const LUNCH_OTHER = '長官・指揮官・顧問・教官團';
+  function lunchByWG(eid, groups) {
+    const WG = wgOf(eid), ev = eventsCache.find(x => x.id === eid) || {}, ord = [], row = {};
+    try { if (ev.groupsText) parseGroups(ev.groupsText).gs.forEach(g => ord.push(g.n)); } catch (e) {}
+    DRAW_GROUPS.flatMap(g => groups[g]).forEach(p => {
+      const w = WG[p.key] || LUNCH_OTHER, lv = p.r.attend === 'join', l = lv ? '' : (p.r.lunch || '');
+      if (!ord.includes(w) && w !== LUNCH_OTHER) ord.push(w);
+      const x = row[w] = row[w] || [w, 0, 0, 0]; if (l.startsWith('葷')) x[1]++; if (l.startsWith('素')) x[2]++; x[3]++; });
+    return ord.concat([LUNCH_OTHER]).filter(w => row[w]).map(w => row[w]);
+  }
   async function printDrawAll(eid) {
     const btn = $('dr-pdf'); const old = btn ? btn.textContent : '';
     try {
@@ -5341,9 +5352,9 @@
           <tbody>${st.map((x, i) => `<tr>${i ? '' : `<td rowspan="${st.length + 1}" style="font-weight:900;font-size:22px;line-height:1.6;white-space:normal">團<br>服<br>製<br>作<br>統<br>計<br>表</td>`}<td><b>${x.z}</b></td><td>${x.s}</td><td>${x.z}</td><td>${x.p}</td></tr>`).join('')}
           <tr class="ft"><td>合計</td><td>${sh.length}</td><td></td><td>${pa.length}</td></tr></tbody></table></div>`);
       } }
-    const tot = sum.reduce((a, x) => [a[0] + x[1], a[1] + x[2], a[2] + x[3]], [0, 0, 0]);
-    pages.push(page(esc((e.date || '') + ' ' + (e.title || '')) + '<br>便當統計', '', [['類別', 40], ['葷食', 20], ['素食', 20], ['人數', 20]],
-      sum.map(x => `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`), ['小計', tot[0], tot[1], tot[2]]));
+    const lw = lunchByWG(eid, groups), tot = lw.reduce((a, x) => [a[0] + x[1], a[1] + x[2], a[2] + x[3]], [0, 0, 0]);
+    pages.push(page(esc((e.date || '') + ' ' + (e.title || '')) + '<br>便當統計（依組別）', '', [['組別', 40], ['葷食', 20], ['素食', 20], ['人數', 20]],
+      lw.map(x => `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`), ['小計', tot[0], tot[1], tot[2]]));
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:-20000px;top:0;z-index:-1;';
     box.innerHTML = `<style>
@@ -6661,12 +6672,13 @@
         ws.pageSetup.printTitlesRow = '2:2';
       } }
     const sm = wb.addWorksheet('便當統計');
-    sm.columns = [{ width: 20 }, { width: 10 }, { width: 10 }, { width: 10 }];
-    sm.mergeCells('A1:D1'); Object.assign(sm.getCell('A1'), { value: `${e.date || ''} ${e.title || ''} 便當統計`, font: font({ size: 14, bold: true }), alignment: { horizontal: 'center' } });
-    ['類別', '葷食', '素食', '人數'].forEach((h, i) => { const c = sm.getRow(3).getCell(i + 1); c.value = h; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
-    totals.forEach(([g, n, tr, cnt, h, v], i) => { const r = sm.getRow(4 + i); [g, { formula: `'${n}'!D${tr}`, result: h }, { formula: `'${n}'!E${tr}`, result: v }, cnt].forEach((v, k) => { const c = r.getCell(k + 1); c.value = v; c.font = font(); c.border = border; c.alignment = { horizontal: 'center' }; }); });
-    const sr = sm.getRow(4 + totals.length), L = 3 + totals.length;
-    ['小計', { formula: `SUM(B4:B${L})`, result: totals.reduce((a, t) => a + t[4], 0) }, { formula: `SUM(C4:C${L})`, result: totals.reduce((a, t) => a + t[5], 0) }, { formula: `SUM(D4:D${L})`, result: totals.reduce((a, t) => a + t[3], 0) }].forEach((v, k) => { const c = sr.getCell(k + 1); c.value = v; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
+    sm.columns = [{ width: 30 }, { width: 10 }, { width: 10 }, { width: 10 }];
+    const lw = lunchByWG(eid, groups);
+    sm.mergeCells('A1:D1'); Object.assign(sm.getCell('A1'), { value: `${e.date || ''} ${e.title || ''} 便當統計（依組別）`, font: font({ size: 14, bold: true }), alignment: { horizontal: 'center' } });
+    ['組別', '葷食', '素食', '人數'].forEach((h, i) => { const c = sm.getRow(3).getCell(i + 1); c.value = h; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
+    lw.forEach(([g, h, v, cnt], i) => { const r = sm.getRow(4 + i); [g, h, v, cnt].forEach((v, k) => { const c = r.getCell(k + 1); c.value = v; c.font = font(); c.border = border; c.alignment = { horizontal: 'center' }; }); });
+    const sr = sm.getRow(4 + lw.length), L = 3 + lw.length;
+    ['小計', { formula: `SUM(B4:B${L})`, result: lw.reduce((a, t) => a + t[1], 0) }, { formula: `SUM(C4:C${L})`, result: lw.reduce((a, t) => a + t[2], 0) }, { formula: `SUM(D4:D${L})`, result: lw.reduce((a, t) => a + t[3], 0) }].forEach((v, k) => { const c = sr.getCell(k + 1); c.value = v; c.font = font({ bold: true }); c.border = border; c.alignment = { horizontal: 'center' }; });
     const buf = await wb.xlsx.writeBuffer();
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = `${e.title || '出席調查'}_簽到表_繳費紀錄.xlsx`; a.click();
